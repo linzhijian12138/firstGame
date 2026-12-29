@@ -7,6 +7,7 @@ const WALK_SPEED := 220.0
 @export_range(0, 600, 10, "or_greater") var speed := WALK_SPEED
 
 # 保存最后的朝向，松开按键后也能面向刚才行走的方向。
+var foot_time := 0.0
 var facing := "down"
 @onready var sprite: AnimatedSprite2D = $AnimatedSprite2D
 
@@ -52,6 +53,13 @@ func _physics_process(_delta: float) -> void:
 	# 沿障碍物滑动时跟随实际速度，被挡住时面向按键方向站定。
 	_update_facing(motion if walking else direction)
 	_update_animation(actual_speed if walking else 0.0)
+	if walking:
+		foot_time += _delta * actual_speed / WALK_SPEED
+		if foot_time >= 0.30:
+			foot_time = 0
+			Settings.fx("step",randf_range(1.06,1.22) if Travel.indoors else randf_range(0.88,1.05),-7)
+	else:
+		foot_time = 0.18
 
 
 func _update_facing(motion: Vector2) -> void:

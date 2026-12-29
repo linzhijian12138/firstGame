@@ -122,8 +122,10 @@ func _paint() -> void:
 
 func hit() -> void:
 	if absf(cursor - targets[step])>0.13:
+		Settings.fx("ui",0.72)
 		result.text = "早了点？等它划回绿格再来一次。"
 		return
+	Settings.fx("ui",1.1+step*0.16)
 	step += 1
 	if step < 3:
 		tick = 0

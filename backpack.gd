@@ -100,6 +100,7 @@ func _open_items() -> void:
 func _open() -> void:
 	if get_tree().paused or dialogue.visible:
 		return
+	Settings.fx("ui",0.96)
 	get_tree().paused = true
 	toast_time = 0.0
 	overlay.show()
@@ -131,6 +132,7 @@ func _select(index: int) -> void:
 
 
 func _act() -> void:
+	Settings.fx("ui",1.14)
 	if assembly.visible:
 		return
 	match quest.stage:

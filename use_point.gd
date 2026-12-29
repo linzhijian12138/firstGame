@@ -27,7 +27,7 @@ func _ready() -> void:
 	$Hint/Label.text = action
 	$Hint.position = hint_offset
 	show_prompt(false)
-	set_process(marker)
+	set_process(marker or $Hint.visible)
 
 
 func can_reach(point: Vector2) -> bool:
@@ -40,7 +40,11 @@ func can_reach(point: Vector2) -> bool:
 func show_prompt(nearby: bool) -> void:
 	$Hint.visible = nearby
 	$Marker.visible = marker and not nearby
+	set_process(marker or nearby)
 
 
 func _process(_delta: float) -> void:
+	if $Hint.visible and get_viewport().get_camera_2d():
+		var zoom := get_viewport().get_camera_2d().zoom.x
+		$Hint.scale = Vector2.ONE * maxf(1.0,0.77/zoom)
 	$Marker.position.y = -12 + roundf(4 * sin(Time.get_ticks_msec() * 0.004))

@@ -6,6 +6,8 @@ const UI = preload("res://ui.gd")
 const Art = preload("res://kitchen_art.gd")
 const Goods = preload("res://goods.gd")
 var stores: Dictionary = Goods.INITIAL.duplicate(true)
+var guide := CanvasLayer.new()
+var help_key: Button
 var storage := ""
 var view := CanvasLayer.new()
 var hud := CanvasLayer.new()
@@ -30,20 +32,33 @@ func _ready() -> void:
 	add_child(clock)
 	activity.connect(_on_activity)
 	needs.setup(self)
+	$"../CaseQuest".collected.connect(func(_id): Settings.fx("item"))
+	$"../CaseQuest".accepted.connect(func(): Settings.fx("item",0.9))
+	$"../Player/TalkRange".talk_started.connect(func(_pt): Settings.fx("ui",1.2))
 	kitchen.layer = 18
 	add_child(kitchen)
 	add_child(neighbours)
+	guide.layer = 16
+	add_child(guide)
+	guide.hide()
+	help_key = UI.button(hud,Rect2(755,23,51,43),"F1",help)
+	if not FileAccess.file_exists("user://save.json"):
+		say("WASD 移动   ·   靠近左边的罐神按 E   ·   F1 帮助",8.0)
 
 func _on_activity(action: String) -> void:
+	Settings.fx("item" if action in ["下厨","工作","采摘"] else "ui",0.9)
 	if action == "睡觉":
 		clock.sleep()
 	else:
 		needs.apply(action)
 
 func _process(delta: float) -> void:
+	Settings.air.stream_paused = Travel.indoors or clock.darkness>0.7
+	Settings.music.volume_db = linear_to_db(maxf(0.00001,Settings.volume[1]*0.01)) - 6.0 - clock.darkness*4.0
 	hud.visible = not get_tree().paused
 	if get_tree().paused:
 		return
+	help_key.visible = not $"../Player/TalkRange/DialogueBox".visible
 	needs.visible = not $"../Player/TalkRange/DialogueBox".visible and not Input.is_action_pressed("floor_map")
 	remaining -= delta
 	toast.visible = remaining > 0 and not $"../Player/TalkRange/DialogueBox".visible
@@ -83,7 +98,44 @@ func restore(data: Dictionary) -> void:
 	toast.hide()
 	stores = data.get("stores", Goods.INITIAL).duplicate(true)
 
+func help() -> void:
+	if guide.visible:
+		UI.clear(guide)
+		guide.hide()
+		get_tree().paused = false
+		return
+	if get_tree().paused or $"../Player/TalkRange/DialogueBox".visible:
+		return
+	get_tree().paused = true
+	guide.show()
+	var shade := UI.fill(guide,Rect2(0,0,1152,648),"150e25c4")
+	shade.mouse_filter = Control.MOUSE_FILTER_STOP
+	var card := UI.panel(guide,Rect2(190,68,772,512))
+	UI.label(card,Rect2(35,21,472,58),"住进小村的第一天",27,UI.GOLD)
+	UI.button(card,Rect2(592,27,145,47),"返回   F1",help)
+	var tips := [
+		["WASD  /  方向键","走动，滚动鼠标滚轮拉远或拉近。"],
+		["E  互动","靠近罐神接委托，靠近家具使用，再按一次起身。"],
+		["B  任务背包","找齐八件，装进机箱。按 H 看装机提示。"],
+		["I  生活物品","点击食物进食。井边和营地的菜篮每天都有补给。"],
+		["按住 J  找人","看村民去向。交谈可以接小委托、送东西。"],
+		["按住 M  户型","进蓝顶屋后找房间。主卧有电脑，阳台能采摘。"],
+		["空格  操作","躺下后睡到七点。做饭时等指针到绿格再按。"],
+		["Esc  存档","自动保存。暂停后能调音量、改窗口、回主菜单。"]
+	]
+	for i in tips.size():
+		UI.label(card,Rect2(38,87+49*i,184,44),tips[i][0],18,UI.MINT)
+		UI.label(card,Rect2(224,87+49*i,531,44),tips[i][1],18)
+
 func _input(event: InputEvent) -> void:
+	if guide.visible and event.is_action_pressed("ui_cancel"):
+		get_viewport().set_input_as_handled()
+		help()
+		return
+	if event is InputEventKey and event.pressed and not event.echo and event.keycode == KEY_F1:
+		get_viewport().set_input_as_handled()
+		help()
+		return
 	if event is InputEventKey and event.pressed and not event.echo and event.keycode == KEY_I:
 		if not view.visible and get_tree().paused:
 			return

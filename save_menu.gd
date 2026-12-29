@@ -14,6 +14,8 @@ enum Style { GREEN, GOLD, RED }
 @onready var left_button: TextureButton = $Overlay/Page/Left
 @onready var right_button: TextureButton = $Overlay/Page/Right
 @onready var case_icon: Texture2D = $Overlay/Page/Icon.texture
+var settings_key: Button
+var home_key: Button
 var confirming := false
 var status_text := ""
 var objective_text := ""
@@ -21,6 +23,8 @@ var has_error := false
 
 
 func _ready() -> void:
+	settings_key = preload("res://ui.gd").button(page,Rect2(115,377,140,48),"设置",Settings.open)
+	home_key = preload("res://ui.gd").button(page,Rect2(280,377,145,48),"主菜单",_home)
 	shortcut.pressed.connect(_open)
 	notice.timeout.connect(_clear_notice)
 	left_button.pressed.connect(_on_left_pressed)
@@ -28,7 +32,7 @@ func _ready() -> void:
 
 
 func _unhandled_input(event: InputEvent) -> void:
-	if get_tree().paused and not overlay.visible:
+	if Settings.visible or (get_tree().paused and not overlay.visible):
 		return
 	if not shortcut.visible or not event.is_action_pressed("ui_cancel"):
 		return
@@ -61,7 +65,16 @@ func _clear_notice() -> void:
 	$Shortcut/Text.text = "存档"
 
 
+func _home() -> void:
+	if Settings.visible:
+		return
+	get_tree().paused = false
+	get_tree().change_scene_to_file("res://title.tscn")
+
 func _open() -> void:
+	if get_tree().paused:
+		return
+	Settings.fx("ui")
 	overlay.show()
 	get_tree().paused = true
 	opened.emit()
@@ -74,6 +87,8 @@ func resume_game() -> void:
 
 func show_progress(status: String, objective: String) -> void:
 	confirming = false
+	settings_key.show()
+	home_key.show()
 	status_text = status
 	objective_text = objective
 	page.get_node("Title").text = "游戏暂停"
@@ -99,6 +114,8 @@ func _on_right_pressed() -> void:
 		return
 	# 取消放在原来的重置按钮位置，避免双击或连按时误删进度。
 	confirming = true
+	settings_key.hide()
+	home_key.hide()
 	page.get_node("Title").text = "重置存档？"
 	page.get_node("Status").text = "重置后无法恢复"
 	page.get_node("Icon").texture = WARNING_ICON
