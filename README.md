@@ -1,14 +1,14 @@
-# 松风小筑 · MyFirstGame 1.2.2
+# 松风小筑 · MyFirstGame 1.3.0
 
 一款用 Godot 4.7.2 制作的 45 度等距像素生活游戏。村口的罐神把一箱电脑配件撒了一路。你可以沿路找回它们，亲手组装一台白色海景房主机，也可以先回蓝顶屋做顿饭，等他散步回来。
 
 [下载 Windows 64 位免安装包](https://github.com/linzhijian12138/firstGame/raw/refs/heads/downloads/MyFirstGame-win64.zip) · [操作说明](操作说明.txt) · [更新日志](CHANGELOG.md)
 
-下载后解压到新文件夹，双击 `MyFirstGame.exe`，右下角显示 `v1.2.2`。直接按 **F2** 可以试自由对战或本地双人。要替罐神拿回显卡，进村找玛茜打剧情赛。
+下载后解压到新文件夹，双击 `MyFirstGame.exe`，右下角显示 `v1.3.0`。按 **F2 → 4 → 两次回车**，进训练场试试干医生。要替罐神拿回显卡，进村找玛茜打剧情赛。
 
-![七位村民的街机选人画面](docs/screenshots/v12-choose.png)
+![干医生在训练场演示绿冲大连段](docs/screenshots/v13-dojo.png)
 
-从 1.2.0 或 1.2.1 更新可以直接选「继续游戏」，聊天历史和已领配件都会保留。从 1.1.0 升级时选「新游戏」，旧进度保留在原目录。
+从 1.2 系列更新可以直接选「继续游戏」，聊天历史和已领配件都会保留。从 1.1.0 升级时选「新游戏」，旧进度保留在原目录。
 
 ## 开始第一天
 
@@ -74,7 +74,7 @@
 
 进村后靠近西边帐篷的玛茜按 E，选 1 打剧情赛。自由对战和本地双人都能分别选双方角色，允许同角色对战。可切换轻松、普通、高手三档电脑难度。主菜单的 F2 入口不会创建或改写村庄存档。
 
-![双人对战](docs/screenshots/v12-bout.png)
+![双人对战](docs/screenshots/v13-bout.png)
 
 | 操作 | 1P | 2P 数字键盘 |
 | --- | --- | --- |
@@ -83,9 +83,25 @@
 | 轻、中、重腿 | U I O | 4 5 6 |
 | 投或拆投、冲击 | F、T | 7、8 |
 | 专属技、超必杀 | R、空格 | 9、0 |
-| 防反、突进 | G、Y | 小数点、加号 |
+| 格挡、突进 | G、Y | 小数点、加号 |
+| 干医生强化键 | 按住 P | 按住除号 |
 
-按住远离对手的方向防御，下后挡下段。命中后试试轻拳接中拳，再接专属技。绿条耗尽后会短暂力竭，蓝条攒满一格就能使用超必杀。H 看操作，Esc 暂停。更多按键与手柄映射见[操作说明](操作说明.txt)。
+按住后方向防御，下后防低段，遇到中段就松开下。绿条有六格，冲击消耗一格，能扛两次打击。格挡起手两帧可以精防。普通技打中或被挡时用三格取消突进，抢到身位继续连。防御硬直中用前 + T，消耗两格把对手推开。斗气耗尽会力竭，此时在版边挡住冲击也会眩晕。蓝色必杀槽另算，最多三格。
+
+#### 先练一套
+
+1. 主菜单按 F2，再按 4，连续两次回车。默认选干医生和玛茜。按 V 看一次示范，按 Q 复位。
+2. 按 J，打中后接 K，再接 L。看到「连招达成」才算自己打通。想知道哪里断了，用 Tab 切到「首击后防」，假人一有空隙就会挡。
+3. 按 E / C 换到第 9 套，试试 J → K → R → R。熟悉后去第 24 套练 I → Y → K → L → R → R → 前 + 空格。突进只负责靠近，所以这套七次输入能打出六次命中。
+4. H 查看招表和斗气消耗，左右翻页。Z 换站位，X 换资源，B 显示判定框，N 定格，M 逐帧。训练中的记录只在本次对局生效。
+
+#### 干医生
+
+干医生移速快，血量只有 900。共 46 个动作，按站、蹲、跳各六招，两种普通投、六个方向技、十五个专属动作和派生、五个超必杀与绝境技合计。通用斗气动作和同招强化不重复计数。干医生能练 28 套，其他六位各有 8 套基础练习。
+
+按前 + R 蓄力发薄荷弹，按下 + R 对空。按下前 + R 翻过诊台，空中选择拳、腿、下腿、R 或 F。命中时还可以从「夺命拔牙」接上挑或放倒。血量不超过四分之一且蓝槽满时，贴近按下前 + 空格试试「下班前最后一位」。对方可以起跳躲开。
+
+![干医生招式与输入](docs/screenshots/v13-moves.png)
 
 ### 固态硬盘 · 驴踢的视频
 
@@ -134,7 +150,7 @@
 
 ## 存档和版本
 
-Windows 存档目录为 `%APPDATA%\Godot\app_userdata\MyFirstGame\`。1.2 系列使用 `save_arcade.json`（格式 4）。旧版 `save_hill.json` 和 `save.json` 保留在原处。音量和窗口偏好写入 `preferences.cfg`。开始新游戏和重置时会备份当前进度，文件名以 `backup-` 开头。检测到损坏或未知版本时会暂停自动保存。
+Windows 存档目录为 `%APPDATA%\Godot\app_userdata\MyFirstGame\`。本版使用 `save_arcade.json`（格式 4）。旧版 `save_hill.json` 和 `save.json` 保留在原处。音量和窗口偏好写入 `preferences.cfg`。开始新游戏和重置时会备份当前进度，文件名以 `backup-` 开头。检测到损坏或未知版本时会暂停自动保存。
 
 ## 从源码学习
 
@@ -142,6 +158,7 @@ Windows 存档目录为 `%APPDATA%\Godot\app_userdata\MyFirstGame\`。1.2 系列
 | --- | --- |
 | `errands/hub.gd`、`phone.gd`、`shop.gd` | 世界交互点、聊天记录、购物和任务结算 |
 | `arcade/cabinet.gd`、`duel.gd`、`cast.gd` | 选角、60 Hz 战斗判定、像素人物和关节动画 |
+| `arcade/techniques.gd`、`lab.gd`、`manual.gd` | 指令识别、取消规则、连招示范、按键说明 |
 | `floor_plan.gd`、`errands/interior.gd` | 小户型墙段、等距底图和房间定位 |
 | `player.gd`、`follow.gd`、`decorations.gd` | 八方向移动、镜头边界、按实际像素判断遮挡 |
 | `house.gd`、`floor_plan.gd`、`home_actions.gd` | 房间切换、平面图与等距坐标、家具动作 |
@@ -159,9 +176,9 @@ Windows 存档目录为 `%APPDATA%\Godot\app_userdata\MyFirstGame\`。1.2 系列
 
 ```powershell
 $Godot = 'D:\Program Files\Godot\Godot_v4.7.2-stable_win64_console.exe'
-New-Item -ItemType Directory -Path 'dist/MyFirstGame-v1.2.2-win64' -Force | Out-Null
+New-Item -ItemType Directory -Path 'dist/MyFirstGame-v1.3.0-win64' -Force | Out-Null
 & $Godot --headless --path . --import
-& $Godot --headless --path . --export-release 'Windows Desktop' 'dist/MyFirstGame-v1.2.2-win64/MyFirstGame.exe'
+& $Godot --headless --path . --export-release 'Windows Desktop' 'dist/MyFirstGame-v1.3.0-win64/MyFirstGame.exe'
 ```
 
 发行版把游戏数据嵌入可执行文件。分发时请附上 [Godot 及第三方许可](GODOT-LICENSE.txt)。Windows 构建未进行代码签名。

@@ -6,7 +6,7 @@ var idx:=0
 var voice:=""
 var zh:=""
 var speaking:=false
-const EVENTS:={"swing":[.09,0.15,360],"hit":[.13,0.50,185],"heavy":[.23,0.64,115],"parry":[.27,0.06,1740],"block":[.13,0.34,780],"rush":[.21,0.29,450],"super":[.42,0.08,720],"ko":[.5,0.43,175]}
+const EVENTS:={"charge":[.07,.13,1350],"shot":[.18,.31,695],"last":[.38,.47,118],"swing":[.09,0.15,360],"hit":[.13,0.50,185],"heavy":[.23,0.64,115],"parry":[.27,0.06,1740],"block":[.13,0.34,780],"rush":[.21,0.29,450],"super":[.42,0.08,720],"ko":[.5,0.43,175]}
 
 func _ready() -> void:
 	if DisplayServer.get_name()=="headless": return

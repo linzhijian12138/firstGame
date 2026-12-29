@@ -1,7 +1,7 @@
 extends Node2D
 # 24 像素头像和身体分层。城镇用八向步态，擂台按帧独立计算四肢关节。
 const NAMES := ["豆芽","罐神","干医生","驴踢","龙师傅","大爷","玛茜"]
-const STYLE := ["均衡 · 飞叶","重投 · 海景房","突袭 · 拔牙","远程 · 刷屏","反打 · 寸劲","长手 · 试麦","连段 · 急袭"]
+const STYLE := ["均衡 · 飞叶","重投 · 海景房","爆发 · 诊台奇袭","远程 · 刷屏","反打 · 寸劲","长手 · 试麦","连段 · 急袭"]
 const COLOR := ["ffc548","afaeea","ffcd39","ec5976","ffa4bf","9ae2f8","f59363"]
 const HAIR := ["ffb630","939ad9","edb329","efedf4","f99db5","a3d6ea","c67b53"]
 const SHIRT := ["389b96","575283","4a76bb","b73f59","ec819e","f2ede4","654366"]
@@ -12,6 +12,7 @@ var step := 0.0
 var walking := false
 var fighter := false
 var move_id := -1
+var phase := 0
 var power := 0
 var mirror := false
 var pose := "idle"
@@ -181,17 +182,35 @@ func limb(a:Vector2,b:Vector2,w:int,c:String) -> void:
 		block(v.x-w+1,v.y-w+1,2,1,Color(c).lightened(.28).to_html())
 
 func _battle(outfit:String,beat:float) -> void:
-	var punch:=amount if pose in ["punch","throw","impact","skill"] else 0.0
-	var kick:=amount if pose=="kick" else 0.0
+	var punch:=amount if pose in ["punch","throw","impact","skill","lowp","chop","cast","aircast","rise"] else 0.0
+	var kick:=amount if pose in ["kick","lowk","spin","dive"] else 0.0
 	var guard:=pose in ["guard","parry"]
-	var duck:=pose=="duck"
+	var duck:=pose in ["duck","lowp","lowk"]
 	var hurt:=pose=="hit"
-	var leap:=pose=="jump"
+	var leap:=pose in ["jump","vault","aircast","dive","rise"]
 	var hip:=Vector2(0,-15+(6 if duck else 0)+roundf(beat))
 	var shoulder:=hip+Vector2(-6 if hurt else 1+roundf(punch*4),-12)
 	var leg:=7.0*beat if walking else 0.0
 	var rear:=Vector2(-10+leg,-3-(5 if leap else 0))
 	var front:=Vector2(10-leg,-3-(9 if leap else 0)).lerp(hip+Vector2(25,-10),kick)
+	if pose=="lowk": front=Vector2(11+kick*22,-3)
+	if pose=="dive": front=hip+Vector2(14+kick*9,14+kick*5)
+	if pose=="spin":
+		var rotation:=phase*TAU/7.0
+		front=hip+Vector2(26*cos(rotation),-10+sin(rotation)*4)
+		rear=hip+Vector2(-10*cos(rotation),11)
+		shoulder.x=-6*cos(rotation)
+		for j in 8:
+			var t:=rotation-j*.22
+			block(29*cos(t),-22+sin(t)*6,5,2,"83ffed" if j<4 else "3991b9")
+	if pose=="vault":
+		front=hip+Vector2(13,2)
+		rear=hip+Vector2(-10,-3)
+		shoulder.x=7
+	if move_id in [41,42]:
+		shoulder.x=8
+		rear=Vector2(-18,-3)
+		for j in 5: block(-33+j*3,-31+j*5,29-j*3,2,"5dfbea")
 	var glove:=str(COLOR[who]) if not mirror else "99fff6"
 	var pants:="353456" if not mirror else "294c65"
 	for foot in [rear,front]:
@@ -203,13 +222,21 @@ func _battle(outfit:String,beat:float) -> void:
 		block(foot.x-2,foot.y+1,7,1,"ffefca")
 	var fist:=shoulder+Vector2(12, -6 if guard else -2+roundf(beat))
 	fist=fist.lerp(shoulder+Vector2(24,0),punch)
+	if pose=="rise":
+		fist=shoulder+Vector2(12+5*punch,6-31*punch)
+		if who==2 and punch>.35:
+			draw_arc(shoulder,24,-1.15*punch,.6,11,Color("87faff"),2)
+			draw_arc(shoulder,27,-.9*punch,.24,11,Color("ffeb80"),1)
+	if pose=="chop": fist=shoulder+Vector2(17+6*punch,-20+27*punch)
+	if pose=="aircast": fist=shoulder+Vector2(12+8*punch,15*punch)
+	if pose=="vault": fist=shoulder+Vector2(8,-18)
 	var elbow:=(fist+shoulder)*0.5+Vector2(2,6*(1.0-punch))
 	limb(shoulder,elbow,3,outfit)
 	limb(elbow,fist,3,"f1ae7d")
 	blob(fist.x-3,fist.y-4,8,8,INK)
 	blob(fist.x-2,fist.y-3,6,6,glove)
 	if who==5: _mic(fist.x,fist.y-2)
-	if move_id in [8,9]:
+	if move_id in [8,9,34,43,44,48,50]:
 		match who:
 			1:
 				blob(fist.x-3,fist.y-11,13,17,INK,2)
@@ -220,8 +247,9 @@ func _battle(outfit:String,beat:float) -> void:
 					block(fist.x+1,fist.y-7+5*k,2,2,"844a95")
 			2:
 				for n in [-1,1]:
-					limb(fist, fist+Vector2(9,n*2),2,"c4e9f9")
-					block(fist.x+9,fist.y+n*2-1,2,3,"fff8ca")
+					var angle:=Vector2(n*3,-10) if pose=="rise" else Vector2(11,n*3)
+					limb(fist,fist+angle,2,"c4e9f9")
+					block(fist.x+angle.x-1,fist.y+angle.y-1,3,3,"fff8ca")
 			3:
 				blob(fist.x-2,fist.y-9,8,12,INK)
 				block(fist.x-1,fist.y-8,6,9,"8de6d8")
@@ -241,6 +269,10 @@ func _battle(outfit:String,beat:float) -> void:
 	block(hip.x-5,hip.y-2,12,3,INK)
 	block(hip.x+2,hip.y-2,3,2,glove)
 	block(shoulder.x-4,shoulder.y-4,10,2,glove)
+	if who==2:
+		block(shoulder.x-3,shoulder.y-1,6,5,"f8ffea")
+		block(shoulder.x-1,shoulder.y,2,3,"e83d51")
+		block(shoulder.x-2,shoulder.y+1,4,1,"e83d51")
 	if who==1 or who==4:
 		blob(shoulder.x-10,shoulder.y-8,7,17,INK,2)
 		blob(shoulder.x-9,shoulder.y-7,5,14,str(HAIR[who]))
@@ -252,6 +284,9 @@ func _battle(outfit:String,beat:float) -> void:
 	if hurt: hand=shoulder+Vector2(-11,4)
 	if pose=="win": hand=shoulder+Vector2(-10,-15)
 	if pose=="throw": hand.x+=15*punch
+	if pose in ["cast","aircast"]: hand+=Vector2(12,5 if pose=="aircast" else -3)
+	if pose=="rise": hand=shoulder+Vector2(-7,10)
+	if pose=="vault": hand+=Vector2(-15,-19)
 	var joint:=shoulder+Vector2(-6,7)
 	limb(shoulder-Vector2(4,0),joint,4,outfit)
 	limb(joint,hand,3,"f6b989")

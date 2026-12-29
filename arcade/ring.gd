@@ -2,6 +2,7 @@ extends Node2D
 const UI=preload("res://ui.gd")
 const Cast=preload("res://arcade/cast.gd")
 var fight
+var lab
 var is_hud:=false
 var seconds:=0.0
 
@@ -56,6 +57,7 @@ func _draw() -> void:
 		var y:=417-fmod(seconds*42+i*123,276)
 		box(x,y,4,4,"ffe983b4")
 	if fight==null: return
+	if lab: _dojo()
 	for f in fight.people:
 		box(f.x-57,515,114,11,"0d0c22a3")
 		box(f.x-41,509,82,23,"100d2194")
@@ -63,7 +65,37 @@ func _draw() -> void:
 			for n in 6: box(f.x-96-f.face*36,394+n*14,169-n*12,5,"47ffb6ac")
 		if f.parry>0 or f.armor>0:
 			draw_arc(Vector2(f.x,424-f.y),107,-PI,PI,33,Color("7df9ff" if f.parry else "ff8b45"),6)
+		if f.move==32 and f.charge>0:
+			var radius:float=13+f.charge*.9
+			var core:=Vector2(f.x+57*f.face,424-f.y)
+			draw_circle(core,radius,Color("63fff785"))
+			draw_circle(core,radius*.6,Color("ecfffd"))
+			for a in 4:
+				var dot:=core+Vector2.from_angle(a*PI*.5+f.charge*.4)*(radius+6)
+				box(dot.x,dot.y,8,8,"ffe29b")
+		if f.move in [41,42] or f.od and f.move>=0:
+			for j in 10:
+				var ox:float=f.x-f.face*posmod(j*49+f.age*7,130)
+				box(ox,363+j*15-f.y,21,4,"72fcfcb6" if not f.od else "fff585ca")
 	for b in fight.bullets:
+		if b.delay>0: continue
+		if b.id==2:
+			var x:float=b.x
+			var y:float=519-b.y
+			var sign_x:=signf(b.speed)
+			for j in range(5,0,-1):
+				var tx:float=x-sign_x*12*j
+				var ty:float=y+b.vy*j
+				box(tx-6,ty-10+j*4,20,8,"62f3e088")
+			var color:="ffd45e" if b.power>=3 else "51e9e9"
+			draw_circle(Vector2(x,y),23,Color("42e1fa45"))
+			box(x-18,y-12,36,24,"183757")
+			box(x-12,y-18,24,36,"183757")
+			box(x-15,y-9,30,18,color)
+			box(x-9,y-15,18,30,color)
+			box(x-3,y-11,6,22,"ffffff")
+			box(x-11,y-3,22,6,"ffffff")
+			continue
 		box(b.x-28,510-b.y,56,34,"321d4a")
 		box(b.x-24,514-b.y,48,26,"ffe8ac" if b.id==3 else "69fdad")
 		cap("▶" if b.id==3 else "✦",b.x-20,534-b.y,40,21)
@@ -77,6 +109,17 @@ func _draw() -> void:
 func hud(canvas:Node2D) -> void:
 	if fight==null:return
 	var f=fight
+	if f.boxes:
+		for person in f.people:
+			var hurt:Rect2=f.hurt_box(person)
+			canvas.draw_rect(hurt,Color("59edea35"))
+			canvas.draw_rect(hurt,Color("5dfee4"),false,2)
+			var attack:Rect2=f.hit_box(person)
+			if attack.has_area():
+				canvas.draw_rect(attack,Color("ff46466f"))
+				canvas.draw_rect(attack,Color("ff7572"),false,3)
+		for b in f.bullets:
+			if b.delay==0: canvas.draw_rect(Rect2(b.x-12,507-b.y,24,24),Color("ff6767"),false,2)
 	for i in 2:
 		var p:Dictionary=f.people[i]
 		var x:=40 if i==0 else 650
@@ -91,17 +134,54 @@ func hud(canvas:Node2D) -> void:
 			canvas.box(x+410+j*24,19,17,17,"ffdb7b" if f.wins[i]>j else "675478")
 		for j in 6:
 			canvas.box(x+j*77,92,72,13,"2c284c")
-			canvas.box(x+j*77,92,72*clampf((p.energy-j*100)*.01,0,1),13,"5cf5b9")
+			var energy:float=clampf(1.0-p.tired/250.0,0,1)*600 if p.tired else p.energy
+			canvas.box(x+j*77,92,72*clampf((energy-j*100)*.01,0,1),13,"a097c1" if p.tired else "5cf5b9")
 		for j in 3:
 			canvas.box(x+j*104,570,98,17,"49426c")
 			canvas.box(x+j*104,570,98*clampf((p.meter-j*100)*.01,0,1),17,"90bfff")
-		canvas.cap("必杀  %d" % int(p.meter/100),x+313,587,105,21)
-		if p.label_time>0: canvas.cap(p.label,x,164,462,26,"ffef93")
+		if p.label_time>0: canvas.cap(p.label,x,157,462,23,"ffef93")
+		if p.id==2 and p.hp*4<=f.HP[2] and p.meter>=300:
+			canvas.cap("绝境投就绪",x+308,587,154,19,"ff816a")
+		else:
+			canvas.cap("必杀  %d" % int(p.meter/100),x+313,587,105,21)
 		if p.tired: canvas.cap("力竭",x,131,146,19,"ff8956")
 	canvas.box(517,24,118,85,"1f1938")
-	canvas.cap("%02d"%ceili(f.time/60.0),517,88,118,55)
+	if lab: lab.hud(canvas)
+	else: canvas.cap("%02d"%ceili(f.time/60.0),517,88,118,55)
 	if f.intro>0:
 		canvas.cap("第 %d 局" % (f.wins[0]+f.wins[1]+1) if f.intro>28 else "开打！",0,275,1152,62,"ffde8e")
 	elif f.over>0:
 		canvas.cap("平局" if f.winner<0 else ("K.O." if f.time>0 else "时间到"),0,285,1152,78,"ffdc7c")
-	canvas.cap("J K L  拳    U I O  腿    F 投    G 防反    T 冲击    Y 突进    R 专属    空格 必杀    H 帮助    Esc 暂停",0,629,1152,17,"ffebca")
+	if not lab: canvas.cap("J K L  拳    U I O  腿    F 投    G 格挡    T 冲击    Y 突进    R 专属    空格 必杀    H 出招表    Esc 暂停",0,629,1152,17,"ffebca")
+	if f.finale>0: _finale(canvas)
+
+func _dojo() -> void:
+	box(0,0,1152,648,"10243bec")
+	for x in range(0,1152,48):
+		box(x,0,1,465,"314156")
+		box(x,463,2,4,"91cccd")
+	for y in range(0,458,48): box(0,y,1152,1,"344a60")
+	for j in range(-13,14):
+		draw_line(Vector2(576+j*48,466),Vector2(576+j*80,648),Color("345065"),2)
+	for y in [466,483,505,532,564,603]: box(0,y,1152,2,"39566a")
+	for x in [74,576,1078]: box(x-2,278,4,248,"64dcc46b")
+	for x in range(0,1152,48): box(x+3,459,33,4,"58b9ab")
+	for j in 5:
+		box(143+j*201,298,63,4,"95fff8")
+		box(135+j*201,295,79,10,"80ffec29")
+
+func _finale(c:Node2D) -> void:
+	# 夜诊收据逐栏盖章，最后一格落下才解除定格。
+	var t:int=48-fight.finale
+	c.box(0,0,1152,648,"1019328d")
+	var x:=maxi(252,1050-t*108)
+	c.box(x+9,150,648,192,"180e2a")
+	c.box(x,140,648,192,"fff0c9")
+	for j in 32: c.box(x+7+j*20,148,12,4,"b87759")
+	c.cap("松 风 夜 诊       /       末 班 号   0 0 1",x,182,648,21,"87ead7")
+	c.box(x+29,201,590,68,"263650")
+	c.cap("下班前最后一位",x,251,648,42,"ffe794")
+	for j in 3:
+		if t<8+j*13: continue
+		c.box(x+39+j*196,278,170,42,"be3f4b")
+		c.cap(["挂号","开单","下班！"][j],x+39+j*196,308,170,23,"fff5e3")

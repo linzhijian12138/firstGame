@@ -801,7 +801,10 @@ func test_end():
 			for n in 640:
 				if cab.stage!="battle":break
 				var pair=cab.match_data.people
-				tap(KEY_O if abs(pair[0].x-pair[1].x)<172 else KEY_R)
+				# 远处发波，近处重腿，有必杀资源才贴近打爆发。
+				var distance=abs(pair[0].x-pair[1].x)
+				if pair[0].meter>=100 and distance<245: tap(KEY_SPACE)
+				else: tap(KEY_O if distance<172 else KEY_R)
 				await frames(8)
 			check(cab.stage=="result" and cab.match_data.winner==0,"two rounds won")
 			tap()

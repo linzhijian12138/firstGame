@@ -5,6 +5,10 @@ const UI=preload("res://ui.gd")
 const Cast=preload("res://arcade/cast.gd")
 const Duel=preload("res://arcade/duel.gd")
 const Ring=preload("res://arcade/ring.gd")
+const Lab=preload("res://arcade/lab.gd")
+const Book=preload("res://arcade/manual.gd")
+var lab
+var tab:=0
 var audio=preload("res://arcade/sound.gd").new()
 var hub
 var ring:=Ring.new()
@@ -67,6 +71,7 @@ func _process(delta:float) -> void:
 			model.move_id=f.move
 			model.power=f.level
 			model.amount=f.amount
+			model.phase=f.age
 			model.walking=f.walking
 			model.step=match_data.tick*(0.31 if f.walking else 0.105)
 			model.modulate=Color("ff9090") if f.stun>0 and match_data.freeze>0 else Color.WHITE
@@ -79,13 +84,18 @@ func _process(delta:float) -> void:
 			model.pose="win" if stage=="result" and i==match_data.winner else "idle"
 			model.walking=false
 			model.amount=0
+			model.phase=0
 			model.modulate=Color.WHITE
 		model.mirror=i==1 and pair[0]==pair[1]
 		model.queue_redraw()
 
 func _physics_process(_delta:float) -> void:
 	if stage!="battle" or overlay: return
-	match_data.step()
+	if lab:
+		if lab.manual: return
+		lab.step()
+	else:
+		match_data.step()
 	position.x=match_data.shake*(-1 if match_data.shake%2 else 1)
 	$Hud.queue_redraw()
 	if match_data.completed: result()
@@ -100,21 +110,23 @@ func menu() -> void:
 	overlay=false
 	position=Vector2.ZERO
 	ring.fight=null
+	ring.lab=null
+	lab=null
 	$Hud.queue_redraw()
 	UI.clear(box_layer)
 	banner("高手街霸交流群")
-	var board:=UI.panel(box_layer,Rect2(364,137,424,409),"201e40")
+	var board:=UI.panel(box_layer,Rect2(364,117,424,451),"201e40")
 	board.name="Modes"
-	for i in 3:
-		var btn:=UI.button(board,Rect2(30,28+i*70,364,57),["1    剧情赛   ·   赢下显卡","2    自由对战","3    本地双人"][i],select_mode.bind(i),i==menu_cursor)
+	for i in 4:
+		var btn:=UI.button(board,Rect2(30,23+i*65,364,55),["1    剧情赛   ·   赢下显卡","2    自由对战","3    本地双人","4    训练场   ·   连招挑战"][i],select_mode.bind(i),i==menu_cursor)
 		btn.name="Mode"+str(i)
 		if i==0 and (not hub or not hub.missing("gpu")):
 			btn.disabled=true
 			btn.text="已拿到显卡" if hub and hub.q.stage else "剧情赛请进村找玛茜"
-	UI.button(board,Rect2(30,244,364,53),"电脑难度    ‹  "+["轻松","普通","高手"][level]+"  ›",cycle)
-	UI.button(board,Rect2(30,310,172,58),"按键    H",help)
-	UI.button(board,Rect2(222,310,172,58),"退出    Esc",leave)
-	UI.label(box_layer,Rect2(0,570,1152,48),"两胜制    /    单局 99 秒    /    训练和双人对战不影响任务进度",18,UI.PAPER,true)
+	UI.button(board,Rect2(30,291,364,53),"电脑难度    ‹  "+["轻松","普通","高手"][level]+"  ›",cycle)
+	UI.button(board,Rect2(30,361,172,58),"出招表    H",help)
+	UI.button(board,Rect2(222,361,172,58),"退出    Esc",leave)
+	UI.label(box_layer,Rect2(0,570,1152,48),"按 4 进入训练场    ·    选干医生可练 28 套连招    ·    训练不影响任务进度",18,UI.PAPER,true)
 
 func cycle() -> void:
 	level=(level+1)%3
@@ -123,17 +135,17 @@ func cycle() -> void:
 func select_mode(index:int) -> void:
 	if index==0 and (not hub or not hub.missing("gpu")): return
 	mode=index
-	pair=[0,6]
+	pair=[2 if mode==3 else 0,6]
 	side=0
-	cursor=0
+	cursor=pair[0]
 	select()
 
 func select() -> void:
 	stage="select"
 	UI.clear(box_layer)
-	banner("选择角色")
+	banner("训练场   /   选人" if mode==3 else "选择角色")
 	var board:=UI.panel(box_layer,Rect2(306,151,540,331),"201e40")
-	UI.label(board,Rect2(10,12,520,45),"选择你的角色" if side==0 else ("选择 2P 角色" if mode==2 else "选择电脑对手"),22,UI.GOLD,true)
+	UI.label(board,Rect2(10,12,520,45),"选择你的角色" if side==0 else ("选择 2P 角色" if mode==2 else ("选择训练假人" if mode==3 else "选择电脑对手")),22,UI.GOLD,true)
 	for i in 8:
 		var btn:=UI.button(board,Rect2(22+i%4*125,62+floori(i/4.0)*120,118,114),"",pick.bind(i),cursor==i)
 		if i<7:
@@ -147,7 +159,7 @@ func select() -> void:
 	for i in 2:
 		var id:int=pair[i]
 		var title:=UI.panel(box_layer,Rect2(21+i*822,494,288,86),"201e40")
-		UI.label(title,Rect2(0,8,288,34),("1P   " if i==0 else ("2P   " if mode==2 else "CPU   "))+Cast.NAMES[id],23,Cast.COLOR[id],true)
+		UI.label(title,Rect2(0,8,288,34),("1P   " if i==0 else ("2P   " if mode==2 else ("假人   " if mode==3 else "CPU   ")))+Cast.NAMES[id],23,Cast.COLOR[id],true)
 		UI.label(title,Rect2(0,41,288,34),Cast.STYLE[id],17,UI.PAPER,true)
 	UI.button(box_layer,Rect2(424,510,304,53),"确认    Enter",pick.bind(cursor),true)
 	UI.label(box_layer,Rect2(0,589,1152,42),"方向键 选择    ·    鼠标点选    ·    Esc 返回",18,UI.MINT,true)
@@ -173,7 +185,13 @@ func battle() -> void:
 	quote.hide()
 	match_data=Duel.new()
 	match_data.cue.connect(cue)
-	match_data.setup(pair[0],pair[1],level,mode==2)
+	match_data.lab=mode==3
+	match_data.setup(pair[0],pair[1],level,mode in [2,3])
+	lab=null
+	if mode==3:
+		lab=Lab.new()
+		lab.setup(match_data)
+	ring.lab=lab
 	for i in 2: models[i].who=pair[i]
 	ring.fight=match_data
 
@@ -189,6 +207,12 @@ func cue(kind:String,i:int) -> void:
 		audio.speak("K O!",true)
 		return
 	var who:int=pair[i]
+	if kind=="last":
+		quote.hide()
+		quote_left=0.0
+		audio.speak("下一个！")
+		return
+	if match_data.finale>0: return
 	if kind in ["super","parry"] or (kind=="heavy" and who==2):
 		quote.text=Cast.NAMES[who]+"    "+Duel.QUOTES[who]
 		quote.show()
@@ -200,23 +224,19 @@ func help() -> void:
 	if overlay: return
 	overlay=true
 	if match_data: match_data.reset_keys()
+	tab=2 if stage=="battle" and 2 in pair else 0
+	show_tab(tab)
+
+func show_tab(id:int) -> void:
+	tab=posmod(id,4)
+	var prev:=box_layer.get_node_or_null("Pause")
+	if prev:
+		box_layer.remove_child(prev)
+		prev.queue_free()
 	var dim:=UI.fill(box_layer,Rect2(0,0,1152,648),"15132cde")
 	dim.name="Pause"
 	dim.mouse_filter=Control.MOUSE_FILTER_STOP
-	var card:=UI.panel(dim,Rect2(133,36,886,576),"1b2c40")
-	UI.label(card,Rect2(30,18,815,57),"街机操作    /    按住后方向防御，下后蹲防",24,UI.GOLD,true)
-	var tips:=[
-	"动作                              1P                                  2P  数字键盘",
-	"左右 / 跳 / 蹲               A D / W / S                    ← → / ↑ / ↓",
-	"轻中重拳                     J   K   L                          1   2   3",
-	"轻中重腿                     U   I   O                          4   5   6",
-	"投 / 拆投   ·   冲击        F   ·   T                          7   ·   8",
-	"专属技   ·   超必杀        R   ·   空格                     9   ·   0",
-	"精准防御   ·   突进        G   ·   Y                          小数点   ·   加号"]
-	for i in tips.size(): UI.label(card,Rect2(58,80+i*40,781,38),tips[i],18,UI.MINT if i==0 else UI.PAPER)
-	UI.label(card,Rect2(35,370,820,97),"轻拳命中后接中拳、专属技。攒满蓝格再按必杀，一次用掉 1～3 格。\n绿条用于防反、突进和冲击。冲击能扛两次打击，靠墙硬防会撞墙。\n手柄   X / Y / RB 拳，A / B / LB 腿，按右摇杆出专属技。",17,UI.GOLD,true)
-	UI.button(card,Rect2(65,489,350,55),"继续    H / Esc",resume,true)
-	UI.button(card,Rect2(467,489,350,55),"回到街机首页",menu)
+	Book.draw_page(dim,tab,show_tab,resume,menu)
 
 func resume() -> void:
 	var panel:=box_layer.get_node_or_null("Pause")
@@ -251,6 +271,7 @@ func key(event:InputEventKey) -> void:
 	var code:=event.keycode
 	if overlay:
 		if event.pressed and code in [KEY_ESCAPE,KEY_H]: resume()
+		elif event.pressed and code in [KEY_LEFT,KEY_RIGHT,KEY_TAB]: show_tab(tab+(-1 if code==KEY_LEFT else 1))
 		return
 	if event.pressed:
 		if code==KEY_H and stage in ["battle","menu"]: help(); return
@@ -262,12 +283,12 @@ func key(event:InputEventKey) -> void:
 			return
 		match stage:
 			"menu":
-				if code in [KEY_1,KEY_2,KEY_3]: select_mode(code-KEY_1)
+				if code in [KEY_1,KEY_2,KEY_3,KEY_4]: select_mode(code-KEY_1)
 				elif code in [KEY_ENTER,KEY_E]: select_mode(menu_cursor)
 				elif code in [KEY_DOWN,KEY_UP]:
 					var start:=0 if hub and hub.missing("gpu") else 1
-					menu_cursor=wrapi(menu_cursor+(1 if code==KEY_DOWN else -1),start,3)
-					for k in range(start,3):
+					menu_cursor=wrapi(menu_cursor+(1 if code==KEY_DOWN else -1),start,4)
+					for k in range(start,4):
 						var btn=box_layer.get_node("Modes/Mode"+str(k))
 						btn.text=btn.text.trim_prefix("▶  ")
 						if menu_cursor==k: btn.text="▶  "+btn.text
@@ -279,7 +300,16 @@ func key(event:InputEventKey) -> void:
 				select()
 			"result":
 				if code in [KEY_ENTER,KEY_E,KEY_SPACE]: confirm(); return
-	if stage=="battle": match_data.key(code,event.pressed)
+	if stage=="battle":
+		if lab:
+			if event.pressed and lab.key(code):
+				if match_data.tick==0:
+					quote.hide()
+					position.x=0
+				$Hud.queue_redraw()
+				return
+			if lab.show_demo: return
+		match_data.key(code,event.pressed)
 
 # 接一个手柄时，可与键盘 1P 同玩。接两个手柄则按设备列表分配。
 func _input(event: InputEvent) -> void:
@@ -290,6 +320,7 @@ func _input(event: InputEvent) -> void:
 	if index>1: return
 	var seat:=0
 	if mode==2 and stage=="battle": seat=1 if pads.size()<2 else index
+	if lab and stage=="battle": seat=index
 	if event is InputEventJoypadMotion:
 		var mapping:Dictionary={JOY_AXIS_LEFT_X:[0,1],JOY_AXIS_LEFT_Y:[2,3],JOY_AXIS_TRIGGER_LEFT:[-1,14],JOY_AXIS_TRIGGER_RIGHT:[-1,11]}
 		if not mapping.has(event.axis): return
@@ -305,14 +336,15 @@ func _input(event: InputEvent) -> void:
 		var mapping:Dictionary={JOY_BUTTON_DPAD_LEFT:0,JOY_BUTTON_DPAD_RIGHT:1,JOY_BUTTON_DPAD_UP:2,JOY_BUTTON_DPAD_DOWN:3,
 			JOY_BUTTON_X:4,JOY_BUTTON_Y:5,JOY_BUTTON_RIGHT_SHOULDER:6,JOY_BUTTON_A:7,JOY_BUTTON_B:8,
 			JOY_BUTTON_LEFT_SHOULDER:9,JOY_BUTTON_LEFT_STICK:10,JOY_BUTTON_RIGHT_STICK:12,JOY_BUTTON_BACK:13,
-			JOY_BUTTON_START:16}
+			JOY_BUTTON_START:16,JOY_BUTTON_MISC1:17,JOY_BUTTON_PADDLE1:15}
 		if mapping.has(event.button_index): _pad(seat,mapping[event.button_index],event.pressed)
 
 func _pad(seat:int,action:int,pressed:bool) -> void:
 	var ev:=InputEventKey.new()
 	ev.pressed=pressed
 	if stage=="battle" and not overlay and action!=16:
-		if action<16: match_data.key(Duel.KEYS[seat][action],pressed)
+		if lab and lab.show_demo: return
+		if action<16 or action==17: match_data.key(Duel.KEYS[seat][16 if action==17 else action],pressed)
 		return
 	var mapping:Dictionary={0:KEY_LEFT,1:KEY_RIGHT,2:KEY_UP,3:KEY_DOWN,4:KEY_D,5:KEY_H,7:KEY_ENTER,8:KEY_ESCAPE,16:KEY_ESCAPE}
 	if overlay and action==8:

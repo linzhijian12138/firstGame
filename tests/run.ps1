@@ -34,6 +34,7 @@ try {
     Invoke-GameCheck 'test_occlusion30' '60' 2600 '' '60'
     Invoke-GameCheck 'arcade' 'arcade' 2600 '' 'arcade'
     Invoke-GameCheck 'arcade' 'arcade_load' 2000 '' 'arcade'
+    Invoke-GameCheck 'dojo' 'dojo' 2200 '' 'dojo'
     Invoke-GameCheck 'suite' 'end' 37000 '' 'end'
     Invoke-GameCheck 'suite' 'ridge_save' 1200 '' 'ridge'
     Invoke-GameCheck 'suite' 'ridge_load' 1200 '' 'ridge'

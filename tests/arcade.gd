@@ -306,8 +306,10 @@ func duel_rules(rules):
 	fight.intro=0
 	fight.people[1].x=443
 	fight.command(0,0)
+	# 精防为两帧窗口，在轻拳即将生效时再格挡。
+	for i in 3: fight.step()
 	fight.command(1,10)
-	for i in 6: fight.step()
+	for i in 3: fight.step()
 	check(fight.people[0].stun>0 and fight.people[1].hp==rules.HP[1],"parry window")
 	fight.begin(0,1)
 	fight.intro=0
@@ -329,9 +331,9 @@ func duel_rules(rules):
 	fight.people[0].x=976
 	fight.people[1].x=1070
 	fight.held[1][1]=true
-	fight.people[0].energy=200
+	fight.people[0].energy=100
 	fight.command(0,7)
-	for i in 25: fight.step()
+	for i in 28: fight.step()
 	check(fight.people[1].stun>0 and fight.people[0].tired>0,"corner and burnout")
 	for i in 3:
 		fight.begin(0,1)
