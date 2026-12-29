@@ -11,6 +11,7 @@ var hud := CanvasLayer.new()
 var toast: Control
 var note: Label
 var remaining := 0.0
+var clock := preload("res://day_cycle.gd").new()
 
 func _ready() -> void:
 	process_mode = PROCESS_MODE_ALWAYS
@@ -22,6 +23,12 @@ func _ready() -> void:
 	note = UI.label(toast, Rect2(12, 6, 426, 44), "", 18, UI.PAPER, true)
 	toast.hide()
 	view.hide()
+	add_child(clock)
+	activity.connect(_on_activity)
+
+func _on_activity(action: String) -> void:
+	if action == "睡觉":
+		clock.sleep()
 
 func _process(delta: float) -> void:
 	if get_tree().paused:
@@ -35,10 +42,13 @@ func say(message: String, duration := 2.0) -> void:
 	toast.show()
 
 func snapshot() -> Dictionary:
-	return {"stores": stores.duplicate(true)}
+	return {"minutes": clock.total, "stores": stores.duplicate(true)}
 
 func valid(data: Variant) -> bool:
 	if not data is Dictionary:
+		return false
+	var minutes: Variant = data.get("minutes", clock.START)
+	if typeof(minutes) not in [TYPE_INT, TYPE_FLOAT] or not is_finite(minutes) or minutes < 0 or minutes > 1e10:
 		return false
 	var stock: Variant = data.get("stores", Goods.INITIAL)
 	if not stock is Dictionary or not stock.has("bag"):
@@ -50,6 +60,8 @@ func valid(data: Variant) -> bool:
 
 func restore(data: Dictionary) -> void:
 	remaining = 0
+	clock.total = data.get("minutes", clock.START)
+	clock.refresh()
 	toast.hide()
 	stores = data.get("stores", Goods.INITIAL).duplicate(true)
 
