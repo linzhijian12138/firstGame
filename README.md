@@ -1,13 +1,13 @@
-# 松风小筑 1.2.0
+# 松风小筑 1.2.1
 
-**[下载 Windows 64 位免安装包 · 47.3 MiB](https://github.com/linzhijian12138/firstGame/raw/refs/heads/downloads/MyFirstGame-win64.zip)**　[下载 SHA-256 校验文件](https://github.com/linzhijian12138/firstGame/raw/refs/heads/downloads/MyFirstGame-win64.zip.sha256)
+**[下载 Windows 64 位免安装包 · 48.3 MiB](https://github.com/linzhijian12138/firstGame/raw/refs/heads/downloads/MyFirstGame-win64.zip)**　[下载 SHA-256 校验文件](https://github.com/linzhijian12138/firstGame/raw/refs/heads/downloads/MyFirstGame-win64.zip.sha256)
 
-将压缩包完整解压到新文件夹，双击 `MyFirstGame.exe`。主菜单右下角应显示 `v1.2.0`。这个下载地址会持续指向最新版。
+完整解压到新文件夹，双击 `MyFirstGame.exe`。右下角显示 `v1.2.1`。从 1.2.0 更新可以直接选「继续游戏」，下载地址保持不变。
 
-- 想先打一局，主菜单按 **F2**。可以选七位村民，单人打电脑或本地双人。按 **H** 查看操作。
-- 想玩主线，选「新游戏」，在蓝顶屋前找罐神。按 **B** 选配件，**E** 追踪。回家翻找用 **F**。要拿显卡，到西边营地找玛茜打剧情赛。
-- 本版独立保存进度，不读取或覆盖 1.1.0 的存档。包内有中文操作说明，游戏无需联网。
+- 本次重做龙师傅相册的 24 张室内写真。接下罐神的委托，到北边蜂箱旁找龙师傅。已经拿到处理器也能回去看相册。
+- 点击照片查看横幅大图，用左右方向键切换，按 **E** 发送，按 **Esc** 返回。聊天记录里的照片也能点开。
+- 主菜单按 **F2** 可以直接玩街机。想拿显卡，进村找玛茜打剧情赛。游戏无需联网。
 
-[操作说明](https://github.com/linzhijian12138/firstGame/blob/undefined/操作说明.txt) · [实机截图与测试记录](https://github.com/linzhijian12138/firstGame/blob/undefined/docs/TESTING.md) · [本版源码](https://github.com/linzhijian12138/firstGame/tree/undefined)
+[操作说明](https://github.com/linzhijian12138/firstGame/blob/7cedef5bcedc8015317f8592526bd18e8e2cec6e/操作说明.txt) · [实机截图与测试记录](https://github.com/linzhijian12138/firstGame/blob/7cedef5bcedc8015317f8592526bd18e8e2cec6e/docs/TESTING.md) · [本版源码](https://github.com/linzhijian12138/firstGame/tree/7cedef5bcedc8015317f8592526bd18e8e2cec6e)
 
-Windows 程序未签名。下载文件的 SHA-256 为 `8a14b881905e7ddfa556c72ba08698889e4afd333e12bdd6a655c1b2a9aa02d3`。
+Windows 程序未签名。下载文件的 SHA-256 为 `55f1f477c6c429de325c526669a56a5c6eb7b2c53adebe9ad54866308c62af16`。
