@@ -107,8 +107,13 @@ func _process(_delta: float) -> void:
 	if not pointer.visible:
 		return
 	var target: Node2D = giver if stage == Stage.CARRY else pickups[tracked]
-	if indoor_exit:
+	var at_home := giver.global_position.x > 4000 and stage == Stage.CARRY
+	if indoor_exit and not at_home:
 		target = indoor_exit
+	elif not indoor_exit and at_home:
+		target = get_node("../House/Door")
+	if stage == Stage.CARRY:
+		objective.text = "进蓝顶屋找罐神" if at_home and not indoor_exit else ("出门找罐神" if indoor_exit and not at_home else "交给罐神  ·  按住 J")
 	pointer.rotation = (target.global_position - giver.player.global_position).angle() + PI / 2.0
 
 
@@ -174,7 +179,7 @@ func restore_progress(saved_stage: Stage, side: int, tracking := "") -> void:
 			giver.last_action = "归还"
 			giver.lines = [
 				"就是它！谢谢你。\n来，我试试一只手能不能……",
-				"别松手！帮我抬进后头那间蓝顶屋。\n主卧的桌子给你腾好了，顺手试试能开机不？",
+				"别松手！放我家主卧那张桌子上。\n你顺手试试能开机不？",
 			]
 		Stage.DONE:
 			giver.lines = ["蓝屋顶，门上有个月亮，就是我家。\n电脑在主卧。找不着就按住 M 看一眼。"]

@@ -28,6 +28,11 @@ window/stretch/aspect="keep"
 
 [input]
 
+friends={
+"deadzone": 0.5,
+"events": [Object(InputEventKey,"device":-1,"physical_keycode":74)]
+}
+
 floor_map={
 "deadzone": 0.5,
 "events": [Object(InputEventKey,"device":-1,"physical_keycode":77)]

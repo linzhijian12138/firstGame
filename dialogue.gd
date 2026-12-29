@@ -46,6 +46,8 @@ func _physics_process(_delta: float) -> void:
 
 
 func _distance_squared(target: StaticBody2D) -> float:
+	if target is NPC and global_position.distance_to(target.global_position) < 80:
+		return global_position.distance_squared_to(target.global_position) * 0.45
 	if target is UsePoint and target.name == "Switch":
 		# 显示器比椅背更靠后。站在桌旁时优先触及开关，坐椅前方仍然能坐下。
 		var offset := global_position - target.global_position
@@ -71,6 +73,7 @@ func _unhandled_input(event: InputEvent) -> void:
 			return
 		if not box.visible:
 			page = 0
+			speaker.meeting.emit()
 			speaker.show_prompt(false, true)
 			talk_started.emit(speaker.global_position)
 			panel.get_node("Name").text = speaker.speaker_name

@@ -13,6 +13,7 @@ var toast: Control
 var note: Label
 var remaining := 0.0
 var needs := preload("res://wellbeing.gd").new()
+var neighbours := preload("res://neighbours.gd").new()
 var kitchen := CanvasLayer.new()
 var clock := preload("res://day_cycle.gd").new()
 
@@ -31,6 +32,7 @@ func _ready() -> void:
 	needs.setup(self)
 	kitchen.layer = 18
 	add_child(kitchen)
+	add_child(neighbours)
 
 func _on_activity(action: String) -> void:
 	if action == "睡觉":
@@ -52,10 +54,12 @@ func say(message: String, duration := 2.0) -> void:
 	toast.show()
 
 func snapshot() -> Dictionary:
-	return {"needs": needs.values.duplicate(), "harvest": needs.harvested.duplicate(), "minutes": clock.total, "stores": stores.duplicate(true)}
+	return {"friends": neighbours.friends.duplicate(true), "needs": needs.values.duplicate(), "harvest": needs.harvested.duplicate(), "minutes": clock.total, "stores": stores.duplicate(true)}
 
 func valid(data: Variant) -> bool:
 	if not data is Dictionary or not needs.valid(data):
+		return false
+	if data.has("friends") and not neighbours.valid(data.friends):
 		return false
 	var minutes: Variant = data.get("minutes", clock.START)
 	if typeof(minutes) not in [TYPE_INT, TYPE_FLOAT] or not is_finite(minutes) or minutes < 0 or minutes > 1e10:
@@ -70,6 +74,7 @@ func valid(data: Variant) -> bool:
 
 func restore(data: Dictionary) -> void:
 	remaining = 0
+	neighbours.restore(data.get("friends",[neighbours.BLANK,neighbours.BLANK]))
 	needs.values = data.get("needs", needs.DEFAULT).duplicate()
 	needs.harvested = data.get("harvest", {}).duplicate()
 	needs.adjust(0,0,0)

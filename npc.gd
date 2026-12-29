@@ -2,6 +2,13 @@ extends StaticBody2D
 
 ## 只有读完最后一页再确认时才发出，按 Esc 离开不会触发。
 signal dialogue_completed
+signal meeting
+
+var pose := ""
+var walk_time := 0.0
+var motion := 0.0
+var walking := false
+var meal: Texture2D
 
 ## 显示在对话框上方的称呼。
 @export var speaker_name := "巡林员 · 小栗"
@@ -27,16 +34,80 @@ func show_prompt(nearby: bool, talking: bool = false) -> void:
 
 
 func _process(_delta: float) -> void:
+	motion += _delta
+	if pose != "":
+		sprite.position.y = rest_y + roundf(sin(motion * 3) * 1.8)
+		if int(motion*5) != int((motion-_delta)*5):
+			queue_redraw()
 	if not is_instance_valid(player):
 		return
 	var relative := player.global_position - global_position
 	# 从背后靠近时，把按键提示抬到玩家头顶上方。
 	var under_bubble := absf(relative.x) < 80 and relative.y > -210 and relative.y < -98
 	$Bubble.self_modulate.a = 0.0 if under_bubble else 1.0
+	if pose != "" and hint.visible:
+		hint.position.y = sprite.position.y - 90
+		return
 	if not hint.visible:
 		return
 	hint.position.y = minf(-146, relative.y - 128) if absf(relative.x) < 110 else -146.0
-	if absf(relative.x) > 8.0:
+	if absf(relative.x) > 14.0 and not walking and pose == "":
 		sprite.flip_h = relative.x > 0
 		# 不同角色的脚底中心不同，翻转时让双脚留在原地。
 		sprite.position.x = -sprite_offset_x if sprite.flip_h else sprite_offset_x
+
+var rest_y := 0.0
+var turn_time := 0.0
+
+func stride(target: Vector2, delta: float) -> void:
+	walking = true
+	var offset := target - position
+	# 小幅横向绕障不立即翻身，持续换向时再转头。
+	if absf(offset.x) > 0.5 and (offset.x > 0) != sprite.flip_h:
+		turn_time += delta
+		if turn_time > 0.09:
+			sprite.flip_h = offset.x > 0
+			sprite.position.x = -sprite_offset_x if sprite.flip_h else sprite_offset_x
+			turn_time = 0
+	elif absf(offset.x) > 0.5:
+		turn_time = 0
+	position = position.move_toward(target,delta*117.0)
+	walk_time += delta
+	sprite.position.y = -52 - absf(roundf(6*sin(walk_time*13)))
+	sprite.rotation = 0.035 * sin(walk_time*13)
+
+func stop_pose() -> void:
+	pose = ""
+	walking = false
+	sprite.position = Vector2(-sprite_offset_x if sprite.flip_h else sprite_offset_x,-52)
+	sprite.rotation = 0
+	sprite.scale = Vector2(4,4)
+	sprite.z_index = 0
+	$Bubble.position = Vector2(0,-146)
+	hint.position = Vector2(0,-146)
+	queue_redraw()
+
+func rest(action: String, at: Vector2) -> void:
+	if pose == action:
+		return
+	stop_pose()
+	pose = action
+	var indoor := action not in ["营地","帐篷"]
+	sprite.z_index = 3 if indoor else 0
+	sprite.position = at-global_position + Vector2(0,-69 if indoor else -52)
+	if action in ["睡觉","帐篷"]:
+		sprite.rotation = -1.107 if indoor else -1.4
+		sprite.position += Vector2(-23,-13) if indoor else Vector2(0,24)
+	else:
+		sprite.scale.y = 3.65
+	rest_y = sprite.position.y
+	$Bubble.position = sprite.position - Vector2(0,95)
+	hint.position.x = sprite.position.x
+	meal = preload("res://kitchen_art.gd").icon("apple" if action == "营地" else "fried")
+	queue_redraw()
+
+func _draw() -> void:
+	if pose in ["睡觉","帐篷"]:
+		draw_string(preload("res://ui.gd").FONT.default_font,sprite.position+Vector2(-54,-53+roundf(sin(motion)*8)),"z Z",HORIZONTAL_ALIGNMENT_LEFT,-1,28,Color.WHITE)
+	if pose in ["营地","吃饭"]:
+		draw_texture_rect(meal,Rect2(sprite.position+Vector2(-42,16+roundf(sin(motion*4)*8)),Vector2(42,42)),false)
