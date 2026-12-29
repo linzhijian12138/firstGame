@@ -22,6 +22,7 @@ var cash := 18
 var cells := [0,0,0,0]
 var asked := false
 var history := []
+var cpu_photo := -1
 var box_seen := false
 var screen := ""
 var panel: Control
@@ -98,7 +99,7 @@ func display(pt:Vector2,slot:int,height:float) -> void:
 	displays.append(art)
 
 func snapshot() -> Dictionary:
-	return {"cash":cash,"cells":cells.duplicate(),"asked":asked,"photos":history.duplicate(),"box":box_seen}
+	return {"cash":cash,"cells":cells.duplicate(),"asked":asked,"photos":history.duplicate(),"cpu_photo":cpu_photo,"box":box_seen}
 
 func valid(data:Variant) -> bool:
 	if not data is Dictionary: return false
@@ -110,15 +111,36 @@ func valid(data:Variant) -> bool:
 		if typeof(n) not in [TYPE_INT,TYPE_FLOAT] or not is_finite(n) or n!=int(n) or n<0 or n>9999: return false
 	for n in data.photos:
 		if n>=24: return false
+	var receipt = data.get("cpu_photo", -1)
+	if typeof(receipt) not in [TYPE_INT,TYPE_FLOAT] or not is_finite(receipt) or receipt != int(receipt):
+		return false
+	if receipt != -1:
+		if receipt < 0 or receipt >= data.photos.size(): return false
+		if not Phone.likes(int(data.photos[int(receipt)])): return false
 	return true
 
 func restore(data:Dictionary) -> void:
 	cash=int(data.get("cash",18))
 	cells=data.get("cells",[0,0,0,0]).map(func(n):return int(n))
 	history=data.get("photos",[]).map(func(n):return int(n))
+	# 旧存档只存照片编号。新存档标记实际交付的那条，翻旧消息不会再发奖励。
+	cpu_photo=int(data.cpu_photo) if data.has("cpu_photo") else history.find_custom(Phone.likes)
 	asked=data.get("asked",false)
 	box_seen=data.get("box",false)
 	mic_delay=-1
+
+func record_photo(id:int) -> bool:
+	history.append(id)
+	if history.size()>120:
+		history.pop_front()
+		cpu_photo=maxi(-1,cpu_photo-1)
+	if Phone.likes(id) and missing("cpu"):
+		# _collect 会立刻触发存档，先记下交付位置，再播放聊天。
+		cpu_photo=history.size()-1
+		if q._collect("cpu"): return true
+		cpu_photo=-1
+	q.progress_changed.emit()
+	return false
 
 func target(id:String) -> Node2D:
 	if id=="board": return house.get_node("Door")
@@ -194,8 +216,15 @@ func visit(id:String) -> void:
 	elif q.stage==q.Stage.OFFER:
 		say([[Cast.NAMES[faces[id].who],"村口那人抱着个没底的纸箱转半天了。你认识？"]])
 	elif id=="cpu":
-		if history.is_empty(): say([["龙师傅","你找这个？"],["你","对，多少钱？"],["龙师傅","不要钱"],["龙师傅","给我发张图"]],open_phone)
-		else: open_phone()
+		if history.is_empty():
+			say([
+				["你","龙师傅，路边那块 CPU 是你捡的？"],
+				["龙师傅","嗯，兜里呢。"],
+				["你","罐头丢的。你看多少钱能给我？"],
+				["龙师傅","不要钱。你上回往群里发的那组图，还有没？"]
+			],open_phone)
+		else:
+			open_phone()
 	elif not missing("psu"):
 		say([["大爷","站远点，别挡着我看词儿。"]])
 	elif not asked:

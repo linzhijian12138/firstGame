@@ -9,12 +9,16 @@ const SHEETS := [
 const AGES := [23,24,25,24,38,37,39,40,27,26,29,28,26,28,29,27,35,33,30,36,25,23,24,25]
 # 这个数组只决定相册的展示顺序。聊天记录、年龄和任务判定始终用原来的照片编号。
 const ORDER := [0,4,8,20,19,5,2,13,10,18,7,11,3,15,22,16,12,21,1,23,14,6,17,9]
+const PICKS := {
+	12: "白裙子这张别撤", 13: "穿红的这张别撤",
+	14: "端杯子这张别撤", 15: "扎头发这张别撤"
+}
 var photos: Array[AtlasTexture] = []
 var hub
 var chosen := -1
 var typing := false
-var sent := -1
 var offset := 0
+var reveal: Tween
 
 func setup(owner_node:Node) -> void:
 	hub=owner_node
@@ -32,11 +36,21 @@ func setup(owner_node:Node) -> void:
 			photos.append(tex)
 	draw_ui()
 
-# 图集只含虚构成年模特。按卡片预设回复，不读硬盘相册也不联网。
-static func reply(id:int) -> String:
+# 用固定的照片编号判断是否合意，文案可以随时改。
+static func likes(id:int) -> bool:
+	return PICKS.has(id)
+
+func reply(index:int) -> String:
+	var id:int = hub.history[index]
+	if hub.history.find(id) < index:
+		return "这张我都设壁纸了" if likes(id) else "你往上翻翻"
 	if AGES[id]<=25: return "太小"
 	if AGES[id]>=30: return "太老"
-	return "原图" if id in [12,13,14,15] else "小了"
+	if not likes(id): return "小了"
+	return {
+		12: "早说还有这张啊", 13: "红裙子这套多发点",
+		14: "这张也发个原图", 15: "等会儿，我壁纸刚换好"
+	}[id]
 
 func picture(base:Node,tex:Texture2D,r:Rect2) -> void:
 	var pic:=TextureRect.new()
@@ -69,7 +83,72 @@ func draw_preview(card:Control) -> void:
 	UI.label(card, Rect2(302, 532, 392, 48), status, 20, UI.GOLD, true)
 	UI.button(card, Rect2(701, 535, 175, 48), "发送中…" if typing else "发送   E", send, true).disabled = typing
 
-func draw_ui() -> void:
+func bubble(card:Control, y:int, msg:String, mine:=false, avatar:=true) -> Control:
+	var row := Control.new()
+	UI.attach(row, card, Rect2(20,y,405,36))
+	var line := UI.label(row, Rect2(0,0,1,36), msg, 17, "252337")
+	var w := ceilf(line.get_minimum_size().x) + 24
+	var x := 386 - w if mine else 66.0
+	var bg := UI.fill(row, Rect2(x,0,w,36), "95ec89" if mine else "e1e1e5")
+	row.move_child(bg,0)
+	line.position.x = x + 12
+	if avatar and not mine:
+		picture(row, hub.portrait(4), Rect2(16,-2,40,40))
+	return row
+
+func exchange(card:Control, id:int, animate:bool) -> void:
+	thumbnail(card,id,Rect2(272,101,134,92))
+	UI.label(card,Rect2(86,109,170,24),"龙龙巧乌拉拉",14,"828894")
+	var receipt := Control.new()
+	UI.attach(receipt,card,Rect2(132,322,180,30))
+	var icon := TextureRect.new()
+	icon.texture = preload("res://inventory.gd").icon("cpu")
+	UI.attach(icon,receipt,Rect2(6,0,32,32))
+	UI.label(receipt,Rect2(42,0,136,32),"处理器已放入背包",15,"477562")
+	var rows := [
+		bubble(card,135,"等会"),
+		bubble(card,178,PICKS[id],false,false),
+		bubble(card,227,"U 呢",true),
+		bubble(card,276,"你倒是伸手啊"),
+		receipt,
+		bubble(card,361,"这套还有吗"),
+		bubble(card,410,"你还有 U 吗",true),
+		bubble(card,473,"我再去路边转转")
+	]
+	if not animate: return
+	# 只在刚成交时逐条出现。返回、翻页或关手机不会中断已经完成的交付。
+	var pauses := [0.0,0.32,0.55,0.48,0.18,0.7,0.52,1.05]
+	reveal = create_tween()
+	for i in rows.size():
+		rows[i].hide()
+		reveal.tween_interval(pauses[i])
+		reveal.tween_callback(rows[i].show)
+
+func draw_chat(card:Control, animate:bool) -> void:
+	var end:int=hub.history.size()-offset
+	var start:=maxi(0,end-3)
+	if end==0:
+		UI.label(card,Rect2(86,130,220,28),"龙龙巧乌拉拉",14,"828894")
+		bubble(card,158,"我刚点开你就撤了")
+		bubble(card,202,"挑张好的私发我，U 你拿走",false,false)
+	elif hub.cpu_photo==end-1:
+		# 一次交付单独占一页，普通照片仍然每页最多三张。
+		start=end-1
+		exchange(card,hub.history[start],animate)
+	else:
+		if hub.cpu_photo>=start and hub.cpu_photo<end:
+			start=hub.cpu_photo+1
+		for i in range(start,end):
+			var y:=101+138*(i-start)
+			thumbnail(card,hub.history[i],Rect2(272,y,134,92))
+			UI.label(card,Rect2(86,y+69,178,24),"龙龙巧乌拉拉",14,"828894")
+			bubble(card,y+94,reply(i))
+	UI.button(card,Rect2(33,529,115,43),"更早",page.bind(end-start)).disabled=start==0 or typing
+	UI.button(card,Rect2(158,529,115,43),"最新",page.bind(-120)).disabled=offset==0 or typing
+	UI.button(card,Rect2(283,529,130,43),"退出  Esc",hub.close).disabled=typing
+
+func draw_ui(animate:=false) -> void:
+	if reveal and reveal.is_valid(): reveal.kill()
 	UI.clear(self)
 	var card:=UI.panel(self,Rect2(78,22,996,604),"182e40")
 	if chosen >= 0:
@@ -80,31 +159,7 @@ func draw_ui() -> void:
 	picture(card,hub.portrait(4),Rect2(35,30,53,53))
 	UI.label(card,Rect2(102,29,300,29),"龙师傅",19,"263140")
 	UI.label(card,Rect2(102,56,300,26),"对方正在输入…" if typing else "在线",14,"689085")
-	var end:int=hub.history.size()-offset
-	var start:=maxi(0,end-3)
-	if end==0:
-		UI.label(card,Rect2(78,170,294,31),"龙龙巧乌拉拉",15,"888d9a")
-		picture(card,hub.portrait(4),Rect2(34,181,39,39))
-		UI.fill(card,Rect2(80,204,148,42),"dfdfe3")
-		UI.label(card,Rect2(91,204,135,42),"给我发张图",18,"2c2a38")
-	for i in range(start,end):
-		var id:int=hub.history[i]
-		var y:=101+138*(i-start)
-		thumbnail(card,id,Rect2(272,y,134,92))
-		picture(card,hub.portrait(4),Rect2(36,y+76,40,40))
-		UI.label(card,Rect2(86,y+69,200,24),"龙龙巧乌拉拉",14,"828894")
-		var msg:=reply(id)
-		if hub.history.find(id)<i: msg="发过了"
-		if msg=="原图":
-			var has_won:=false
-			for earlier in i:
-				if reply(hub.history[earlier])=="原图": has_won=true
-			msg="还有吗" if has_won else "原图    ·   CPU 给你"
-		UI.fill(card,Rect2(86,y+94,msg.length()*17+27,37),"e1e1e5")
-		UI.label(card,Rect2(97,y+94,230,37),msg,17,"252337")
-	UI.button(card,Rect2(33,529,115,43),"更早",page.bind(3)).disabled=start==0 or typing
-	UI.button(card,Rect2(158,529,115,43),"最新",page.bind(-120)).disabled=offset==0 or typing
-	UI.button(card,Rect2(283,529,130,43),"退出  Esc",hub.close).disabled=typing
+	draw_chat(card,animate)
 	UI.label(card, Rect2(454, 17, 180, 41), "相册    /    24", 22, UI.GOLD)
 	UI.label(card, Rect2(708, 18, 265, 41), "点击看大图   ·   虚构成年模特", 15, UI.MINT, true)
 	for i in ORDER.size():
@@ -129,23 +184,17 @@ func preview(id:int) -> void:
 func send() -> void:
 	if chosen<0 or typing: return
 	typing=true
-	sent=chosen
+	var sent:=chosen
 	offset=0
 	draw_ui()
 	Settings.fx("ui",1.25)
 	await get_tree().create_timer(1.15,true).timeout
 	if not is_inside_tree(): return
 	typing=false
-	# 先记图片再结算，读档不会丢掉最后一条消息。
-	hub.history.append(sent)
-	if hub.history.size()>120: hub.history.pop_front()
-	if reply(sent)=="原图" and hub.missing("cpu"):
-		hub.q._collect("cpu")
-	else:
-		hub.q.progress_changed.emit()
+	var received:bool=hub.record_photo(sent)
 	chosen=-1
 	Settings.fx("ui",0.85)
-	draw_ui()
+	draw_ui(received)
 
 func key(code:int) -> void:
 	if typing: return
@@ -154,4 +203,6 @@ func key(code:int) -> void:
 		else: preview(-1)
 	elif code==KEY_LEFT: step_photo(-1)
 	elif code==KEY_RIGHT: step_photo(1)
-	elif code in [KEY_E,KEY_ENTER]: send()
+	elif code in [KEY_E,KEY_ENTER]:
+		if chosen<0 and reveal and reveal.is_running(): draw_ui()
+		else: send()

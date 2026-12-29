@@ -70,11 +70,59 @@ func check_gallery(phone):
 	await frames()
 	click_photo(592,465)
 	await frames()
-	check(phone.chosen==12 and phone.reply(phone.ORDER[0])!="原图","album order preserved")
+	check(phone.chosen==12 and not phone.likes(phone.ORDER[0]),"album order preserved")
 	await shot("large")
 	tap(KEY_ESCAPE)
 	await frames()
 	check(phone.chosen==-1 and hub.screen=="phone" and hub.history.is_empty(),"preview never sends")
+
+func shows(phone, text):
+	for line in phone.find_children("*","Label",true,false):
+		if line.is_visible_in_tree() and line.text==text: return true
+	return false
+
+func check_exchange(phone):
+	check(hub.cpu_photo==3 and shows(phone,"等会") and not shows(phone,"我再去路边转转"),"reveal begins after collection")
+	await frames(251)
+	check(shows(phone,"穿红的这张别撤") and shows(phone,"我再去路边转转"),"photo-specific dialogue")
+	check(shows(phone,"处理器已放入背包") and quest.inventory.items.count("cpu")==1,"one separate receipt")
+	await shot("album")
+	click_photo(405,165)
+	await frames()
+	check(phone.chosen==13,"view sent image in chat")
+	tap(KEY_ESCAPE)
+	await frames()
+	check(hub.history==[0,4,8,13] and phone.chosen==-1,"history intact")
+	click_photo(167,572)
+	await frames()
+	check(shows(phone,"太小") and shows(phone,"太老") and shows(phone,"小了"),"earlier short replies")
+	await shot("miss")
+	click_photo(289,570)
+	await frames()
+	check(shows(phone,"我再去路边转转"),"replay has no delay")
+	# 额外发送只检查分支，随后还原到主线测试的四条记录。
+	var state=hub.snapshot()
+	check(not hub.record_photo(13) and not hub.record_photo(14),"no second processor")
+	phone.draw_ui()
+	check(shows(phone,"这张我都设壁纸了") and shows(phone,"这张也发个原图"),"repeat and new photo differ")
+	check(not shows(phone,"处理器已放入背包") and quest.inventory.items.count("cpu")==1,"no second receipt")
+	click_photo(167,572)
+	await frames()
+	check(shows(phone,"我再去路边转转") and phone.offset==2,"older exchange reachable")
+	var old=state.duplicate(true)
+	old.erase("cpu_photo")
+	hub.restore(old)
+	check(hub.cpu_photo==3,"1.2.1 history")
+	old.cpu_photo=1
+	check(not hub.valid(old),"unmatched receipt rejected")
+	hub.history.resize(120)
+	hub.history.fill(0)
+	hub.history[0]=13
+	hub.cpu_photo=0
+	hub.record_photo(12)
+	check(hub.cpu_photo==-1 and hub.history.size()==120 and hub.valid(hub.snapshot()),"expired receipt stays expired")
+	hub.restore(state)
+	quest.progress_changed.emit()
 
 func run():
 	if not ProjectSettings.globalize_path("user://").contains("/check/save-"):
@@ -96,6 +144,7 @@ func run():
 	var file=level.get_node("SaveGame")
 	if args[0]=="arcade_load":
 		check(not file.unreadable and hub.history==[0,4,8,13],"restored photos")
+		check(hub.cpu_photo==3,"restored exchange")
 		check(hub.cash==9 and hub.cells==[0,0,1,0] and hub.asked,"loaded exchange")
 		check(quest.inventory.items==["cpu","psu","board"],"reward persistence")
 		file._on_reset_requested()
@@ -115,10 +164,10 @@ func run():
 	hub.open_phone()
 	var phone=hub.phone
 	check(phone.AGES.size()==24 and phone.ORDER.size()==24,"24 cards")
+	check(shows(phone,"我刚点开你就撤了"),"group callback")
 	await check_gallery(phone)
 	for id in 24:
-		var ans=phone.reply(id)
-		check(ans in ["太小","太老","小了","原图"],"known response")
+		check(phone.likes(id)==(id in [12,13,14,15]),"same photo gate "+str(id))
 	for id in [0,4,8,13]:
 		phone.preview(id)
 		if id==13: await shot("preview")
@@ -128,13 +177,7 @@ func run():
 		await frames(82)
 		check(not phone.typing and hub.history.back()==id,"sent "+str(id))
 		check(quest.inventory.items.has("cpu")== (id==13),"photo gate")
-	await shot("album")
-	click_photo(405,442)
-	await frames()
-	check(phone.chosen==13,"view sent image in chat")
-	tap(KEY_ESCAPE)
-	await frames()
-	check(hub.history==[0,4,8,13] and phone.chosen==-1,"history intact")
+	await check_exchange(phone)
 	tap(KEY_ESCAPE)
 	await frames()
 	hub.visit("psu")

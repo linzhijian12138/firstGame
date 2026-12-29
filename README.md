@@ -1,14 +1,14 @@
-# 松风小筑 · MyFirstGame 1.2.1
+# 松风小筑 · MyFirstGame 1.2.2
 
 一款用 Godot 4.7.2 制作的 45 度等距像素生活游戏。村口的罐神把一箱电脑配件撒了一路。你可以沿路找回它们，亲手组装一台白色海景房主机，也可以先回蓝顶屋做顿饭，等他散步回来。
 
 [下载 Windows 64 位免安装包](https://github.com/linzhijian12138/firstGame/raw/refs/heads/downloads/MyFirstGame-win64.zip) · [操作说明](操作说明.txt) · [更新日志](CHANGELOG.md)
 
-下载后解压到新文件夹，双击 `MyFirstGame.exe`，右下角显示 `v1.2.1`。直接按 **F2** 可以试自由对战或本地双人。要替罐神拿回显卡，进村找玛茜打剧情赛。
+下载后解压到新文件夹，双击 `MyFirstGame.exe`，右下角显示 `v1.2.2`。直接按 **F2** 可以试自由对战或本地双人。要替罐神拿回显卡，进村找玛茜打剧情赛。
 
 ![七位村民的街机选人画面](docs/screenshots/v12-choose.png)
 
-从 1.2.0 更新可以直接选「继续游戏」，聊天历史和已领配件都会保留。从 1.1.0 升级时选「新游戏」，旧进度保留在原目录。
+从 1.2.0 或 1.2.1 更新可以直接选「继续游戏」，聊天历史和已领配件都会保留。从 1.1.0 升级时选「新游戏」，旧进度保留在原目录。
 
 ## 开始第一天
 
@@ -57,7 +57,14 @@
 
 ![相册大图预览](docs/screenshots/v121-large.png)
 
+龙师傅看到喜欢的照片会连回几条消息，处理器直接进背包。想回看这段，点「更早」翻聊天记录。已经拿过处理器也可以继续发照片。
+
+<details>
+<summary>展开查看龙师傅的回复（含剧情）</summary>
+
 ![龙师傅聊天和相册](docs/screenshots/v12-album.png)
+
+</details>
 
 在便利店用 1～6 或鼠标买东西，每点一次买一件。I 查看钱包和南孚五号数量。买错了可以再买，钱少于六块时帮店员理货能挣六块。
 
@@ -152,9 +159,9 @@ Windows 存档目录为 `%APPDATA%\Godot\app_userdata\MyFirstGame\`。1.2 系列
 
 ```powershell
 $Godot = 'D:\Program Files\Godot\Godot_v4.7.2-stable_win64_console.exe'
-New-Item -ItemType Directory -Path 'dist/MyFirstGame-v1.2.1-win64' -Force | Out-Null
+New-Item -ItemType Directory -Path 'dist/MyFirstGame-v1.2.2-win64' -Force | Out-Null
 & $Godot --headless --path . --import
-& $Godot --headless --path . --export-release 'Windows Desktop' 'dist/MyFirstGame-v1.2.1-win64/MyFirstGame.exe'
+& $Godot --headless --path . --export-release 'Windows Desktop' 'dist/MyFirstGame-v1.2.2-win64/MyFirstGame.exe'
 ```
 
 发行版把游戏数据嵌入可执行文件。分发时请附上 [Godot 及第三方许可](GODOT-LICENSE.txt)。Windows 构建未进行代码签名。
