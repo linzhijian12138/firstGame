@@ -13,6 +13,14 @@ signal activated
 @export var front_only := false
 ## 室内交互点可额外限制玩家所在的房间。
 var room_test: Callable
+var edge := PackedVector2Array()
+
+func distance_to_surface(point: Vector2) -> float:
+	var local := to_local(point)
+	var nearest := local.length()
+	for i in edge.size():
+		nearest = minf(nearest, local.distance_to(Geometry2D.get_closest_point_to_segment(local, edge[i - 1], edge[i])))
+	return nearest
 
 
 func _ready() -> void:

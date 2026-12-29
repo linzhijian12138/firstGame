@@ -6,6 +6,7 @@
 [ext_resource type="PackedScene" path="res://use_point.tscn" id="4_use"]
 [ext_resource type="Script" path="res://floor_map.gd" id="5_map"]
 [ext_resource type="Theme" path="res://assets/dialogue/dialogue_theme.tres" id="6_font"]
+[ext_resource type="Script" path="res://follow.gd" id="7_camera"]
 
 [sub_resource type="SegmentShape2D" id="DeskEdge"]
 a = Vector2(-86, -60)
@@ -33,6 +34,8 @@ polygon = PackedVector2Array(2700, 516, 4293, 1311, 3780, 1569, 4293, 1824, 4440
 [node name="Camera2D" type="Camera2D" parent="."]
 position = Vector2(4044, 1186)
 process_callback = 0
+script = ExtResource("7_camera")
+inside = true
 
 [node name="Entry" type="Marker2D" parent="."]
 position = Vector2(4044, 1290)
@@ -65,22 +68,22 @@ action = "做饭"
 hint_offset = Vector2(95, -168)
 
 [node name="LightA" parent="." instance=ExtResource("4_use")]
-position = Vector2(1374, 1599)
+position = Vector2(1416, 1578)
 action = "关灯"
 hint_offset = Vector2(-87, -160)
 
 [node name="LightB" parent="." instance=ExtResource("4_use")]
-position = Vector2(2658, 1866)
+position = Vector2(2754, 1872)
 action = "关灯"
 hint_offset = Vector2(-87, -160)
 
 [node name="LightC" parent="." instance=ExtResource("4_use")]
-position = Vector2(1929, 1338)
+position = Vector2(1971, 1317)
 action = "关灯"
 hint_offset = Vector2(-87, -160)
 
 [node name="LightD" parent="." instance=ExtResource("4_use")]
-position = Vector2(3072, 1653)
+position = Vector2(3114, 1632)
 action = "关灯"
 hint_offset = Vector2(-87, -160)
 

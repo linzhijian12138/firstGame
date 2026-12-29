@@ -15,6 +15,8 @@
 [ext_resource type="Script" uid="uid://bew121f5g82ou" path="res://inventory.gd" id="11_items"]
 [ext_resource type="PackedScene" path="res://backpack.tscn" id="12_bag"]
 [ext_resource type="PackedScene" path="res://house.tscn" id="13_house"]
+[ext_resource type="Script" path="res://follow.gd" id="14_follow"]
+[ext_resource type="Script" path="res://life.gd" id="15_life"]
 
 [sub_resource type="CapsuleShape2D" id="Capsule_feet"]
 radius = 10.0
@@ -118,9 +120,7 @@ limit_left = -1152
 limit_top = -648
 limit_right = 2304
 limit_bottom = 1296
-limit_smoothed = true
-position_smoothing_enabled = true
-position_smoothing_speed = 8.0
+script = ExtResource("14_follow")
 
 [node name="TalkRange" parent="Player" instance=ExtResource("6_dialogue")]
 
@@ -131,6 +131,9 @@ script = ExtResource("11_items")
 position = Vector2(576, 104)
 player = NodePath("../Player")
 quest = NodePath("../CaseQuest")
+
+[node name="Life" type="Node" parent="."]
+script = ExtResource("15_life")
 
 [node name="SaveGame" parent="." node_paths=PackedStringArray("player", "quest", "bounds", "house") instance=ExtResource("10_save")]
 player = NodePath("../Player")

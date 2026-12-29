@@ -11,7 +11,8 @@ var player: Player
 var switches: Dictionary
 var powered := false
 var elapsed := 0.0
-var detail_view := false
+var life: Node
+var actions
 
 @onready var computer: Sprite2D = $Furnishings/Computer/Art
 @onready var power_switch: UsePoint = $Switch
@@ -35,6 +36,8 @@ func _ready() -> void:
 				"卧室 " + id, "开灯", "关灯")
 	for body: StaticBody2D in $Furnishings.get_children():
 		body.add_to_group(&"home_objects")
+	actions = preload("res://home_actions.gd").new()
+	add_child(actions)
 	camera.make_current()
 	# 读档和进门会在房间创建后设置小人的位置。
 	_update_view.call_deferred()
@@ -64,29 +67,10 @@ func _physics_process(_delta: float) -> void:
 	_update_view()
 
 
-func _unhandled_input(event: InputEvent) -> void:
-	if event is not InputEventMouseButton or not event.pressed:
-		return
-	if event.button_index not in [MOUSE_BUTTON_WHEEL_UP, MOUSE_BUTTON_WHEEL_DOWN]:
-		return
-	if not Input.is_action_pressed("floor_map"):
-		detail_view = event.button_index == MOUSE_BUTTON_WHEEL_UP
-		_update_view()
-	get_viewport().set_input_as_handled()
-
-
 func _update_view() -> void:
 	if not is_instance_valid(player) or not is_inside_tree():
 		return
 	var feet := to_local(player.global_position)
-	# 两档分别把每个家具像素放大 2 倍和 3 倍。靠近边缘时不露出底图之外的区域。
-	var zoom := 1.0 if detail_view else 2.0 / 3.0
-	if not is_equal_approx(camera.zoom.x, zoom):
-		camera.zoom = Vector2.ONE * zoom
-	var margin := get_viewport_rect().size * 0.5 / zoom
-	var extent: Vector2 = $Interior.texture.get_size() * $Interior.scale
-	camera.position = (feet + Vector2(0, -72)).clamp(margin, extent - margin).round()
-	camera.force_update_scroll()
 	$Navigation/Plan.update_player(Plan.to_plan(feet))
 
 

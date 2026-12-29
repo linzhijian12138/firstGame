@@ -607,7 +607,7 @@ region_rect = Rect2(1273, 239, 84, 92)
 polygon = PackedVector2Array(0, 0, 15, 7.5, -210, 120, -225, 112.5)
 
 [node name="LampC" type="StaticBody2D" parent="."]
-position = Vector2(1863, 1275)
+position = Vector2(1905, 1254)
 collision_mask = 2
 
 [node name="Art" type="Sprite2D" parent="LampC"]
@@ -1210,7 +1210,7 @@ region_rect = Rect2(1490, 652, 43, 48)
 polygon = PackedVector2Array(0, 0, 96, 48, 84, 54, -12, 6)
 
 [node name="LampA" type="StaticBody2D" parent="."]
-position = Vector2(1308, 1536)
+position = Vector2(1350, 1515)
 collision_mask = 2
 
 [node name="Art" type="Sprite2D" parent="LampA"]
@@ -1302,7 +1302,7 @@ region_rect = Rect2(236, 760, 40, 35)
 polygon = PackedVector2Array(0, 0, 60, 30, 3, 58.5, -57, 28.5)
 
 [node name="LampD" type="StaticBody2D" parent="."]
-position = Vector2(3006, 1590)
+position = Vector2(3048, 1569)
 collision_mask = 2
 
 [node name="Art" type="Sprite2D" parent="LampD"]
@@ -1665,7 +1665,7 @@ region_rect = Rect2(1043, 428, 91, 76)
 polygon = PackedVector2Array(0, 0, 240, 120, 228, 126, -12, 6)
 
 [node name="BedB" type="StaticBody2D" parent="."]
-position = Vector2(2793, 1701)
+position = Vector2(2847, 1728)
 collision_mask = 2
 
 [node name="Art" type="Sprite2D" parent="BedB"]
@@ -1785,7 +1785,7 @@ region_rect = Rect2(621, 508, 89, 71)
 polygon = PackedVector2Array(0, 0, 234, 117, 222, 123, -12, 6)
 
 [node name="LampB" type="StaticBody2D" parent="."]
-position = Vector2(2592, 1803)
+position = Vector2(2688, 1809)
 collision_mask = 2
 
 [node name="Art" type="Sprite2D" parent="LampB"]

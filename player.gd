@@ -18,8 +18,7 @@ func stand_at(point: Vector2, direction: String, left: bool) -> void:
 	sprite.flip_h = left
 	_update_animation(0.0)
 	# 远距离读档时，镜头也要立即到达新位置。
-	$Camera2D.reset_smoothing()
-	$Camera2D.force_update_scroll()
+	get_viewport().get_camera_2d().follow(0.0)
 
 
 func _on_talk_started(speaker_position: Vector2) -> void:

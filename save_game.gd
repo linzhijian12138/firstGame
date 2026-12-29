@@ -16,6 +16,7 @@ const SAVE_INTERVAL := 1.0
 @export var house: House
 
 @onready var menu: SaveMenu = $Menu
+@onready var life := get_node("../Life")
 @onready var dialogue: CanvasLayer = player.get_node("TalkRange/DialogueBox")
 
 var starting_state: Dictionary
@@ -31,6 +32,7 @@ func _ready() -> void:
 	previous_position = player.global_position
 	quest.progress_changed.connect(_on_progress_changed)
 	house.progress_changed.connect(_on_progress_changed)
+	life.changed.connect(_save)
 	menu.opened.connect(_on_menu_opened)
 	menu.reset_requested.connect(_on_reset_requested)
 	dialogue.visibility_changed.connect(_on_dialogue_changed)
@@ -53,6 +55,7 @@ func _ready() -> void:
 func _snapshot() -> Dictionary:
 	return {
 		"version": VERSION,
+		"life": life.snapshot(),
 		"indoors": Travel.indoors,
 		"home_layout": House.LAYOUT,
 		"computer_on": house.computer_on,
@@ -110,7 +113,7 @@ func _valid(data: Variant) -> bool:
 			return false
 	if not player.sprite.sprite_frames.has_animation("idle_" + data.facing):
 		return false
-	return _valid_inventory(data)
+	return _valid_inventory(data) and life.valid(data.get("life", {}))
 
 
 func _valid_inventory(data: Dictionary) -> bool:
@@ -140,6 +143,7 @@ func _valid_inventory(data: Dictionary) -> bool:
 
 func _restore(data: Dictionary) -> void:
 	var point := Vector2(data.x, data.y)
+	life.restore(data.get("life", {}))
 	quest.inventory.items.assign(data.items)
 	quest.inventory.build.load_partial(data.get("installed", []))
 	quest.restore_progress(CaseQuest.Stage[data.case_stage], int(data.case_side), data.tracked)

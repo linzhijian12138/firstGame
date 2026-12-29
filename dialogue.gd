@@ -9,12 +9,15 @@ const UsePoint = preload("res://use_point.gd")
 
 var speaker: StaticBody2D
 var page := 0
+var locked := false
 
 @onready var box: CanvasLayer = $DialogueBox
 @onready var panel: Control = $DialogueBox/Panel
 
 
 func _physics_process(_delta: float) -> void:
+	if locked:
+		return
 	# 交谈途中锁定当前角色。场景移除角色时也要恢复玩家控制。
 	if box.visible:
 		if not is_instance_valid(speaker) or not overlaps_body(speaker):
@@ -43,6 +46,9 @@ func _physics_process(_delta: float) -> void:
 
 
 func _distance_squared(target: StaticBody2D) -> float:
+	if target is UsePoint and not target.edge.is_empty():
+		var distance: float = target.distance_to_surface(global_position) + 32.0
+		return distance * distance
 	return global_position.distance_squared_to(target.global_position)
 
 

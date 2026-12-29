@@ -67,7 +67,7 @@ func _update_furnishings(step: float, frame_size: Vector2) -> void:
 			continue
 		var art: Sprite2D = body.get_node("Art")
 		var target := 1.0
-		if foreground or relative.y < absf(relative.x) * 0.5:
+		if _sprite.z_index == 0 and (foreground or relative.y < absf(relative.x) * 0.5):
 			var origin := art.to_local(_sprite.global_position)
 			var ratio := _sprite.global_scale / art.global_scale
 			if art.get_rect().intersects(Rect2(origin - half * ratio, frame_size * ratio)):

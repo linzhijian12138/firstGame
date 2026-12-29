@@ -41,6 +41,7 @@ func set_room(inside: bool) -> void:
 		if not room:
 			room = INTERIOR.instantiate()
 			room.player = player
+			room.life = get_node("../Life")
 			room.switches = switches
 			room.position = to_local(ROOM_ORIGIN)
 			add_child(room)
