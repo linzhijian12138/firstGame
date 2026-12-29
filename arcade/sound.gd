@@ -6,7 +6,8 @@ var idx:=0
 var voice:=""
 var zh:=""
 var speaking:=false
-const EVENTS:={"charge":[.07,.13,1350],"shot":[.18,.31,695],"last":[.38,.47,118],"swing":[.09,0.15,360],"hit":[.13,0.50,185],"heavy":[.23,0.64,115],"parry":[.27,0.06,1740],"block":[.13,0.34,780],"rush":[.21,0.29,450],"super":[.42,0.08,720],"ko":[.5,0.43,175]}
+var next_voice_ms:=0
+const EVENTS:={"veil":[.18,.15,782],"precise":[.43,.14,2419],"impact":[.38,.52,145],"charge":[.07,.13,1350],"shot":[.18,.31,695],"last":[.38,.47,118],"swing":[.09,0.15,360],"hit":[.13,0.50,185],"heavy":[.23,0.64,115],"parry":[.27,0.06,1740],"block":[.13,0.34,780],"rush":[.21,0.29,450],"super":[.42,0.08,720],"ko":[.5,0.43,175]}
 
 func _ready() -> void:
 	if DisplayServer.get_name()=="headless": return
@@ -51,9 +52,13 @@ func play(kind:String) -> void:
 func speak(words:String,english:=false) -> void:
 	var speaker:=voice if english else zh
 	var vol:=int(Settings.volume[0]*Settings.volume[2]*.008)
-	if speaker!="" and vol>0:
-		speaking=true
-		DisplayServer.tts_speak(words,speaker,vol,0.91 if english else 1.05,1.2,0,true)
+	# 快速换人或连续重击时不反复终止系统朗读。语音忙时仍立即更新字幕。
+	var now:=Time.get_ticks_msec()
+	if speaker=="" or vol<=0 or now<next_voice_ms: return
+	if DisplayServer.tts_is_speaking(): return
+	next_voice_ms=now+450
+	speaking=true
+	DisplayServer.tts_speak(words,speaker,vol,0.91 if english else 1.05,1.2,0,false)
 
 func _exit_tree() -> void:
 	if speaking: DisplayServer.tts_stop()

@@ -45,6 +45,15 @@ var last_result:="等待出招"
 var last_move:=-1
 var finale:=0
 var finisher:=-1
+var focus:=0
+var focus_side:=0
+var focus_kind:=""
+var beat:=0
+
+func accent(side:int,style:String,frames:int) -> void:
+	focus_side=side
+	focus_kind=style
+	focus=frames
 
 func setup(a:int,b:int,level:int,local:bool) -> void:
 	difficulty=level
@@ -63,6 +72,7 @@ func begin(a:int,b:int) -> void:
 			"think":0,"cost":0,"inv":0,"low":false,"grab":0,"level":0,"dir":0,"jump":false,
 			"path":[],"trigger":0,"od":false,"boost":false,"charge":0,"window":0,"connected":false,
 			"links":0,"vx":0.0,"rush":0,"bonus":0,"lag":0,"air_shot":false,"recover":0,
+			"pushed":{},"palm":[],"ink":0,"flare":0,"rushed":false,"punish_scale":false,
 			"parry_at":0,"parry_hit":false,"speed":1,"next_speed":1,"next_trigger":0})
 	time=5940
 	tick=0
@@ -73,6 +83,9 @@ func begin(a:int,b:int) -> void:
 	over=0
 	finale=0
 	finisher=-1
+	focus=0
+	focus_kind=""
+	beat=0
 	winner=-1
 	completed=false
 	bullets.clear()
@@ -108,6 +121,8 @@ func reset_keys() -> void:
 		f.queue=-1
 		f.jump=false
 		f.path.clear()
+		f.pushed.clear()
+		f.palm.clear()
 
 func key(code:int,pressed:bool) -> void:
 	for i in (2 if versus else 1):
@@ -124,14 +139,75 @@ func key(code:int,pressed:bool) -> void:
 			f.path.append([d,tick])
 			if f.path.size()>16: f.path.pop_front()
 			if d!=5: _log(i,Tech.DIR[d])
-			# 手柄也可以在格挡中或普通技接触后连拨两次前方向来突进。
-			if pressed and d==6 and (f.parry>0 or (f.window>0 and Tech.normal(f.move))):
-				if f.path.size()>=3 and f.path[-2][0]==5 and f.path[-3][0]==6 and tick-f.path[-3][1]<=12:
+			if pressed and d==6 and f.id==2: _record(f,6)
+			if pressed and d==6 and (f.parry>0 or f.queue==10 or f.window>0 and Tech.normal(f.move)):
+				if _twice(f):
 					command(i,11)
 					f.path.clear()
 			if k==2 and pressed: f.jump=true
+		elif pressed and k<10:
+			_buttons(i,k)
 		elif pressed and k<16: command(i,k-4)
 		elif pressed and k==16: _log(i,"OD")
+
+func _twice(f:Dictionary) -> bool:
+	return f.path.size()>=3 and f.path[-1][0]==6 and f.path[-2][0]==5 and f.path[-3][0]==6 and tick-f.path[-3][1]<=12
+
+# 同一拍的轻拳、前、轻腿、重拳单独记忆，避免方向搓招被普通技的按下或松开切断。
+func _record(f:Dictionary,btn:int) -> bool:
+	f.palm.append([btn,tick])
+	if f.palm.size()>5: f.palm.pop_front()
+	if f.palm.size()!=5 or tick-f.palm[0][1]>34: return false
+	for j in 5:
+		if f.palm[j][0]!=[0,0,6,3,2][j]: return false
+	return true
+
+func _near(i:int,button:int) -> bool:
+	return held[i].has(button) and tick-people[i].pushed.get(button,-99)<=2
+
+# 不给单键增加延迟。第二键晚一两帧到达时，只允许合并尚未生效的普通技起手。
+func _merge(f:Dictionary) -> void:
+	if Tech.normal(f.move) and f.age<=2 and not f.confirmed:
+		f.move=-1
+		f.low=false
+
+func _buttons(i:int,b:int) -> void:
+	var f:=people[i]
+	var d:=Tech.direction(f,held[i])
+	f.pushed[b]=tick
+	var k:=b-4
+	if f.id==2:
+		if _record(f,k) and f.hp*4<=HP[2] and f.meter>=300 and not f.y:
+			if f.move in [0,3] and not f.confirmed: f.move=-1
+			f.palm.clear()
+			_queue(i,50,k,false)
+			_log(i,"绝境投")
+			return
+		if d in [4,6] and b>=7 and _near(i,7) and _near(i,8) and _near(i,9) and not f.y:
+			_merge(f)
+			_queue(i,41 if d==6 else 42,k,false)
+			_log(i,"三腿")
+			return
+	var partner:=b+3 if b<7 else b-3
+	if _near(i,partner):
+		_merge(f)
+		command(i,[6,10,7][k%3])
+		return
+	if f.id==2:
+		for button in (range(4,7) if b<7 else range(7,10)):
+			if button==b or not _near(i,button): continue
+			if f.queue in Tech.OD:
+				f.boost=true
+				_log(i,"OD")
+				return
+			if f.move in Tech.OD and f.age<=2 and not f.od and not f.hit:
+				if _pay(f,200):
+					f.od=true
+					if f.move==34: f.inv=11-f.age
+					label(f,"OD  "+(SPECIAL[f.id] if f.move==8 else str(MOVES[f.move][7])))
+					_log(i,"OD")
+				return
+	command(i,k)
 
 func _log(i:int,s:String) -> void:
 	if not lab or i!=0: return
@@ -142,13 +218,20 @@ func command(i:int,k:int) -> void:
 	var f:=people[i]
 	if k==6: f.grab=10
 	var move:=Tech.resolve(f,held[i],k,tick)
-	if move>=32: f.path.clear()
-	f.boost=held[i].has(16) and move in Tech.OD and f.id==2
+	if k==10:
+		if (f.window>0 and Tech.cancel(f,11)) or (f.move<0 and _twice(f)):
+			move=11
+	_queue(i,move,k,held[i].has(16) and move in Tech.OD and f.id==2)
+	_log(i,Tech.TAG[11 if move==11 else k])
+
+func _queue(i:int,move:int,k:int,boost:bool) -> void:
+	var f:=people[i]
+	if move>=32 or move in [8,11]: f.path.clear()
+	f.boost=boost
 	f.next_trigger=k+4
 	f.next_speed=k%3 if k<6 else 1
 	f.queue=move
 	f.expire=tick+9
-	_log(i,Tech.TAG[k])
 
 func label(f:Dictionary,words:String,frames:=46) -> void:
 	f.label=words
@@ -229,13 +312,14 @@ func _start(i:int) -> void:
 	if f.expire<tick:
 		f.queue=-1
 		return
+	if f.dash>10: return
 	if f.parry>0 and k!=11: return
 	var cancel:bool=f.move>=0
 	if cancel and not Tech.cancel(f,k): return
 	if f.block>0 and k!=25: return
 	f.queue=-1
 	if k==25 and f.block<=0: return
-	if f.y>0 and k in [6,7,10,11,24,32,34,35,36,41,42,43,50]: return
+	if f.y>0 and k in [6,7,10,11,24,32,34,36,41,42,43,50]: return
 	if k==33 and f.air_shot: return
 	if k==50 and (f.hp*4>HP[f.id] or f.meter<300):
 		label(f,"需 25% 血量及 3 格必杀")
@@ -262,7 +346,15 @@ func _start(i:int) -> void:
 	f.trigger=f.next_trigger
 	f.links=f.links+1 if cancel and Tech.normal(old) else 0
 	if k==10:
+		f.dash=0
+		f.rush=0
+		f.ink=0
 		f.parry=11
+		label(f,"蓝防",12)
+		if i==0:
+			last_result="蓝防"
+			last_move=10
+		cue.emit("veil",i)
 		f.parry_at=tick
 		f.parry_hit=false
 		return
@@ -270,6 +362,14 @@ func _start(i:int) -> void:
 		if i==0 and cancel and f.combo>0: trace.append(11)
 		f.dash=13
 		f.rush=19
+		f.ink=23
+		f.rushed=cancel
+		f.window=0
+		f.low=false
+		label(f,"取消绿冲" if cancel else "绿冲",22)
+		if i==0:
+			last_result=f.label
+			last_move=11
 		f.pose="run"
 		cue.emit("rush",i)
 		return
@@ -285,6 +385,9 @@ func _start(i:int) -> void:
 	f.window=0
 	f.low=k in Tech.LOW
 	f.armor=2 if k==7 else 0
+	if k==7:
+		label(f,"斗气冲击",30)
+		cue.emit("impact",i)
 	f.level=level
 	f.charge=0
 	if i==0: last_move=k
@@ -319,7 +422,7 @@ func _start(i:int) -> void:
 func _update(i:int) -> void:
 	var f:=people[i]
 	var other:=people[1-i]
-	for key_name in ["label_time","cost","inv","grab","counter","window","rush"]:
+	for key_name in ["label_time","cost","inv","grab","counter","window","rush","ink","flare"]:
 		f[key_name]=maxi(0,f[key_name]-1)
 	if f.tired>0:
 		if not (lab and stock==3 and i==1): f.tired-=1
@@ -333,7 +436,7 @@ func _update(i:int) -> void:
 			f.vy=0.0
 			f.vx=0.0
 			f.air_shot=false
-			if f.move in Tech.AIR or f.move in [31,33,36,37,38,40,49]:
+			if f.move in Tech.AIR or f.move in [31,33,35,36,37,38,40,49]:
 				f.move=-1
 				f.lag=3 if f.confirmed else 6
 	f.walking=false
@@ -351,9 +454,12 @@ func _update(i:int) -> void:
 		f.jump=false
 		return
 	other.combo=0
+	other.punish_scale=false
 	if f.move<0 and f.y==0:
 		var face:=1 if f.x<other.x else -1
-		if face!=f.face: f.path.clear()
+		if face!=f.face:
+			f.path.clear()
+			f.palm.clear()
 		f.face=face
 	f.dir=int(held[i].has(1))-int(held[i].has(0))
 	_start(i)
@@ -361,14 +467,15 @@ func _update(i:int) -> void:
 		_attack(i)
 		return
 	if f.parry>0:
-		if tick-f.parry_at>=10 and held[i].has(14) and f.tired==0 and f.energy>0:
+		var holding:bool=held[i].has(14) or (held[i].has(5) and held[i].has(8))
+		if tick-f.parry_at>=10 and holding and f.tired==0 and f.energy>0:
 			_pay(f,mini(2,f.energy))
 		else: f.parry-=1
 		f.pose="parry"
 		return
 	if f.dash>0:
 		f.dash-=1
-		f.x+=15*f.face
+		f.x+=(19 if f.dash>=6 else 11)*f.face
 		f.walking=true
 		f.pose="run"
 		return
@@ -396,7 +503,7 @@ func _shots(i:int,k:int) -> void:
 		if f.id==2:
 			speed=10.0+2*f.speed+(3 if f.od else 0)
 			damage=65 if count==1 else (58 if k in [46,49] else 50)
-		bullets.append({"owner":i,"x":f.x+f.face*67,"y":f.y+83,"speed":f.face*speed,"id":f.id,
+		bullets.append({"owner":i,"x":f.x+f.face*67,"y":f.y+111,"speed":f.face*speed,"id":f.id,
 			"vy":(-9.0-j*2 if angle else 0.0),"delay":j*6,"power":count,"move":k,"damage":damage})
 	cue.emit("shot",i)
 
@@ -407,7 +514,7 @@ func _reach(f:Dictionary) -> float:
 
 # 屏幕坐标中的判定框由训练场和实战共用。蹲下缩短受击框，飞身动作会改变打点。
 func hurt_box(f:Dictionary) -> Rect2:
-	var h:=115.0 if f.pose=="duck" or f.move in Tech.CROUCH or f.low and f.move>=0 else 171.0
+	var h:=158.0 if f.pose=="duck" or f.move in Tech.CROUCH or f.low and f.move>=0 else 229.0
 	return Rect2(f.x-39,519-f.y-h,78,h)
 
 func hit_box(f:Dictionary) -> Rect2:
@@ -417,20 +524,20 @@ func hit_box(f:Dictionary) -> Rect2:
 	var a:Array=MOVES[k]
 	if t<a[1] or t>=a[1]+(15 if k==8 and f.id==6 else a[2]): return Rect2()
 	var reach:=maxf(12,_reach(f)-38)
-	var h:=76.0
-	var center:=85.0
+	var h:=86.0
+	var center:=132.0 if k not in [12,13] else 95.0
 	if k in Tech.LOW:
 		center=26.0
 		h=46.0
 	elif k in Tech.LAUNCH:
-		center=124.0
-		h=169.0
+		center=146.0
+		h=210.0
 	elif k in Tech.HEIGHT and k!=26:
 		center=47.0
 		h=116.0
 	elif k in Tech.THROW or k==8 and f.id==1:
-		center=48.0
-		h=50.0
+		center=95.0
+		h=76.0
 	return Rect2(f.x-(reach if f.face<0 else 0.0),519-f.y-center-h/2,reach,h)
 
 func _attack(i:int) -> void:
@@ -513,7 +620,7 @@ func _strike(i:int,k:int,is_grab:=false,projectile:=false,power:=0) -> void:
 	if not projectile and f.od: damage=roundi(damage*1.22)
 	if is_grab:
 		if (g.stun>0 and k!=50) or g.block>0: return
-		if k in [6,24] and g.grab>0 and g.move in [-1,6,24]:
+		if k in [6,24] and g.grab>0 and not g.parry and g.move in [-1,6,24]:
 			label(g,"拆投")
 			g.move=-1
 			f.move=-1
@@ -522,26 +629,41 @@ func _strike(i:int,k:int,is_grab:=false,projectile:=false,power:=0) -> void:
 			cue.emit("block",i)
 			return
 		guard=false
+		if g.parry:
+			damage=roundi(damage*1.35)
+			label(f,"抓蓝防")
 	elif g.parry>0 or g.counter>0:
 		var perfect:bool=(tick-g.parry_at<2 and not g.parry_hit) or g.counter>0
 		label(g,"精准防御" if perfect else "格挡")
 		g.energy=mini(600,g.energy+100)
 		g.parry_hit=true
+		g.flare=18 if perfect else 9
 		g.counter=0
+		if not g.tired: g.cost=12
 		if perfect:
 			g.parry=0
+			g.pose="parry"
+			accent(1-i,"perfect",23)
 			if not projectile:
+				g.punish_scale=true
 				f.stun=23
 				f.move=-1
 				f.armor=0
-		cue.emit("parry",1-i)
-		freeze=10 if perfect else 4
+		cue.emit("precise" if perfect else "parry",1-i)
+		freeze=14 if perfect else 4
 		_effect(g,"70ffff")
 		if i==0: last_result="精准格挡" if perfect else "格挡"
+		elif lab:
+			last_result="精防" if perfect else "蓝防成功"
+			last_damage=0
+			advantage=23 if perfect and not projectile else 0
 		return
 	elif g.armor>0 and g.move==7 and not super_move and k!=25:
 		g.armor-=1
-		if k==7: f.armor=0
+		if k==7:
+			f.armor=0
+			accent(1-i,"counter",18)
+			cue.emit("impact",1-i)
 		label(g,"霸体")
 		_effect(g,"ff8044")
 		cue.emit("block",i)
@@ -585,13 +707,16 @@ func _strike(i:int,k:int,is_grab:=false,projectile:=false,power:=0) -> void:
 		g.queue=-1
 		g.armor=0
 		g.dash=0
+		g.rush=0
+		g.ink=0
+		g.flare=0
 		g.block=0
 		g.parry=0
 		g.counter=0
 		g.vx=0.0
 		g.stun=maxi(g.stun,MOVES[k][6]+(0 if projectile else f.bonus)+(4 if punish else (2 if counter else 0)))
 		g.pose="hit"
-		var loss:=roundi(damage*maxf(0.42,1-f.combo*0.085))
+		var loss:=roundi(damage*maxf(0.42,1-f.combo*0.085)*(0.5 if f.punish_scale else 1.0))
 		g.hp=maxi(0,g.hp-loss)
 		if k==24:
 			var at:float=f.x
@@ -625,11 +750,13 @@ func _strike(i:int,k:int,is_grab:=false,projectile:=false,power:=0) -> void:
 		g.meter=mini(300,g.meter+21)
 		cue.emit("heavy" if damage>=95 else "hit",i)
 		shake=8 if pressure else 4
+		if k==7 or k==25 or super_move or damage>=105:
+			accent(i,"strike" if k!=7 else "crush",17 if pressure else 10)
 	freeze=8 if pressure else 4
 	_effect(g,color)
 
 func _effect(g:Dictionary,color:String) -> void:
-	sparks.append({"x":g.x,"y":438-g.y,"ttl":13,"color":color})
+	sparks.append({"x":g.x,"y":386-g.y,"ttl":13,"color":color})
 
 # 每一枚薄荷弹独立相消，蓄力多发可以抵消对方单发后继续飞行。
 func _clash() -> void:
@@ -668,6 +795,8 @@ func step() -> void:
 				begin(people[0].id,people[1].id)
 				for i in 2: people[i].meter=carry[i]
 		return
+	beat+=1
+	focus=maxi(0,focus-1)
 	shake=maxi(0,shake-1)
 	flash=maxi(0,flash-1)
 	if freeze>0:

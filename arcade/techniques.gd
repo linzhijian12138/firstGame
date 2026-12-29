@@ -57,10 +57,12 @@ static func motion(f:Dictionary, pattern:Array, tick:int) -> bool:
 	var n:=pattern.size()-1
 	for j in range(f.path.size()-1,-1,-1):
 		var hit:Array=f.path[j]
-		if tick-hit[1]>18 or (n==pattern.size()-1 and tick-hit[1]>7): return false
+		if tick-hit[1]>(32 if pattern.size()>3 else 18) or (n==pattern.size()-1 and tick-hit[1]>7): return false
 		if hit[0]==pattern[n]:
 			n-=1
 			if n<0: return true
+		elif pattern.size()==6 and n==2 and hit[0]==pattern[1]:
+			continue
 		elif pattern==[6,2,3] and ((hit[0]==6 and n==2) or (hit[0]==3 and n==0)):
 			continue
 		elif hit[0]!=5:
@@ -78,8 +80,14 @@ static func resolve(f:Dictionary, keys:Dictionary, k:int, tick:int) -> int:
 			if k==8: return 33
 			if k==6: return 40
 		if f.move==41 and k==6: return 43
+		if k<6:
+			# 长指令要先于升龙和单次四分之一圈判定，资源不够仍能出普通必杀。
+			if motion(f,[2,3,6,2,3,6],tick):
+				if k<3 and f.meter>=100: return 49 if air else 46
+				if k>=3 and not air and f.meter>=300: return 48
+			if not air and f.meter>=200 and motion(f,[2,1,4,2,1,4],tick): return 47
 		if f.move==8 and f.confirmed:
-			if k==8: return 44
+			if k==8 or (k<3 and d==6): return 44
 			if k in [3,4,5]: return 45
 		if k==9:
 			if air: return 49
@@ -98,8 +106,10 @@ static func resolve(f:Dictionary, keys:Dictionary, k:int, tick:int) -> int:
 			if motion(f,[2,3,6],tick):
 				if air: return 33 if punch else 31
 				return 32 if punch else 36
-			if not air and motion(f,[2,1,4],tick): return 41 if punch else 35
-			if air and k==5 and d in [1,2,3]: return 31
+			if motion(f,[2,1,4],tick):
+				if not air: return 8 if punch else 35
+				if not punch: return 35
+			if air and k in [4,5] and d in [1,2,3]: return 31
 			if not air:
 				if d==6 and k in [1,2,4]: return {1:26,2:27,4:29}[k]
 				if d==4 and k in [2,5]: return 28 if k==2 else 30

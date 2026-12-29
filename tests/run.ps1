@@ -35,6 +35,7 @@ try {
     Invoke-GameCheck 'arcade' 'arcade' 2600 '' 'arcade'
     Invoke-GameCheck 'arcade' 'arcade_load' 2000 '' 'arcade'
     Invoke-GameCheck 'dojo' 'dojo' 2200 '' 'dojo'
+    Invoke-GameCheck 'drive' 'drive' 2200 '' 'drive'
     Invoke-GameCheck 'suite' 'end' 37000 '' 'end'
     Invoke-GameCheck 'suite' 'ridge_save' 1200 '' 'ridge'
     Invoke-GameCheck 'suite' 'ridge_load' 1200 '' 'ridge'

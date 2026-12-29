@@ -7,6 +7,16 @@ const Duel=preload("res://arcade/duel.gd")
 const Ring=preload("res://arcade/ring.gd")
 const Lab=preload("res://arcade/lab.gd")
 const Book=preload("res://arcade/manual.gd")
+const Roof=preload("res://arcade/rooftop.gd")
+const Pulse=preload("res://arcade/pulse.gd")
+var world:=Node2D.new()
+var theatre:=SubViewportContainer.new()
+var camera_view:=SubViewport.new()
+var roof:=Roof.new()
+var glow:=Pulse.new()
+var spark:=Pulse.new()
+var use_3d:=true
+var standalone:=false
 var lab
 var tab:=0
 var audio=preload("res://arcade/sound.gd").new()
@@ -36,12 +46,29 @@ func setup(parent_hub:Node) -> void:
 	was_air=Settings.air.stream_paused
 	Settings.air.stream_paused=true
 	add_child(audio)
-	add_child(ring)
+	add_child(world)
+	world.add_child(theatre)
+	theatre.size=Vector2(1152,648)
+	theatre.stretch=true
+	theatre.mouse_filter=Control.MOUSE_FILTER_IGNORE
+	theatre.add_child(camera_view)
+	camera_view.own_world_3d=true
+	camera_view.msaa_3d=Viewport.MSAA_4X
+	camera_view.render_target_update_mode=SubViewport.UPDATE_ALWAYS
+	camera_view.add_child(roof)
+	world.add_child(ring)
+	world.add_child(glow)
 	for i in 2:
 		var model:=Cast.new()
 		model.fighter=true
 		models.append(model)
-		add_child(model)
+		world.add_child(model)
+	spark.front=true
+	world.add_child(spark)
+	var hit_layer:=Node2D.new()
+	world.add_child(hit_layer)
+	hit_layer.draw.connect(func(): ring.hitboxes(hit_layer))
+	hit_layer.name="Boxes"
 	var front:=Ring.new()
 	front.is_hud=true
 	add_child(front)
@@ -55,6 +82,41 @@ func _exit_tree() -> void:
 
 func _process(delta:float) -> void:
 	seconds+=delta
+	var active:bool=stage=="battle"
+	var three:bool=use_3d and DisplayServer.get_name()!="headless"
+	ring.depth=three
+	glow.depth=three
+	spark.depth=three
+	theatre.visible=three
+	camera_view.render_target_update_mode=SubViewport.UPDATE_ALWAYS if three and not overlay else SubViewport.UPDATE_DISABLED
+	var game=match_data if active else null
+	if three and not overlay: roof.present(pair,game,lab!=null,seconds)
+	glow.fight=game
+	spark.fight=game
+	glow.queue_redraw()
+	spark.queue_redraw()
+	world.get_node("Boxes").queue_redraw()
+	# 场地、人物、判定框同一变换。HUD 是它们的兄弟节点，镜头冲击不移动血条。
+	var zoom:=1.0
+	var offset:=Vector2.ZERO
+	if active:
+		var a:Dictionary=game.people[0]
+		var b:Dictionary=game.people[1]
+		var kick:float=minf(1.,game.focus*.115)
+		var closeness:float=clampf((680.-absf(a.x-b.x))*.0019,0.,1.)
+		zoom+=closeness*((.12 if three else .19)+.19*kick) if not lab else .035*kick
+		var mid:float=(a.x+b.x)*.5
+		offset.x=clampf(576.-mid*zoom,1152.*(1.-zoom),0.)
+		# 靠近边界时收住镜头。有人起跳时留出头顶空间。
+		var jump:float=maxf(a.y,b.y)
+		if jump>0.:
+			zoom=lerpf(zoom,1.,clampf(jump/129.,0.,1.))
+			offset.x=clampf(offset.x,1152.*(1.-zoom),0.)
+		offset.y=519.*(1.-zoom)
+		if game.shake:
+			offset.x=clampf(offset.x+game.shake*(1 if game.shake%2 else -1),1152.*(1.-zoom),0.)
+	world.scale=Vector2.ONE*zoom
+	world.position=offset.round()
 	ring.seconds=seconds
 	ring.queue_redraw()
 	if stage=="battle" and not overlay:
@@ -62,6 +124,8 @@ func _process(delta:float) -> void:
 		if quote_left<=0 and is_instance_valid(quote): quote.hide()
 	for i in 2:
 		var model=models[i]
+		model.visible=not three
+		if three: continue
 		model.blink=fmod(seconds+i,3.2)<0.09
 		if stage=="battle":
 			var f:Dictionary=match_data.people[i]
@@ -96,12 +160,14 @@ func _physics_process(_delta:float) -> void:
 		lab.step()
 	else:
 		match_data.step()
-	position.x=match_data.shake*(-1 if match_data.shake%2 else 1)
 	$Hud.queue_redraw()
 	if match_data.completed: result()
 
 func banner(words:String) -> void:
-	UI.label(box_layer,Rect2(0,19,1152,65),words,40,UI.GOLD,true)
+	var title:=UI.label(box_layer,Rect2(0,19,1152,65),words,40,UI.GOLD,true)
+	title.add_theme_color_override("font_outline_color",Color("18122d"))
+	title.add_theme_constant_override("outline_size",7)
+	UI.fill(box_layer,Rect2(423,80,306,25),"15152cf7")
 	UI.label(box_layer,Rect2(0,80,1152,25),"S O N G F E N G    /    A R C A D E",15,"9ce2ce",true)
 
 func menu() -> void:
@@ -114,25 +180,32 @@ func menu() -> void:
 	lab=null
 	$Hud.queue_redraw()
 	UI.clear(box_layer)
-	banner("高手街霸交流群")
+	banner("松风擂台" if standalone else "高手街霸交流群")
+	if standalone:
+		UI.label(box_layer,Rect2(975,2,150,32),"v"+str(ProjectSettings.get_setting("application/config/version")),16,UI.PAPER,true)
 	var board:=UI.panel(box_layer,Rect2(364,117,424,451),"201e40")
 	board.name="Modes"
 	for i in 4:
 		var btn:=UI.button(board,Rect2(30,23+i*65,364,55),["1    剧情赛   ·   赢下显卡","2    自由对战","3    本地双人","4    训练场   ·   连招挑战"][i],select_mode.bind(i),i==menu_cursor)
 		btn.name="Mode"+str(i)
-		if i==0 and (not hub or not hub.missing("gpu")):
+		if i==0 and standalone:
+			btn.text="1    声音与画面"
+		elif i==0 and (not hub or not hub.missing("gpu")):
 			btn.disabled=true
 			btn.text="已拿到显卡" if hub and hub.q.stage else "剧情赛请进村找玛茜"
 	UI.button(board,Rect2(30,291,364,53),"电脑难度    ‹  "+["轻松","普通","高手"][level]+"  ›",cycle)
 	UI.button(board,Rect2(30,361,172,58),"出招表    H",help)
 	UI.button(board,Rect2(222,361,172,58),"退出    Esc",leave)
-	UI.label(box_layer,Rect2(0,570,1152,48),"按 4 进入训练场    ·    选干医生可练 28 套连招    ·    训练不影响任务进度",18,UI.PAPER,true)
+	UI.label(box_layer,Rect2(0,570,1152,48),"4   连招训练      ·      F3   斗气练习（训练中）      ·      F6   立体 / 像素",18,UI.PAPER,true)
 
 func cycle() -> void:
 	level=(level+1)%3
 	menu()
 
 func select_mode(index:int) -> void:
+	if index==0 and standalone:
+		Settings.open()
+		return
 	if index==0 and (not hub or not hub.missing("gpu")): return
 	mode=index
 	pair=[2 if mode==3 else 0,6]
@@ -179,7 +252,7 @@ func battle() -> void:
 	overlay=false
 	stage="battle"
 	UI.clear(box_layer)
-	quote=UI.label(box_layer,Rect2(0,283,1152,51),"",25,UI.PAPER,true)
+	quote=UI.label(box_layer,Rect2(0,144,1152,51),"",25,UI.PAPER,true)
 	quote.add_theme_color_override("font_outline_color",Color("20132f"))
 	quote.add_theme_constant_override("outline_size",6)
 	quote.hide()
@@ -213,9 +286,9 @@ func cue(kind:String,i:int) -> void:
 		audio.speak("下一个！")
 		return
 	if match_data.finale>0: return
-	if kind in ["super","parry"] or (kind=="heavy" and who==2):
+	if kind=="super" or (kind=="heavy" and who==2 and not lab):
 		quote.text=Cast.NAMES[who]+"    "+Duel.QUOTES[who]
-		quote.show()
+		if not lab: quote.show()
 		quote_left=0.82
 		if who==3: Settings.fx("ui",1.5)
 		else: audio.speak(Duel.QUOTES[who])
@@ -228,7 +301,7 @@ func help() -> void:
 	show_tab(tab)
 
 func show_tab(id:int) -> void:
-	tab=posmod(id,4)
+	tab=posmod(id,Book.TABS.size())
 	var prev:=box_layer.get_node_or_null("Pause")
 	if prev:
 		box_layer.remove_child(prev)
@@ -269,6 +342,9 @@ func leave() -> void:
 
 func key(event:InputEventKey) -> void:
 	var code:=event.keycode
+	if event.pressed and code==KEY_F6:
+		use_3d=not use_3d
+		return
 	if overlay:
 		if event.pressed and code in [KEY_ESCAPE,KEY_H]: resume()
 		elif event.pressed and code in [KEY_LEFT,KEY_RIGHT,KEY_TAB]: show_tab(tab+(-1 if code==KEY_LEFT else 1))
@@ -286,7 +362,7 @@ func key(event:InputEventKey) -> void:
 				if code in [KEY_1,KEY_2,KEY_3,KEY_4]: select_mode(code-KEY_1)
 				elif code in [KEY_ENTER,KEY_E]: select_mode(menu_cursor)
 				elif code in [KEY_DOWN,KEY_UP]:
-					var start:=0 if hub and hub.missing("gpu") else 1
+					var start:=0 if standalone or (hub and hub.missing("gpu")) else 1
 					menu_cursor=wrapi(menu_cursor+(1 if code==KEY_DOWN else -1),start,4)
 					for k in range(start,4):
 						var btn=box_layer.get_node("Modes/Mode"+str(k))

@@ -1,14 +1,16 @@
-# 松风小筑 · MyFirstGame 1.3.0
+# 松风小筑 · MyFirstGame 1.3.1
 
 一款用 Godot 4.7.2 制作的 45 度等距像素生活游戏。村口的罐神把一箱电脑配件撒了一路。你可以沿路找回它们，亲手组装一台白色海景房主机，也可以先回蓝顶屋做顿饭，等他散步回来。
 
-[下载 Windows 64 位免安装包](https://github.com/linzhijian12138/firstGame/raw/refs/heads/downloads/MyFirstGame-win64.zip) · [操作说明](操作说明.txt) · [更新日志](CHANGELOG.md)
+[完整游戏 · Windows 64 位](https://github.com/linzhijian12138/firstGame/raw/refs/heads/downloads/MyFirstGame-win64.zip) · [独立格斗版](https://github.com/linzhijian12138/firstGame/raw/refs/heads/downloads/SongfengArena-win64.zip) · [操作说明](操作说明.txt) · [更新日志](CHANGELOG.md)
 
-下载后解压到新文件夹，双击 `MyFirstGame.exe`，右下角显示 `v1.3.0`。按 **F2 → 4 → 两次回车**，进训练场试试干医生。要替罐神拿回显卡，进村找玛茜打剧情赛。
+下载后解压到新文件夹，双击 `MyFirstGame.exe`，右下角显示 `v1.3.1`。按 **F2 → 4 → 两次回车**，进训练场试试干医生。要替罐神拿回显卡，进村找玛茜打剧情赛。
 
-![干医生在训练场演示绿冲大连段](docs/screenshots/v13-dojo.png)
+**只玩格斗**可以单独下载《松风擂台》。解压后运行 `SongfengArena.exe`，按 **4 → 回车 → 回车** 进训练场。绿色残影是绿冲，蓝色光幕是蓝防，红色起手是斗气冲击。按 F3 进入斗气练习，F6 切换 3D 和像素画面。[格斗版按键和出招表](街机操作说明.txt)
 
-从 1.2 系列更新可以直接选「继续游戏」，聊天历史和已领配件都会保留。从 1.1.0 升级时选「新游戏」，旧进度保留在原目录。
+![干医生发动绿冲](docs/screenshots/v131-dash.png)
+
+从 1.2 系列或 1.3.0 更新可以直接选「继续游戏」，聊天历史和已领配件都会保留。从 1.1.0 升级时选「新游戏」，旧进度保留在原目录。
 
 ## 开始第一天
 
@@ -74,7 +76,7 @@
 
 进村后靠近西边帐篷的玛茜按 E，选 1 打剧情赛。自由对战和本地双人都能分别选双方角色，允许同角色对战。可切换轻松、普通、高手三档电脑难度。主菜单的 F2 入口不会创建或改写村庄存档。
 
-![双人对战](docs/screenshots/v13-bout.png)
+![双人对战](docs/screenshots/v131-bout.png)
 
 | 操作 | 1P | 2P 数字键盘 |
 | --- | --- | --- |
@@ -83,10 +85,21 @@
 | 轻、中、重腿 | U I O | 4 5 6 |
 | 投或拆投、冲击 | F、T | 7、8 |
 | 专属技、超必杀 | R、空格 | 9、0 |
-| 格挡、突进 | G、Y | 小数点、加号 |
+| 蓝防、绿冲 | G、Y | 小数点、加号 |
+| 六键投、蓝防、红冲 | J + U、K + I、L + O | 1 + 4、2 + 5、3 + 6 |
 | 干医生强化键 | 按住 P | 按住除号 |
 
 按住后方向防御，下后防低段，遇到中段就松开下。绿条有六格，冲击消耗一格，能扛两次打击。格挡起手两帧可以精防。普通技打中或被挡时用三格取消突进，抢到身位继续连。防御硬直中用前 + T，消耗两格把对手推开。斗气耗尽会力竭，此时在版边挡住冲击也会眩晕。蓝色必杀槽另算，最多三格。
+
+#### 练习斗气
+
+按 F3 循环切换精防、绿冲接近、取消绿冲、反冲击和自由练习。精防时看假人的重拳，在打到之前的两帧内按 K + I。蓝防按得早会变成普通格挡，按得晚会挨打。按 Q 可立即重练。
+
+- 蓝防接前前发动绿冲，至少花一格。按住蓝防会继续消耗斗气，投技能抓住蓝防。
+- 普通技打中或被挡后按 K + I 或连按两次前，可以用三格取消绿冲。绿冲接普通技多四帧优势。
+- 看到红冲起手，在对方打中前按 L + O，用自己的冲击扛住再打回去。
+
+![精防练习](docs/screenshots/v131-perfect.png)
 
 #### 先练一套
 
@@ -99,9 +112,9 @@
 
 干医生移速快，血量只有 900。共 46 个动作，按站、蹲、跳各六招，两种普通投、六个方向技、十五个专属动作和派生、五个超必杀与绝境技合计。通用斗气动作和同招强化不重复计数。干医生能练 28 套，其他六位各有 8 套基础练习。
 
-按前 + R 蓄力发薄荷弹，按下 + R 对空。按下前 + R 翻过诊台，空中选择拳、腿、下腿、R 或 F。命中时还可以从「夺命拔牙」接上挑或放倒。血量不超过四分之一且蓝槽满时，贴近按下前 + 空格试试「下班前最后一位」。对方可以起跳躲开。
+经典指令按面向右方书写，236 拳发波，623 拳对空，214 拳拔牙，214 腿转椅，236 腿翻过诊台。换边后左右对调。快捷输入也保留了。按前 + R 蓄力发薄荷弹，按下 + R 对空。按下前 + R 翻过诊台，空中选择拳、腿、下腿、R 或 F。命中时还可以从「夺命拔牙」接上挑或放倒。血量不超过四分之一且蓝槽满时，贴近按下前 + 空格试试「下班前最后一位」。对方可以起跳躲开。
 
-![干医生招式与输入](docs/screenshots/v13-moves.png)
+![干医生招式与输入](docs/screenshots/v131-moves.png)
 
 ### 固态硬盘 · 驴踢的视频
 
@@ -158,6 +171,8 @@ Windows 存档目录为 `%APPDATA%\Godot\app_userdata\MyFirstGame\`。本版使�
 | --- | --- |
 | `errands/hub.gd`、`phone.gd`、`shop.gd` | 世界交互点、聊天记录、购物和任务结算 |
 | `arcade/cabinet.gd`、`duel.gd`、`cast.gd` | 选角、60 Hz 战斗判定、像素人物和关节动画 |
+| `arcade/standalone.tscn`、`tools/export_arena.ps1` | 独立入口和单独打包 |
+| `arcade/rooftop.gd`、`figure.gd`、`sculpt.gd`、`pulse.gd` | 3D 舞台、双骨骼逆解、网格生成和斗气特效 |
 | `arcade/techniques.gd`、`lab.gd`、`manual.gd` | 指令识别、取消规则、连招示范、按键说明 |
 | `floor_plan.gd`、`errands/interior.gd` | 小户型墙段、等距底图和房间定位 |
 | `player.gd`、`follow.gd`、`decorations.gd` | 八方向移动、镜头边界、按实际像素判断遮挡 |
@@ -176,9 +191,11 @@ Windows 存档目录为 `%APPDATA%\Godot\app_userdata\MyFirstGame\`。本版使�
 
 ```powershell
 $Godot = 'D:\Program Files\Godot\Godot_v4.7.2-stable_win64_console.exe'
-New-Item -ItemType Directory -Path 'dist/MyFirstGame-v1.3.0-win64' -Force | Out-Null
+New-Item -ItemType Directory -Path 'dist/MyFirstGame-v1.3.1-win64' -Force | Out-Null
 & $Godot --headless --path . --import
-& $Godot --headless --path . --export-release 'Windows Desktop' 'dist/MyFirstGame-v1.3.0-win64/MyFirstGame.exe'
+& $Godot --headless --path . --export-release 'Windows Desktop' 'dist/MyFirstGame-v1.3.1-win64/MyFirstGame.exe'
 ```
+
+另行执行 `& .\tools\export_arena.ps1 -Godot $Godot` 可以只导出独立版到 `dist/SongfengArena-v1.3.1-win64/`。该脚本从现有街机目录生成临时项目，使用单独的用户目录，不打包村庄、聊天相册或视频。
 
 发行版把游戏数据嵌入可执行文件。分发时请附上 [Godot 及第三方许可](GODOT-LICENSE.txt)。Windows 构建未进行代码签名。

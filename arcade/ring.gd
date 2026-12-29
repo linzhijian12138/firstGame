@@ -3,6 +3,7 @@ const UI=preload("res://ui.gd")
 const Cast=preload("res://arcade/cast.gd")
 var fight
 var lab
+var depth:=false
 var is_hud:=false
 var seconds:=0.0
 
@@ -16,6 +17,12 @@ func cap(words:String,x:float,y:float,w:float,sz:int,c:String="fff1c9") -> void:
 
 func _draw() -> void:
 	if is_hud: return
+	if not depth: _sunset()
+	if fight==null: return
+	if lab and not depth: _dojo()
+	_action()
+
+func _sunset() -> void:
 	for n in 48:
 		var col:=Color("19153b").lerp(Color("d5697c"),pow(n/48.0,1.8))
 		draw_rect(Rect2(0,n*10,1152,11),col)
@@ -56,18 +63,15 @@ func _draw() -> void:
 		var x:=fmod(seconds*33+i*89,1152)
 		var y:=417-fmod(seconds*42+i*123,276)
 		box(x,y,4,4,"ffe983b4")
-	if fight==null: return
-	if lab: _dojo()
+
+func _action() -> void:
 	for f in fight.people:
-		box(f.x-57,515,114,11,"0d0c22a3")
-		box(f.x-41,509,82,23,"100d2194")
-		if f.dash>0:
-			for n in 6: box(f.x-96-f.face*36,394+n*14,169-n*12,5,"47ffb6ac")
-		if f.parry>0 or f.armor>0:
-			draw_arc(Vector2(f.x,424-f.y),107,-PI,PI,33,Color("7df9ff" if f.parry else "ff8b45"),6)
+		if not depth:
+			box(f.x-57,515,114,11,"0d0c22a3")
+			box(f.x-41,509,82,23,"100d2194")
 		if f.move==32 and f.charge>0:
 			var radius:float=13+f.charge*.9
-			var core:=Vector2(f.x+57*f.face,424-f.y)
+			var core:=Vector2(f.x+72*f.face,403-f.y)
 			draw_circle(core,radius,Color("63fff785"))
 			draw_circle(core,radius*.6,Color("ecfffd"))
 			for a in 4:
@@ -99,15 +103,10 @@ func _draw() -> void:
 		box(b.x-28,510-b.y,56,34,"321d4a")
 		box(b.x-24,514-b.y,48,26,"ffe8ac" if b.id==3 else "69fdad")
 		cap("▶" if b.id==3 else "✦",b.x-20,534-b.y,40,21)
-	for hit in fight.sparks:
-		for j in 13:
-			var d:=Vector2.from_angle(TAU*j/13)
-			var pt:=Vector2(hit.x,hit.y)
-			draw_line(pt+d*(14-hit.ttl)*6,pt+d*((15-hit.ttl)*7+j%3*12),Color(hit.color),hit.ttl*.62)
-	if fight.flash>0: box(0,0,1152,648,"ffca7040")
+	if fight.flash>0: box(0,0,1152,648,"ffca7030")
 
-func hud(canvas:Node2D) -> void:
-	if fight==null:return
+func hitboxes(canvas:Node2D) -> void:
+	if fight==null: return
 	var f=fight
 	if f.boxes:
 		for person in f.people:
@@ -120,39 +119,82 @@ func hud(canvas:Node2D) -> void:
 				canvas.draw_rect(attack,Color("ff7572"),false,3)
 		for b in f.bullets:
 			if b.delay==0: canvas.draw_rect(Rect2(b.x-12,507-b.y,24,24),Color("ff6767"),false,2)
+
+func _strip(c:Node2D,x:float,y:float,w:float,h:float,slant:float,ink:String) -> void:
+	if w<.5: return
+	c.draw_colored_polygon(PackedVector2Array([Vector2(x+slant,y),Vector2(x+w+slant,y),Vector2(x+w,y+h),Vector2(x,y+h)]),Color(ink))
+
+func hud(canvas:Node2D) -> void:
+	if fight==null:return
+	var f=fight
 	for i in 2:
 		var p:Dictionary=f.people[i]
 		var x:=40 if i==0 else 650
 		var tint:=str(Cast.COLOR[p.id]) if i==0 or p.id!=f.people[0].id else "72e1d6"
-		canvas.box(x-6,45,474,44,"1c1332")
-		canvas.box(x,51,462,31,"672644")
+		var slope:=9. if i==0 else -9.
+		var side:=1 if i==0 else -1
+		var hue:="ff526c" if i==0 else "34c8ff"
 		var ratio:float=p.hp/float(f.HP[p.id])
-		canvas.box(x+(462*(1-ratio) if i else 0),51,roundf(462*ratio),31,tint)
-		canvas.box(x+(462*(1-ratio) if i else 0),51,roundf(462*ratio),6,"ffdca8ae")
-		canvas.cap(("1P   " if not i else ("2P   " if f.versus else "CPU   "))+Cast.NAMES[p.id],x,39,140,24,tint)
+		var edge:float=roundf(462*ratio)
+		var start:float=x+(462-edge if i==0 else 0.)
+		_strip(canvas,x-13,10,488,99,slope,"100f25c9")
+		_strip(canvas,x-6,42,474,43,slope,"07081a")
+		_strip(canvas,x,48,462,31,slope,"412441")
+		_strip(canvas,start,48,edge,31,slope,hue)
+		_strip(canvas,start+side,49,edge,19,slope*.62,Color(hue).lightened(.19).to_html())
+		_strip(canvas,start+slope*.86,49,edge,3,side,"fffae7cf")
+		for n in 9: _strip(canvas,x+46*(n+1),68,2,11,slope*.36,"10122961")
+		var title:String=("1P   " if not i else ("2P   " if f.versus else "CPU   "))+Cast.NAMES[p.id]
+		canvas.cap(title,x+(0 if i==0 else 306),36,153,22,"fff4d9")
+		canvas.cap("%d"%p.hp,x+(299 if i==0 else 83),34,83,16,tint)
 		for j in 2:
-			canvas.box(x+410+j*24,19,17,17,"ffdb7b" if f.wins[i]>j else "675478")
+			var at:=Vector2(x+(424+j*25 if i==0 else 18+j*25),26)
+			canvas.draw_colored_polygon(PackedVector2Array([at+Vector2.UP*9,at+Vector2.RIGHT*9,at+Vector2.DOWN*9,at+Vector2.LEFT*9]),Color("ffdf69" if f.wins[i]>j else "585273"))
+		var energy:float=clampf(1.0-p.tired/250.0,0,1)*600 if p.tired else p.energy
 		for j in 6:
-			canvas.box(x+j*77,92,72,13,"2c284c")
-			var energy:float=clampf(1.0-p.tired/250.0,0,1)*600 if p.tired else p.energy
-			canvas.box(x+j*77,92,72*clampf((energy-j*100)*.01,0,1),13,"a097c1" if p.tired else "5cf5b9")
+			var dx:=x+(5-j if i==0 else j)*77
+			var width:=72*clampf((energy-j*100)*.01,0,1)
+			var green:=("ff9361" if energy<160 else "41efac") if not p.tired else "a097c1"
+			_strip(canvas,dx,88,72,14,slope*.59,"3a3659")
+			_strip(canvas,dx+(72-width if i==0 else 0.),88,width,14,slope*.59,green)
+			_strip(canvas,dx+(72-width if i==0 else 0.)+side*3,88,width,3,side,"e6ffe89d")
 		for j in 3:
-			canvas.box(x+j*104,570,98,17,"49426c")
-			canvas.box(x+j*104,570,98*clampf((p.meter-j*100)*.01,0,1),17,"90bfff")
-		if p.label_time>0: canvas.cap(p.label,x,157,462,23,"ffef93")
+			var dx:=x+(j*104 if i==0 else 358-j*104)
+			var width:=98*clampf((p.meter-j*100)*.01,0,1)
+			_strip(canvas,dx-3,570,104,23,slope*.85,"13172b")
+			_strip(canvas,dx,573,98,17,slope*.65,"3d3c64")
+			_strip(canvas,dx+(98-width if i else 0.),573,width,17,slope*.65,"549cfc")
+			_strip(canvas,dx+(98-width if i else 0.)+side*4,573,width,5,side*1.5,"96eeff")
+		if p.label_time>0:
+			var col:="7bff65" if p.ink else ("63f7ff" if p.parry or p.flare else "ffef93")
+			canvas.cap(p.label,x,134,462,20,col)
 		if p.id==2 and p.hp*4<=f.HP[2] and p.meter>=300:
-			canvas.cap("绝境投就绪",x+308,587,154,19,"ff816a")
+			canvas.cap("绝境投就绪",x+(308 if not i else 0),587,154,19,"ff816a")
 		else:
-			canvas.cap("必杀  %d" % int(p.meter/100),x+313,587,105,21)
-		if p.tired: canvas.cap("力竭",x,131,146,19,"ff8956")
-	canvas.box(517,24,118,85,"1f1938")
+			canvas.cap("必杀  %d" % int(p.meter/100),x+(313 if not i else 31),587,105,21)
+		if p.tired: canvas.cap("力竭",x,39,462,19,"ff8956")
+	for k in [0,1]:
+		var w:=76. if k==0 else 71.
+		var h:=51. if k==0 else 47.
+		var pts:=PackedVector2Array()
+		for pt in [Vector2(-.77,-1),Vector2(.77,-1),Vector2(1,-.7),Vector2(.64,1),Vector2(-.64,1),Vector2(-1,-.7)]:
+			pts.append(Vector2(576,62)+pt*Vector2(w,h))
+		canvas.draw_colored_polygon(pts,Color("877182" if k==0 else "15142c"))
+	canvas.box(0,603,1152,45,"090e21c5")
 	if lab: lab.hud(canvas)
 	else: canvas.cap("%02d"%ceili(f.time/60.0),517,88,118,55)
 	if f.intro>0:
 		canvas.cap("第 %d 局" % (f.wins[0]+f.wins[1]+1) if f.intro>28 else "开打！",0,275,1152,62,"ffde8e")
 	elif f.over>0:
 		canvas.cap("平局" if f.winner<0 else ("K.O." if f.time>0 else "时间到"),0,285,1152,78,"ffdc7c")
-	if not lab: canvas.cap("J K L  拳    U I O  腿    F 投    G 格挡    T 冲击    Y 突进    R 专属    空格 必杀    H 出招表    Esc 暂停",0,629,1152,17,"ffebca")
+	if not lab: canvas.cap("J+U 投     K+I 蓝防     蓝防接前前 绿冲     L+O 冲击     R 专属     空格 必杀     H 出招表     F6 切换画面",0,629,1152,17,"ffebca")
+	if f.focus>0 and f.focus_kind in ["perfect","counter","crush"]:
+		var x:=26 if f.focus_side==0 else 838
+		var blue:bool=f.focus_kind=="perfect"
+		var tone:="77faff" if blue else "ffb34a"
+		canvas.box(x,275,288,47,"0c1023ef")
+		canvas.box(x,275,7,47,tone)
+		canvas.cap({"perfect":"精准防御   PERFECT","counter":"反冲击   COUNTER","crush":"重击   IMPACT"}[f.focus_kind],x,308,288,23,tone)
 	if f.finale>0: _finale(canvas)
 
 func _dojo() -> void:
@@ -175,6 +217,7 @@ func _finale(c:Node2D) -> void:
 	var t:int=48-fight.finale
 	c.box(0,0,1152,648,"1019328d")
 	var x:=maxi(252,1050-t*108)
+	c.draw_set_transform(Vector2(0,-101))
 	c.box(x+9,150,648,192,"180e2a")
 	c.box(x,140,648,192,"fff0c9")
 	for j in 32: c.box(x+7+j*20,148,12,4,"b87759")
@@ -185,3 +228,4 @@ func _finale(c:Node2D) -> void:
 		if t<8+j*13: continue
 		c.box(x+39+j*196,278,170,42,"be3f4b")
 		c.cap(["挂号","开单","下班！"][j],x+39+j*196,308,170,23,"fff5e3")
+	c.draw_set_transform(Vector2.ZERO)

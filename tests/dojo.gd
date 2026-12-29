@@ -95,7 +95,7 @@ func commands():
 				g.key(KEY_S,false)
 				tap_game(key)
 				advance(1)
-				var expected=[32,36] if way==1 else [41,35]
+				var expected=[32,36] if way==1 else [8,35]
 				verify(g.people[0].move==expected[int(key==KEY_U)],"mirrored command")
 	reset()
 	tap_game(KEY_D)
@@ -276,7 +276,14 @@ func run():
 	await shot("moves")
 	tap(KEY_RIGHT)
 	await frames()
+	await shot("supers")
+	tap(KEY_RIGHT)
+	await frames()
 	await shot("keys")
+	tap(KEY_RIGHT)
+	tap(KEY_RIGHT)
+	await frames()
+	await shot("drive")
 	tap(KEY_H)
 	tap(KEY_B)
 	tap(KEY_N)
