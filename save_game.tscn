@@ -1,0 +1,176 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" uid="uid://b58nqyu5swfii" path="res://save_game.gd" id="1_save"]
+[ext_resource type="Script" uid="uid://bsfuj1dfjsvrj" path="res://save_menu.gd" id="2_menu"]
+[ext_resource type="Theme" path="res://assets/dialogue/dialogue_theme.tres" id="3_font"]
+[ext_resource type="Texture2D" uid="uid://i366nfj2rj00" path="res://assets/save/shortcut.png" id="4_shortcut"]
+[ext_resource type="Texture2D" uid="uid://dp0wugpxsrntn" path="res://assets/save/page.png" id="5_page"]
+[ext_resource type="Texture2D" uid="uid://bucpwsxdfygxn" path="res://assets/case_quest/glass_case.png" id="6_case"]
+[ext_resource type="SpriteFrames" uid="uid://cqydk8elxufe4" path="res://assets/player_frames.tres" id="7_hero"]
+
+[sub_resource type="AtlasTexture" id="CaseIcon"]
+atlas = ExtResource("6_case")
+region = Rect2(0, 0, 32, 32)
+
+[node name="SaveGame" type="Node"]
+script = ExtResource("1_save")
+
+[node name="Menu" type="CanvasLayer" parent="."]
+process_mode = 3
+layer = 8
+script = ExtResource("2_menu")
+
+[node name="Notice" type="Timer" parent="Menu"]
+wait_time = 1.8
+one_shot = true
+
+[node name="Shortcut" type="TextureButton" parent="Menu"]
+texture_filter = 1
+offset_left = 20.0
+offset_top = 18.0
+offset_right = 218.0
+offset_bottom = 78.0
+theme = ExtResource("3_font")
+focus_mode = 0
+mouse_default_cursor_shape = 2
+tooltip_text = "暂停游戏，查看或重置存档"
+texture_normal = ExtResource("4_shortcut")
+ignore_texture_size = true
+stretch_mode = 0
+
+[node name="Text" type="Label" parent="Menu/Shortcut"]
+offset_left = 50.0
+offset_top = 3.0
+offset_right = 132.0
+offset_bottom = 51.0
+theme_override_colors/font_color = Color(1, 0.9686, 0.8314, 1)
+theme_override_font_sizes/font_size = 19
+text = "存档"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Key" type="Label" parent="Menu/Shortcut"]
+offset_left = 132.0
+offset_top = 8.0
+offset_right = 183.0
+offset_bottom = 42.0
+theme_override_font_sizes/font_size = 18
+text = "Esc"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Overlay" type="ColorRect" parent="Menu"]
+visible = false
+texture_filter = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme = ExtResource("3_font")
+color = Color(0.06667, 0.1098, 0.149, 0.56)
+
+[node name="Page" type="TextureRect" parent="Menu/Overlay"]
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -270.0
+offset_top = -180.0
+offset_right = 270.0
+offset_bottom = 180.0
+grow_horizontal = 2
+grow_vertical = 2
+texture = ExtResource("5_page")
+expand_mode = 1
+
+[node name="Hero" type="AnimatedSprite2D" parent="Menu/Overlay/Page"]
+position = Vector2(417, 81)
+scale = Vector2(3, 3)
+sprite_frames = ExtResource("7_hero")
+animation = &"idle_down"
+autoplay = "idle_down"
+
+[node name="Title" type="Label" parent="Menu/Overlay/Page"]
+offset_left = 37.0
+offset_top = 24.0
+offset_right = 294.0
+offset_bottom = 78.0
+theme_override_colors/font_color = Color(1, 0.976, 0.855, 1)
+theme_override_colors/font_shadow_color = Color(0.0588, 0.141, 0.18, 1)
+theme_override_constants/shadow_offset_y = 3
+theme_override_font_sizes/font_size = 35
+text = "游戏暂停"
+vertical_alignment = 1
+
+[node name="Status" type="Label" parent="Menu/Overlay/Page"]
+offset_left = 39.0
+offset_top = 77.0
+offset_right = 343.0
+offset_bottom = 115.0
+theme_override_colors/font_color = Color(1, 0.8666, 0.502, 1)
+theme_override_colors/font_shadow_color = Color(0.0588, 0.141, 0.18, 1)
+theme_override_constants/shadow_offset_y = 2
+theme_override_font_sizes/font_size = 19
+vertical_alignment = 1
+
+[node name="Icon" type="TextureRect" parent="Menu/Overlay/Page"]
+offset_left = 45.0
+offset_top = 168.0
+offset_right = 111.0
+offset_bottom = 234.0
+texture = SubResource("CaseIcon")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Quest" type="Label" parent="Menu/Overlay/Page"]
+offset_left = 155.0
+offset_top = 160.0
+offset_right = 480.0
+offset_bottom = 201.0
+theme_override_font_sizes/font_size = 24
+text = "罐神的海景房"
+vertical_alignment = 1
+
+[node name="Detail" type="Label" parent="Menu/Overlay/Page"]
+offset_left = 155.0
+offset_top = 201.0
+offset_right = 480.0
+offset_bottom = 236.0
+theme_override_colors/font_color = Color(0.4863, 0.2706, 0.2118, 1)
+theme_override_font_sizes/font_size = 20
+vertical_alignment = 1
+
+[node name="Left" type="TextureButton" parent="Menu/Overlay/Page"]
+offset_left = 30.0
+offset_top = 270.0
+offset_right = 264.0
+offset_bottom = 336.0
+focus_neighbor_right = NodePath("../Right")
+mouse_default_cursor_shape = 2
+ignore_texture_size = true
+stretch_mode = 0
+
+[node name="Text" type="Label" parent="Menu/Overlay/Page/Left"]
+offset_right = 234.0
+offset_bottom = 57.0
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Right" type="TextureButton" parent="Menu/Overlay/Page"]
+offset_left = 276.0
+offset_top = 270.0
+offset_right = 510.0
+offset_bottom = 336.0
+focus_neighbor_left = NodePath("../Left")
+mouse_default_cursor_shape = 2
+ignore_texture_size = true
+stretch_mode = 0
+
+[node name="Text" type="Label" parent="Menu/Overlay/Page/Right"]
+offset_right = 234.0
+offset_bottom = 57.0
+horizontal_alignment = 1
+vertical_alignment = 1

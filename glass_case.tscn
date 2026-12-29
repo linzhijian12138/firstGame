@@ -1,0 +1,92 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" uid="uid://bpf8721napqwj" path="res://pickup.gd" id="1_pickup"]
+[ext_resource type="Texture2D" uid="uid://bucpwsxdfygxn" path="res://assets/case_quest/glass_case.png" id="2_case"]
+[ext_resource type="Texture2D" uid="uid://cmmkjqwhu3bcc" path="res://assets/dialogue/speak.png" id="3_hint"]
+[ext_resource type="Theme" path="res://assets/dialogue/dialogue_theme.tres" id="4_theme"]
+[ext_resource type="Texture2D" path="res://assets/backpack/shadow.png" id="5_shadow"]
+[ext_resource type="Texture2D" path="res://assets/backpack/shine.png" id="6_shine"]
+
+[sub_resource type="CapsuleShape2D" id="CaseBase"]
+radius = 12.0
+height = 80.0
+
+[sub_resource type="AtlasTexture" id="Pose0"]
+atlas = ExtResource("2_case")
+region = Rect2(0, 0, 32, 32)
+
+[sub_resource type="AtlasTexture" id="Pose1"]
+atlas = ExtResource("2_case")
+region = Rect2(32, 0, 32, 32)
+
+[sub_resource type="AtlasTexture" id="Pose2"]
+atlas = ExtResource("2_case")
+region = Rect2(64, 0, 32, 32)
+
+[sub_resource type="SpriteFrames" id="GlassCase"]
+animations = [{
+"frames": [{
+"duration": 8.0,
+"texture": SubResource("Pose0")
+}, {
+"duration": 3.0,
+"texture": SubResource("Pose1")
+}, {
+"duration": 2.0,
+"texture": SubResource("Pose0")
+}, {
+"duration": 2.0,
+"texture": SubResource("Pose2")
+}, {
+"duration": 5.0,
+"texture": SubResource("Pose0")
+}],
+"loop": 1,
+"name": &"idle",
+"speed": 10.0
+}]
+
+[node name="GlassCase" type="StaticBody2D" groups=["pc_parts"]]
+texture_filter = 1
+collision_layer = 0
+collision_mask = 0
+script = ExtResource("1_pickup")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
+rotation = 1.5707964
+shape = SubResource("CaseBase")
+
+[node name="Shadow" type="Sprite2D" parent="."]
+scale = Vector2(3, 3)
+texture = ExtResource("5_shadow")
+
+[node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="." groups=["occluding_sprites"]]
+position = Vector2(0, -44)
+scale = Vector2(4, 4)
+sprite_frames = SubResource("GlassCase")
+animation = &"idle"
+autoplay = "idle"
+
+[node name="Shine" type="Sprite2D" parent="."]
+position = Vector2(31, -101)
+scale = Vector2(3, 3)
+texture = ExtResource("6_shine")
+
+[node name="TalkHint" type="Node2D" parent="."]
+visible = false
+position = Vector2(0, -140)
+z_index = 2
+
+[node name="Key" type="Sprite2D" parent="TalkHint"]
+scale = Vector2(4, 4)
+texture = ExtResource("3_hint")
+
+[node name="Label" type="Label" parent="TalkHint"]
+offset_left = -16.0
+offset_top = -29.0
+offset_right = 60.0
+offset_bottom = 15.0
+theme = ExtResource("4_theme")
+text = "拾取"
+horizontal_alignment = 1
+vertical_alignment = 1

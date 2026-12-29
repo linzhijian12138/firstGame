@@ -1,0 +1,69 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" uid="uid://cmq7m7ynpmr75" path="res://case_quest.gd" id="1_quest"]
+[ext_resource type="Texture2D" uid="uid://41m5dskcplrp" path="res://assets/case_quest/journal.png" id="2_panel"]
+[ext_resource type="Texture2D" uid="uid://bucpwsxdfygxn" path="res://assets/case_quest/glass_case.png" id="3_icon"]
+[ext_resource type="Theme" path="res://assets/dialogue/dialogue_theme.tres" id="4_theme"]
+[ext_resource type="Texture2D" path="res://assets/backpack/pointer.png" id="5_arrow"]
+
+[sub_resource type="AtlasTexture" id="CaseIcon"]
+atlas = ExtResource("3_icon")
+region = Rect2(0, 0, 32, 32)
+
+[node name="CaseQuest" type="CanvasLayer"]
+script = ExtResource("1_quest")
+
+[node name="Journal" type="TextureRect" parent="."]
+texture_filter = 1
+anchors_preset = 1
+anchor_left = 1.0
+anchor_right = 1.0
+offset_left = -335.0
+offset_top = 18.0
+offset_right = -20.0
+offset_bottom = 108.0
+grow_horizontal = 0
+mouse_filter = 2
+theme = ExtResource("4_theme")
+texture = ExtResource("2_panel")
+expand_mode = 1
+
+[node name="Icon" type="TextureRect" parent="Journal"]
+layout_mode = 0
+offset_left = 11.0
+offset_top = 10.0
+offset_right = 75.0
+offset_bottom = 74.0
+texture = SubResource("CaseIcon")
+mouse_filter = 2
+
+[node name="Pointer" type="TextureRect" parent="Journal"]
+visible = false
+offset_left = 11.0
+offset_top = 10.0
+offset_right = 75.0
+offset_bottom = 74.0
+pivot_offset = Vector2(32, 32)
+mouse_filter = 2
+texture = ExtResource("5_arrow")
+
+[node name="Title" type="Label" parent="Journal"]
+layout_mode = 0
+offset_left = 86.0
+offset_top = 8.0
+offset_right = 302.0
+offset_bottom = 40.0
+theme_override_colors/font_color = Color(1, 0.8588, 0.5059, 1)
+theme_override_font_sizes/font_size = 21
+text = "罐神的海景房"
+vertical_alignment = 1
+
+[node name="Objective" type="Label" parent="Journal"]
+layout_mode = 0
+offset_left = 86.0
+offset_top = 42.0
+offset_right = 302.0
+offset_bottom = 74.0
+theme_override_colors/font_color = Color(1, 0.9725, 0.8431, 1)
+theme_override_font_sizes/font_size = 20
+vertical_alignment = 1

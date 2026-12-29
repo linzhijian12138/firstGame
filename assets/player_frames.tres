@@ -1,0 +1,369 @@
+[gd_resource type="SpriteFrames" format=3 uid="uid://cqydk8elxufe4"]
+
+[ext_resource type="Texture2D" uid="uid://eran5i3l2qd8" path="res://assets/player.png" id="1_f28mp"]
+[ext_resource type="Texture2D" uid="uid://dnlp8q686lk0k" path="res://assets/player_walk.png" id="2_ifuaq"]
+[ext_resource type="Texture2D" uid="uid://b6dtsn3v41nyg" path="res://assets/player_directions.png" id="3_views"]
+
+[sub_resource type="AtlasTexture" id="idle_down"]
+atlas = ExtResource("3_views")
+region = Rect2(0, 0, 24, 24)
+
+[sub_resource type="AtlasTexture" id="idle_right"]
+atlas = ExtResource("3_views")
+region = Rect2(0, 24, 24, 24)
+
+[sub_resource type="AtlasTexture" id="idle_up"]
+atlas = ExtResource("3_views")
+region = Rect2(0, 72, 24, 24)
+
+[sub_resource type="AtlasTexture" id="idle_up_right"]
+atlas = ExtResource("3_views")
+region = Rect2(0, 48, 24, 24)
+
+[sub_resource type="AtlasTexture" id="walk_down_0"]
+atlas = ExtResource("3_views")
+region = Rect2(24, 0, 24, 24)
+
+[sub_resource type="AtlasTexture" id="walk_down_1"]
+atlas = ExtResource("3_views")
+region = Rect2(48, 0, 24, 24)
+
+[sub_resource type="AtlasTexture" id="walk_down_2"]
+atlas = ExtResource("3_views")
+region = Rect2(72, 0, 24, 24)
+
+[sub_resource type="AtlasTexture" id="walk_down_3"]
+atlas = ExtResource("3_views")
+region = Rect2(96, 0, 24, 24)
+
+[sub_resource type="AtlasTexture" id="walk_down_4"]
+atlas = ExtResource("3_views")
+region = Rect2(120, 0, 24, 24)
+
+[sub_resource type="AtlasTexture" id="walk_down_5"]
+atlas = ExtResource("3_views")
+region = Rect2(144, 0, 24, 24)
+
+[sub_resource type="AtlasTexture" id="walk_down_6"]
+atlas = ExtResource("3_views")
+region = Rect2(168, 0, 24, 24)
+
+[sub_resource type="AtlasTexture" id="walk_down_7"]
+atlas = ExtResource("3_views")
+region = Rect2(192, 0, 24, 24)
+
+[sub_resource type="AtlasTexture" id="Walk_0"]
+atlas = ExtResource("2_ifuaq")
+region = Rect2(0, 0, 24, 24)
+
+[sub_resource type="AtlasTexture" id="Walk_1"]
+atlas = ExtResource("2_ifuaq")
+region = Rect2(24, 0, 24, 24)
+
+[sub_resource type="AtlasTexture" id="Walk_2"]
+atlas = ExtResource("2_ifuaq")
+region = Rect2(48, 0, 24, 24)
+
+[sub_resource type="AtlasTexture" id="Walk_3"]
+atlas = ExtResource("2_ifuaq")
+region = Rect2(72, 0, 24, 24)
+
+[sub_resource type="AtlasTexture" id="Walk_4"]
+atlas = ExtResource("2_ifuaq")
+region = Rect2(96, 0, 24, 24)
+
+[sub_resource type="AtlasTexture" id="Walk_5"]
+atlas = ExtResource("2_ifuaq")
+region = Rect2(120, 0, 24, 24)
+
+[sub_resource type="AtlasTexture" id="Walk_6"]
+atlas = ExtResource("2_ifuaq")
+region = Rect2(144, 0, 24, 24)
+
+[sub_resource type="AtlasTexture" id="Walk_7"]
+atlas = ExtResource("2_ifuaq")
+region = Rect2(168, 0, 24, 24)
+
+[sub_resource type="AtlasTexture" id="walk_right_0"]
+atlas = ExtResource("3_views")
+region = Rect2(24, 24, 24, 24)
+
+[sub_resource type="AtlasTexture" id="walk_right_1"]
+atlas = ExtResource("3_views")
+region = Rect2(48, 24, 24, 24)
+
+[sub_resource type="AtlasTexture" id="walk_right_2"]
+atlas = ExtResource("3_views")
+region = Rect2(72, 24, 24, 24)
+
+[sub_resource type="AtlasTexture" id="walk_right_3"]
+atlas = ExtResource("3_views")
+region = Rect2(96, 24, 24, 24)
+
+[sub_resource type="AtlasTexture" id="walk_right_4"]
+atlas = ExtResource("3_views")
+region = Rect2(120, 24, 24, 24)
+
+[sub_resource type="AtlasTexture" id="walk_right_5"]
+atlas = ExtResource("3_views")
+region = Rect2(144, 24, 24, 24)
+
+[sub_resource type="AtlasTexture" id="walk_right_6"]
+atlas = ExtResource("3_views")
+region = Rect2(168, 24, 24, 24)
+
+[sub_resource type="AtlasTexture" id="walk_right_7"]
+atlas = ExtResource("3_views")
+region = Rect2(192, 24, 24, 24)
+
+[sub_resource type="AtlasTexture" id="walk_up_0"]
+atlas = ExtResource("3_views")
+region = Rect2(24, 72, 24, 24)
+
+[sub_resource type="AtlasTexture" id="walk_up_1"]
+atlas = ExtResource("3_views")
+region = Rect2(48, 72, 24, 24)
+
+[sub_resource type="AtlasTexture" id="walk_up_2"]
+atlas = ExtResource("3_views")
+region = Rect2(72, 72, 24, 24)
+
+[sub_resource type="AtlasTexture" id="walk_up_3"]
+atlas = ExtResource("3_views")
+region = Rect2(96, 72, 24, 24)
+
+[sub_resource type="AtlasTexture" id="walk_up_4"]
+atlas = ExtResource("3_views")
+region = Rect2(120, 72, 24, 24)
+
+[sub_resource type="AtlasTexture" id="walk_up_5"]
+atlas = ExtResource("3_views")
+region = Rect2(144, 72, 24, 24)
+
+[sub_resource type="AtlasTexture" id="walk_up_6"]
+atlas = ExtResource("3_views")
+region = Rect2(168, 72, 24, 24)
+
+[sub_resource type="AtlasTexture" id="walk_up_7"]
+atlas = ExtResource("3_views")
+region = Rect2(192, 72, 24, 24)
+
+[sub_resource type="AtlasTexture" id="walk_up_right_0"]
+atlas = ExtResource("3_views")
+region = Rect2(24, 48, 24, 24)
+
+[sub_resource type="AtlasTexture" id="walk_up_right_1"]
+atlas = ExtResource("3_views")
+region = Rect2(48, 48, 24, 24)
+
+[sub_resource type="AtlasTexture" id="walk_up_right_2"]
+atlas = ExtResource("3_views")
+region = Rect2(72, 48, 24, 24)
+
+[sub_resource type="AtlasTexture" id="walk_up_right_3"]
+atlas = ExtResource("3_views")
+region = Rect2(96, 48, 24, 24)
+
+[sub_resource type="AtlasTexture" id="walk_up_right_4"]
+atlas = ExtResource("3_views")
+region = Rect2(120, 48, 24, 24)
+
+[sub_resource type="AtlasTexture" id="walk_up_right_5"]
+atlas = ExtResource("3_views")
+region = Rect2(144, 48, 24, 24)
+
+[sub_resource type="AtlasTexture" id="walk_up_right_6"]
+atlas = ExtResource("3_views")
+region = Rect2(168, 48, 24, 24)
+
+[sub_resource type="AtlasTexture" id="walk_up_right_7"]
+atlas = ExtResource("3_views")
+region = Rect2(192, 48, 24, 24)
+
+[resource]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("idle_down")
+}],
+"loop": 0,
+"name": &"idle_down",
+"speed": 5.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("1_f28mp")
+}],
+"loop": 0,
+"name": &"idle_down_right",
+"speed": 5.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("idle_right")
+}],
+"loop": 0,
+"name": &"idle_right",
+"speed": 5.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("idle_up")
+}],
+"loop": 0,
+"name": &"idle_up",
+"speed": 5.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("idle_up_right")
+}],
+"loop": 0,
+"name": &"idle_up_right",
+"speed": 5.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("walk_down_0")
+}, {
+"duration": 1.0,
+"texture": SubResource("walk_down_1")
+}, {
+"duration": 1.0,
+"texture": SubResource("walk_down_2")
+}, {
+"duration": 1.0,
+"texture": SubResource("walk_down_3")
+}, {
+"duration": 1.0,
+"texture": SubResource("walk_down_4")
+}, {
+"duration": 1.0,
+"texture": SubResource("walk_down_5")
+}, {
+"duration": 1.0,
+"texture": SubResource("walk_down_6")
+}, {
+"duration": 1.0,
+"texture": SubResource("walk_down_7")
+}],
+"loop": 1,
+"name": &"walk_down",
+"speed": 18.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("Walk_0")
+}, {
+"duration": 1.0,
+"texture": SubResource("Walk_1")
+}, {
+"duration": 1.0,
+"texture": SubResource("Walk_2")
+}, {
+"duration": 1.0,
+"texture": SubResource("Walk_3")
+}, {
+"duration": 1.0,
+"texture": SubResource("Walk_4")
+}, {
+"duration": 1.0,
+"texture": SubResource("Walk_5")
+}, {
+"duration": 1.0,
+"texture": SubResource("Walk_6")
+}, {
+"duration": 1.0,
+"texture": SubResource("Walk_7")
+}],
+"loop": 1,
+"name": &"walk_down_right",
+"speed": 18.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("walk_right_0")
+}, {
+"duration": 1.0,
+"texture": SubResource("walk_right_1")
+}, {
+"duration": 1.0,
+"texture": SubResource("walk_right_2")
+}, {
+"duration": 1.0,
+"texture": SubResource("walk_right_3")
+}, {
+"duration": 1.0,
+"texture": SubResource("walk_right_4")
+}, {
+"duration": 1.0,
+"texture": SubResource("walk_right_5")
+}, {
+"duration": 1.0,
+"texture": SubResource("walk_right_6")
+}, {
+"duration": 1.0,
+"texture": SubResource("walk_right_7")
+}],
+"loop": 1,
+"name": &"walk_right",
+"speed": 18.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("walk_up_0")
+}, {
+"duration": 1.0,
+"texture": SubResource("walk_up_1")
+}, {
+"duration": 1.0,
+"texture": SubResource("walk_up_2")
+}, {
+"duration": 1.0,
+"texture": SubResource("walk_up_3")
+}, {
+"duration": 1.0,
+"texture": SubResource("walk_up_4")
+}, {
+"duration": 1.0,
+"texture": SubResource("walk_up_5")
+}, {
+"duration": 1.0,
+"texture": SubResource("walk_up_6")
+}, {
+"duration": 1.0,
+"texture": SubResource("walk_up_7")
+}],
+"loop": 1,
+"name": &"walk_up",
+"speed": 18.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("walk_up_right_0")
+}, {
+"duration": 1.0,
+"texture": SubResource("walk_up_right_1")
+}, {
+"duration": 1.0,
+"texture": SubResource("walk_up_right_2")
+}, {
+"duration": 1.0,
+"texture": SubResource("walk_up_right_3")
+}, {
+"duration": 1.0,
+"texture": SubResource("walk_up_right_4")
+}, {
+"duration": 1.0,
+"texture": SubResource("walk_up_right_5")
+}, {
+"duration": 1.0,
+"texture": SubResource("walk_up_right_6")
+}, {
+"duration": 1.0,
+"texture": SubResource("walk_up_right_7")
+}],
+"loop": 1,
+"name": &"walk_up_right",
+"speed": 18.0
+}]

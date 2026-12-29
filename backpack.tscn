@@ -1,0 +1,274 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" uid="uid://b8rshcot7t5ei" path="res://backpack.gd" id="1_script"]
+[ext_resource type="Theme" path="res://assets/dialogue/dialogue_theme.tres" id="2_theme"]
+[ext_resource type="Texture2D" path="res://assets/backpack/shortcut.png" id="3_short"]
+[ext_resource type="Texture2D" path="res://assets/backpack/page.png" id="4_page"]
+[ext_resource type="Texture2D" path="res://assets/backpack/toast.png" id="5_toast"]
+[ext_resource type="PackedScene" path="res://assembly_game.tscn" id="6_work"]
+
+[node name="Backpack" type="CanvasLayer"]
+process_mode = 3
+layer = 9
+script = ExtResource("1_script")
+
+[node name="Shortcut" type="TextureButton" parent="."]
+offset_left = 230.0
+offset_top = 18.0
+offset_right = 386.0
+offset_bottom = 78.0
+focus_mode = 0
+mouse_default_cursor_shape = 2
+ignore_texture_size = true
+stretch_mode = 0
+texture_normal = ExtResource("3_short")
+texture_filter = 1
+theme = ExtResource("2_theme")
+
+[node name="Icon" type="TextureRect" parent="Shortcut"]
+offset_left = 9.0
+offset_top = 6.0
+offset_right = 51.0
+offset_bottom = 48.0
+mouse_filter = 2
+expand_mode = 1
+
+[node name="Name" type="Label" parent="Shortcut"]
+offset_left = 48.0
+offset_top = 3.0
+offset_right = 104.0
+offset_bottom = 51.0
+mouse_filter = 2
+theme_override_colors/font_color = Color(1.0000, 0.9686, 0.8314, 1)
+theme_override_font_sizes/font_size = 19
+text = "背包"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Key" type="Label" parent="Shortcut"]
+offset_left = 105.0
+offset_top = 8.0
+offset_right = 141.0
+offset_bottom = 42.0
+mouse_filter = 2
+theme_override_font_sizes/font_size = 19
+text = "B"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Toast" type="TextureRect" parent="."]
+offset_left = 426.0
+offset_top = 505.0
+offset_right = 726.0
+offset_bottom = 568.0
+mouse_filter = 2
+expand_mode = 1
+texture = ExtResource("5_toast")
+visible = false
+theme = ExtResource("2_theme")
+texture_filter = 1
+
+[node name="Icon" type="TextureRect" parent="Toast"]
+offset_left = 15.0
+offset_top = 5.0
+offset_right = 65.0
+offset_bottom = 55.0
+mouse_filter = 2
+expand_mode = 1
+
+[node name="Text" type="Label" parent="Toast"]
+offset_left = 62.0
+offset_top = 3.0
+offset_right = 287.0
+offset_bottom = 54.0
+mouse_filter = 2
+theme_override_colors/font_color = Color(1.0000, 0.9686, 0.8314, 1)
+theme_override_font_sizes/font_size = 21
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Overlay" type="ColorRect" parent="."]
+visible = false
+texture_filter = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme = ExtResource("2_theme")
+color = Color(0.06667, 0.1098, 0.149, 0.6)
+
+[node name="Page" type="TextureRect" parent="Overlay"]
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -468.0
+offset_top = -270.0
+offset_right = 468.0
+offset_bottom = 270.0
+grow_horizontal = 2
+grow_vertical = 2
+texture = ExtResource("4_page")
+expand_mode = 1
+
+[node name="Bag" type="TextureRect" parent="Overlay/Page"]
+offset_left = 31.0
+offset_top = 10.0
+offset_right = 115.0
+offset_bottom = 94.0
+mouse_filter = 2
+expand_mode = 1
+
+[node name="Title" type="Label" parent="Overlay/Page"]
+offset_left = 126.0
+offset_top = 11.0
+offset_right = 338.0
+offset_bottom = 85.0
+mouse_filter = 2
+theme_override_colors/font_color = Color(1.0000, 0.9765, 0.8471, 1)
+theme_override_font_sizes/font_size = 33
+text = "我的背包"
+horizontal_alignment = 0
+vertical_alignment = 1
+theme_override_colors/font_shadow_color = Color(0.0627, 0.1490, 0.2078, 1)
+theme_override_constants/shadow_offset_y = 3
+
+[node name="Task" type="Label" parent="Overlay/Page"]
+offset_left = 330.0
+offset_top = 18.0
+offset_right = 600.0
+offset_bottom = 82.0
+mouse_filter = 2
+theme_override_colors/font_color = Color(1.0000, 0.8667, 0.5098, 1)
+theme_override_font_sizes/font_size = 21
+text = "罐神的海景房"
+horizontal_alignment = 0
+vertical_alignment = 1
+
+[node name="Close" type="TextureButton" parent="Overlay/Page"]
+offset_left = 819.0
+offset_top = 24.0
+offset_right = 905.0
+offset_bottom = 87.0
+focus_mode = 0
+mouse_default_cursor_shape = 2
+ignore_texture_size = true
+stretch_mode = 0
+
+[node name="Key" type="Label" parent="Overlay/Page/Close"]
+offset_left = 3.0
+offset_top = 0.0
+offset_right = 83.0
+offset_bottom = 55.0
+mouse_filter = 2
+theme_override_font_sizes/font_size = 23
+text = "Esc"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Heading" type="Label" parent="Overlay/Page"]
+offset_left = 36.0
+offset_top = 109.0
+offset_right = 194.0
+offset_bottom = 155.0
+mouse_filter = 2
+theme_override_font_sizes/font_size = 24
+text = "装机清单"
+horizontal_alignment = 0
+vertical_alignment = 1
+
+[node name="Meter" type="HBoxContainer" parent="Overlay/Page"]
+offset_left = 203.0
+offset_top = 128.0
+offset_right = 441.0
+offset_bottom = 143.0
+theme_override_constants/separation = 5
+mouse_filter = 2
+
+[node name="Counter" type="Label" parent="Overlay/Page"]
+offset_left = 456.0
+offset_top = 110.0
+offset_right = 562.0
+offset_bottom = 156.0
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.5216, 0.3137, 0.1804, 1)
+theme_override_font_sizes/font_size = 22
+horizontal_alignment = 2
+vertical_alignment = 1
+
+[node name="Slots" type="GridContainer" parent="Overlay/Page"]
+offset_left = 33.0
+offset_top = 165.0
+offset_right = 564.0
+offset_bottom = 450.0
+columns = 4
+theme_override_constants/h_separation = 9
+theme_override_constants/v_separation = 9
+
+[node name="Hint" type="Label" parent="Overlay/Page"]
+offset_left = 34.0
+offset_top = 467.0
+offset_right = 564.0
+offset_bottom = 514.0
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.4902, 0.2824, 0.1647, 1)
+theme_override_font_sizes/font_size = 19
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Preview" type="TextureRect" parent="Overlay/Page"]
+offset_left = 687.0
+offset_top = 129.0
+offset_right = 799.0
+offset_bottom = 241.0
+mouse_filter = 2
+expand_mode = 1
+
+[node name="Name" type="Label" parent="Overlay/Page"]
+offset_left = 591.0
+offset_top = 243.0
+offset_right = 894.0
+offset_bottom = 295.0
+mouse_filter = 2
+theme_override_colors/font_color = Color(1.0000, 0.8784, 0.5451, 1)
+theme_override_font_sizes/font_size = 24
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Detail" type="Label" parent="Overlay/Page"]
+offset_left = 591.0
+offset_top = 304.0
+offset_right = 894.0
+offset_bottom = 397.0
+mouse_filter = 2
+theme_override_colors/font_color = Color(1.0000, 0.9647, 0.8275, 1)
+theme_override_font_sizes/font_size = 20
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Action" type="TextureButton" parent="Overlay/Page"]
+offset_left = 625.0
+offset_top = 410.0
+offset_right = 859.0
+offset_bottom = 476.0
+focus_mode = 0
+mouse_default_cursor_shape = 2
+ignore_texture_size = true
+stretch_mode = 0
+
+[node name="Text" type="Label" parent="Overlay/Page/Action"]
+offset_left = 0.0
+offset_top = 0.0
+offset_right = 234.0
+offset_bottom = 57.0
+mouse_filter = 2
+theme_override_colors/font_color = Color(1.0000, 0.9569, 0.8039, 1)
+theme_override_font_sizes/font_size = 22
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="AssemblyGame" parent="Overlay" instance=ExtResource("6_work")]
+visible = false

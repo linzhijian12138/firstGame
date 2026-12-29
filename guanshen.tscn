@@ -1,0 +1,91 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://npc.tscn" id="1_base"]
+[ext_resource type="Texture2D" uid="uid://wf4r8av80s17" path="res://assets/case_quest/guanshen.png" id="2_hero"]
+[ext_resource type="Texture2D" uid="uid://bb20oum5dhnmi" path="res://assets/dialogue/guanshen_face.png" id="3_face"]
+[ext_resource type="Texture2D" uid="uid://q7ic7d0mqjnf" path="res://assets/case_quest/request.png" id="4_icon"]
+
+[sub_resource type="AtlasTexture" id="Pose0"]
+atlas = ExtResource("2_hero")
+region = Rect2(0, 0, 32, 32)
+
+[sub_resource type="AtlasTexture" id="Pose1"]
+atlas = ExtResource("2_hero")
+region = Rect2(32, 0, 32, 32)
+
+[sub_resource type="AtlasTexture" id="Pose2"]
+atlas = ExtResource("2_hero")
+region = Rect2(64, 0, 32, 32)
+
+[sub_resource type="AtlasTexture" id="Pose3"]
+atlas = ExtResource("2_hero")
+region = Rect2(96, 0, 32, 32)
+
+[sub_resource type="SpriteFrames" id="Sigh"]
+animations = [{
+"frames": [{
+"duration": 10.0,
+"texture": SubResource("Pose0")
+}, {
+"duration": 4.0,
+"texture": SubResource("Pose1")
+}, {
+"duration": 10.0,
+"texture": SubResource("Pose0")
+}, {
+"duration": 1.0,
+"texture": SubResource("Pose2")
+}, {
+"duration": 4.0,
+"texture": SubResource("Pose0")
+}, {
+"duration": 1.0,
+"texture": SubResource("Pose2")
+}, {
+"duration": 8.0,
+"texture": SubResource("Pose0")
+}],
+"loop": 1,
+"name": &"idle",
+"speed": 10.0
+}, {
+"frames": [{
+"duration": 2.0,
+"texture": SubResource("Pose3")
+}, {
+"duration": 2.0,
+"texture": SubResource("Pose0")
+}, {
+"duration": 3.0,
+"texture": SubResource("Pose3")
+}, {
+"duration": 5.0,
+"texture": SubResource("Pose0")
+}, {
+"duration": 3.0,
+"texture": SubResource("Pose1")
+}, {
+"duration": 1.0,
+"texture": SubResource("Pose2")
+}, {
+"duration": 3.0,
+"texture": SubResource("Pose0")
+}],
+"loop": 1,
+"name": &"talk",
+"speed": 10.0
+}]
+
+[node name="Guanshen" instance=ExtResource("1_base")]
+speaker_name = "悲伤的罐神"
+portrait = ExtResource("3_face")
+last_action = "帮忙"
+lines = Array[String](["喂，你有没有看见一个白色机箱？\n两边全是玻璃，传说里的海景房。", "我抱着一箱配件绕了村子一圈，越走越轻。\n我还以为昨天那三个俯卧撑没白做。", "你看，这纸箱连底都没了。\n能帮我把八样配件找齐，装好再带回来吗？"])
+
+[node name="AnimatedSprite2D" parent="." index="1"]
+position = Vector2(0, -52)
+sprite_frames = SubResource("Sigh")
+animation = &"idle"
+
+[node name="Bubble" parent="." index="2"]
+texture = ExtResource("4_icon")

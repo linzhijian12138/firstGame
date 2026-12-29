@@ -1,0 +1,99 @@
+extends Area2D
+
+signal talk_started(speaker_position: Vector2)
+signal talk_finished
+
+const NPC = preload("res://npc.gd")
+const Pickup = preload("res://pickup.gd")
+const UsePoint = preload("res://use_point.gd")
+
+var speaker: StaticBody2D
+var page := 0
+
+@onready var box: CanvasLayer = $DialogueBox
+@onready var panel: Control = $DialogueBox/Panel
+
+
+func _physics_process(_delta: float) -> void:
+	# 交谈途中锁定当前角色。场景移除角色时也要恢复玩家控制。
+	if box.visible:
+		if not is_instance_valid(speaker) or not overlaps_body(speaker):
+			_close()
+		return
+
+	# 同一个 E 键只交互一次。人物和物品都在范围内时选最近的目标。
+	var nearest: StaticBody2D
+	for body in get_overlapping_bodies():
+		# 拾取后，物理查询可能还会短暂返回上一帧的对象。
+		if not body.get_collision_layer_value(3):
+			continue
+		if body is UsePoint and not body.can_reach(global_position):
+			continue
+		if body is not UsePoint and body is not Pickup and (body is not NPC or body.lines.is_empty()):
+			continue
+		if nearest == null or _distance_squared(body) < _distance_squared(nearest):
+			nearest = body
+
+	if speaker != nearest:
+		if is_instance_valid(speaker):
+			speaker.show_prompt(false)
+		speaker = nearest
+		if speaker != null:
+			speaker.show_prompt(true)
+
+
+func _distance_squared(target: StaticBody2D) -> float:
+	return global_position.distance_squared_to(target.global_position)
+
+
+func _unhandled_input(event: InputEvent) -> void:
+	if box.visible and event.is_action_pressed("ui_cancel"):
+		get_viewport().set_input_as_handled()
+		_close()
+	elif event.is_action_pressed("interact") and is_instance_valid(speaker):
+		get_viewport().set_input_as_handled()
+		if speaker is UsePoint:
+			speaker.activated.emit()
+			return
+		if speaker is Pickup:
+			speaker.pick_up()
+			speaker = null
+			return
+		if not box.visible:
+			page = 0
+			speaker.show_prompt(false, true)
+			talk_started.emit(speaker.global_position)
+			panel.get_node("Name").text = speaker.speaker_name
+			panel.get_node("Portrait").texture = speaker.portrait
+			box.show()
+		else:
+			page += 1
+		if page >= speaker.lines.size():
+			var npc := speaker as NPC
+			_close()
+			npc.dialogue_completed.emit()
+		else:
+			_show_page()
+
+
+func clear_target() -> void:
+	if is_instance_valid(speaker):
+		speaker.show_prompt(false)
+	speaker = null
+
+
+func _show_page() -> void:
+	var count: int = speaker.lines.size()
+	panel.get_node("Text").text = speaker.lines[page]
+	panel.get_node("Page").text = "%d / %d" % [page + 1, count]
+	panel.get_node("Next").text = speaker.last_action if page == count - 1 else "继续"
+
+
+func _close() -> void:
+	box.hide()
+	var nearby := is_instance_valid(speaker) and overlaps_body(speaker)
+	if is_instance_valid(speaker):
+		speaker.show_prompt(nearby)
+	if not nearby:
+		speaker = null
+	talk_finished.emit()

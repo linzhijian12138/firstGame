@@ -1,0 +1,2657 @@
+[gd_scene format=3]
+
+[ext_resource type="Texture2D" path="res://assets/cottage/interior.png" id="1_tex"]
+
+[node name="Furnishings" type="Node2D"]
+texture_filter = 1
+
+[node name="Wall1" type="StaticBody2D" parent="."]
+position = Vector2(2706, 513)
+collision_mask = 2
+
+[node name="Art" type="Sprite2D" parent="Wall1"]
+position = Vector2(-21, -54)
+scale = Vector2(3, 3)
+texture = ExtResource("1_tex")
+centered = false
+region_enabled = true
+region_rect = Rect2(669, 428, 119, 76)
+
+[node name="Footprint" type="CollisionPolygon2D" parent="Wall1"]
+polygon = PackedVector2Array(0, 0, 324, 162, 312, 168, -12, 6)
+
+[node name="Wall7" type="StaticBody2D" parent="."]
+position = Vector2(2694, 513)
+collision_mask = 2
+
+[node name="Art" type="Sprite2D" parent="Wall7"]
+position = Vector2(-693, -54)
+scale = Vector2(3, 3)
+texture = ExtResource("1_tex")
+centered = false
+region_enabled = true
+region_rect = Rect2(1, 1, 239, 136)
+
+[node name="Footprint" type="CollisionPolygon2D" parent="Wall7"]
+polygon = PackedVector2Array(0, 0, 12, 6, -672, 348, -684, 342)
+
+[node name="GardenB1" type="StaticBody2D" parent="."]
+position = Vector2(2676, 540)
+collision_mask = 2
+
+[node name="Art" type="Sprite2D" parent="GardenB1"]
+position = Vector2(-30, -54)
+scale = Vector2(3, 3)
+texture = ExtResource("1_tex")
+centered = false
+region_enabled = true
+region_rect = Rect2(455, 760, 22, 29)
+
+[node name="Footprint" type="CollisionPolygon2D" parent="GardenB1"]
+polygon = PackedVector2Array(0, 0, 36, 18, 0, 36, -36, 18)
+
+[node name="Wall9" type="StaticBody2D" parent="."]
+position = Vector2(3018, 675)
+collision_mask = 2
+
+[node name="Art" type="Sprite2D" parent="Wall9"]
+position = Vector2(-132, -96)
+scale = Vector2(3, 3)
+texture = ExtResource("1_tex")
+centered = false
+region_enabled = true
+region_rect = Rect2(1465, 585, 52, 56)
+
+[node name="Footprint" type="CollisionPolygon2D" parent="Wall9"]
+polygon = PackedVector2Array(0, 0, 12, 6, -111, 67.5, -123, 61.5)
+
+[node name="Terrace" type="StaticBody2D" parent="."]
+position = Vector2(2571, 684)
+collision_mask = 2
+
+[node name="Art" type="Sprite2D" parent="Terrace"]
+position = Vector2(-120, -42)
+scale = Vector2(3, 3)
+texture = ExtResource("1_tex")
+centered = false
+region_enabled = true
+region_rect = Rect2(1116, 652, 72, 50)
+
+[node name="Footprint" type="CollisionPolygon2D" parent="Terrace"]
+polygon = PackedVector2Array(0, 0, 93, 46.5, -27, 106.5, -120, 60)
+
+[node name="Wall2" type="StaticBody2D" parent="."]
+position = Vector2(3030, 675)
+collision_mask = 2
+
+[node name="Art" type="Sprite2D" parent="Wall2"]
+position = Vector2(-18, -153)
+scale = Vector2(3, 3)
+texture = ExtResource("1_tex")
+centered = false
+region_enabled = true
+region_rect = Rect2(1165, 1, 101, 100)
+
+[node name="Footprint" type="CollisionPolygon2D" parent="Wall2"]
+polygon = PackedVector2Array(0, 0, 276, 138, 261, 145.5, -15, 7.5)
+
+[node name="PalmL" type="StaticBody2D" parent="."]
+position = Vector2(3024, 747)
+collision_mask = 2
+
+[node name="Art" type="Sprite2D" parent="PalmL"]
+position = Vector2(-48, -93)
+scale = Vector2(3, 3)
+texture = ExtResource("1_tex")
+centered = false
+region_enabled = true
+region_rect = Rect2(630, 710, 33, 44)
+
+[node name="Footprint" type="CollisionPolygon2D" parent="PalmL"]
+polygon = PackedVector2Array(0, 0, 36, 18, 0, 36, -36, 18)
+
+[node name="BalconyChair" type="StaticBody2D" parent="."]
+position = Vector2(2448, 774)
+collision_mask = 2
+
+[node name="Art" type="Sprite2D" parent="BalconyChair"]
+position = Vector2(-54, -60)
+scale = Vector2(3, 3)
+texture = ExtResource("1_tex")
+centered = false
+region_enabled = true
+region_rect = Rect2(20, 760, 37, 38)
+
+[node name="Footprint" type="CollisionPolygon2D" parent="BalconyChair"]
+polygon = PackedVector2Array(0, 0, 54, 27, 0, 54, -54, 27)
+
+[node name="GardenB2" type="StaticBody2D" parent="."]
+position = Vector2(2232, 813)
+collision_mask = 2
+
+[node name="Art" type="Sprite2D" parent="GardenB2"]
+position = Vector2(-45, -102)
+scale = Vector2(3, 3)
+texture = ExtResource("1_tex")
+centered = false
+region_enabled = true
+region_rect = Rect2(177, 710, 32, 47)
+
+[node name="Footprint" type="CollisionPolygon2D" parent="GardenB2"]
+polygon = PackedVector2Array(0, 0, 36, 18, 0, 36, -36, 18)
+
+[node name="Wall3" type="StaticBody2D" parent="."]
+position = Vector2(3306, 813)
+collision_mask = 2
+
+[node name="Art" type="Sprite2D" parent="Wall3"]
+position = Vector2(-18, -153)
+scale = Vector2(3, 3)
+texture = ExtResource("1_tex")
+centered = false
+region_enabled = true
+region_rect = Rect2(939, 1, 114, 106)
+
+[node name="Footprint" type="CollisionPolygon2D" parent="Wall3"]
+polygon = PackedVector2Array(0, 0, 315, 157.5, 300, 165, -15, 7.5)
+
+[node name="TV" type="StaticBody2D" parent="."]
+position = Vector2(3222, 804)
+collision_mask = 2
+
+[node name="Art" type="Sprite2D" parent="TV"]
+position = Vector2(-57, -126)
+scale = Vector2(3, 3)
+texture = ExtResource("1_tex")
+centered = false
+region_enabled = true
+region_rect = Rect2(649, 334, 178, 84)
+hframes = 2
+
+[node name="Footprint" type="CollisionPolygon2D" parent="TV"]
+polygon = PackedVector2Array(0, 0, 207, 103.5, 150, 132, -57, 28.5)
+
+[node name="Wall10" type="StaticBody2D" parent="."]
+position = Vector2(2688, 840)
+collision_mask = 2
+
+[node name="Art" type="Sprite2D" parent="Wall10"]
+position = Vector2(-135, -96)
+scale = Vector2(3, 3)
+texture = ExtResource("1_tex")
+centered = false
+region_enabled = true
+region_rect = Rect2(1137, 585, 53, 57)
+
+[node name="Footprint" type="CollisionPolygon2D" parent="Wall10"]
+polygon = PackedVector2Array(0, 0, 12, 6, -114, 69, -126, 63)
+
+[node name="Sofa" type="StaticBody2D" parent="."]
+position = Vector2(2817, 831)
+collision_mask = 2
+
+[node name="Art" type="Sprite2D" parent="Sofa"]
+position = Vector2(-207, -81)
+scale = Vector2(3, 3)
+texture = ExtResource("1_tex")
+centered = false
+region_enabled = true
+region_rect = Rect2(262, 428, 104, 77)
+
+[node name="Footprint" type="CollisionPolygon2D" parent="Sofa"]
+polygon = PackedVector2Array(0, 0, 102, 51, -105, 154.5, -207, 103.5)
+
+[node name="Wall8" type="StaticBody2D" parent="."]
+position = Vector2(2022, 855)
+collision_mask = 2
+
+[node name="Art" type="Sprite2D" parent="Wall8"]
+position = Vector2(-21, -54)
+scale = Vector2(3, 3)
+texture = ExtResource("1_tex")
+centered = false
+region_enabled = true
+region_rect = Rect2(790, 428, 119, 76)
+
+[node name="Footprint" type="CollisionPolygon2D" parent="Wall8"]
+polygon = PackedVector2Array(0, 0, 324, 162, 312, 168, -12, 6)
+
+[node name="Wall11" type="StaticBody2D" parent="."]
+position = Vector2(2454, 957)
+collision_mask = 2
+
+[node name="Art" type="Sprite2D" parent="Wall11"]
+position = Vector2(-129, -96)
+scale = Vector2(3, 3)
+texture = ExtResource("1_tex")
+centered = false
+region_enabled = true
+region_rect = Rect2(1, 652, 51, 56)
+
+[node name="Footprint" type="CollisionPolygon2D" parent="Wall11"]
+polygon = PackedVector2Array(0, 0, 12, 6, -108, 66, -120, 60)
+
+[node name="Coffee" type="StaticBody2D" parent="."]
+position = Vector2(2967, 948)
+collision_mask = 2
+
+[node name="Art" type="Sprite2D" parent="Coffee"]
+position = Vector2(-120, -42)
+scale = Vector2(3, 3)
+texture = ExtResource("1_tex")
+centered = false
+region_enabled = true
+region_rect = Rect2(1190, 652, 72, 50)
+
+[node name="Footprint" type="CollisionPolygon2D" parent="Coffee"]
+polygon = PackedVector2Array(0, 0, 93, 46.5, -27, 106.5, -120, 60)
+
+[node name="Wall4" type="StaticBody2D" parent="."]
+position = Vector2(3621, 969)
+collision_mask = 2
+
+[node name="Art" type="Sprite2D" parent="Wall4"]
+position = Vector2(-18, -153)
+scale = Vector2(3, 3)
+texture = ExtResource("1_tex")
+centered = false
+region_enabled = true
+region_rect = Rect2(1268, 1, 99, 99)
+
+[node name="Footprint" type="CollisionPolygon2D" parent="Wall4"]
+polygon = PackedVector2Array(0, 0, 270, 135, 255, 142.5, -15, 7.5)
+
+[node name="Books" type="StaticBody2D" parent="."]
+position = Vector2(3657, 1023)
+collision_mask = 2
+
+[node name="Art" type="Sprite2D" parent="Books"]
+position = Vector2(-48, -102)
+scale = Vector2(3, 3)
+texture = ExtResource("1_tex")
+centered = false
+region_enabled = true
+region_rect = Rect2(216, 585, 56, 63)
+
+[node name="Footprint" type="CollisionPolygon2D" parent="Books"]
+polygon = PackedVector2Array(0, 0, 117, 58.5, 69, 82.5, -48, 24)
+
+[node name="Wall27" type="StaticBody2D" parent="."]
+position = Vector2(2337, 1011)
+collision_mask = 2
+
+[node name="Art" type="Sprite2D" parent="Wall27"]
+position = Vector2(-21, -84)
+scale = Vector2(3, 3)
+texture = ExtResource("1_tex")
+centered = false
+region_enabled = true
+region_rect = Rect2(368, 428, 101, 77)
+
+[node name="Footprint" type="CollisionPolygon2D" parent="Wall27"]
+polygon = PackedVector2Array(0, 0, 270, 135, 258, 141, -12, 6)
+
+[node name="Wall32" type="StaticBody2D" parent="."]
+position = Vector2(2325, 1011)
+collision_mask = 2
+
+[node name="Art" type="Sprite2D" parent="Wall32"]
+position = Vector2(-246, -153)
+scale = Vector2(3, 3)
+texture = ExtResource("1_tex")
+centered = false
+region_enabled = true
+region_rect = Rect2(430, 139, 89, 94)
+
+[node name="Footprint" type="CollisionPolygon2D" parent="Wall32"]
+polygon = PackedVector2Array(0, 0, 15, 7.5, -225, 127.5, -240, 120)
+
+[node name="BasinC" type="StaticBody2D" parent="."]
+position = Vector2(2352, 1050)
+collision_mask = 2
+
+[node name="Art" type="Sprite2D" parent="BasinC"]
+position = Vector2(-51, -114)
+scale = Vector2(3, 3)
+texture = ExtResource("1_tex")
+centered = false
+region_enabled = true
+region_rect = Rect2(578, 652, 40, 55)
+
+[node name="Footprint" type="CollisionPolygon2D" parent="BasinC"]
+polygon = PackedVector2Array(0, 0, 66, 33, 21, 55.5, -45, 22.5)
+
+[node name="ToiletC" type="StaticBody2D" parent="."]
+position = Vector2(2466, 1101)
+collision_mask = 2
+
+[node name="Art" type="Sprite2D" parent="ToiletC"]
+position = Vector2(-48, -66)
+scale = Vector2(3, 3)
+texture = ExtResource("1_tex")
+centered = false
+region_enabled = true
+region_rect = Rect2(1325, 710, 33, 39)
+
+[node name="Footprint" type="CollisionPolygon2D" parent="ToiletC"]
+polygon = PackedVector2Array(0, 0, 48, 24, -21, 58.5, -69, 34.5)
+
+[node name="ShowerC" type="StaticBody2D" parent="."]
+position = Vector2(2229, 1095)
+collision_mask = 2
+
+[node name="Art" type="Sprite2D" parent="ShowerC"]
+position = Vector2(-66, -99)
+scale = Vector2(3, 3)
+texture = ExtResource("1_tex")
+centered = false
+region_enabled = true
+region_rect = Rect2(1192, 585, 47, 57)
+
+[node name="Footprint" type="CollisionPolygon2D" parent="ShowerC"]
+polygon = PackedVector2Array(0, 0, 72, 36, 6, 69, -66, 33)
+
+[node name="Wall5" type="StaticBody2D" parent="."]
+position = Vector2(3891, 1104)
+collision_mask = 2
+
+[node name="Art" type="Sprite2D" parent="Wall5"]
+position = Vector2(-18, -153)
+scale = Vector2(3, 3)
+texture = ExtResource("1_tex")
+centered = false
+region_enabled = true
+region_rect = Rect2(257, 334, 79, 89)
+
+[node name="Footprint" type="CollisionPolygon2D" parent="Wall5"]
+polygon = PackedVector2Array(0, 0, 210, 105, 195, 112.5, -15, 7.5)
+
+[node name="Seat1" type="StaticBody2D" parent="."]
+position = Vector2(3564, 1140)
+collision_mask = 2
+
+[node name="Art" type="Sprite2D" parent="Seat1"]
+position = Vector2(-54, -60)
+scale = Vector2(3, 3)
+texture = ExtResource("1_tex")
+centered = false
+region_enabled = true
+region_rect = Rect2(59, 760, 37, 38)
+
+[node name="Footprint" type="CollisionPolygon2D" parent="Seat1"]
+polygon = PackedVector2Array(0, 0, 54, 27, 0, 54, -54, 27)
+
+[node name="Wall39" type="StaticBody2D" parent="."]
+position = Vector2(2097, 1131)
+collision_mask = 2
+
+[node name="Art" type="Sprite2D" parent="Wall39"]
+position = Vector2(-21, -84)
+scale = Vector2(3, 3)
+texture = ExtResource("1_tex")
+centered = false
+region_enabled = true
+region_rect = Rect2(1, 428, 102, 78)
+
+[node name="Footprint" type="CollisionPolygon2D" parent="Wall39"]
+polygon = PackedVector2Array(0, 0, 273, 136.5, 261, 142.5, -12, 6)
+
+[node name="Wall33" type="StaticBody2D" parent="."]
+position = Vector2(2085, 1131)
+collision_mask = 2
+
+[node name="Art" type="Sprite2D" parent="Wall33"]
+position = Vector2(-198, -153)
+scale = Vector2(3, 3)
+texture = ExtResource("1_tex")
+centered = false
+region_enabled = true
+region_rect = Rect2(415, 334, 73, 86)
+
+[node name="Footprint" type="CollisionPolygon2D" parent="Wall33"]
+polygon = PackedVector2Array(0, 0, 15, 7.5, -177, 103.5, -192, 96)
+
+[node name="Wall36" type="StaticBody2D" parent="."]
+position = Vector2(2595, 1146)
+collision_mask = 2
+
+[node name="Art" type="Sprite2D" parent="Wall36"]
+position = Vector2(-156, -84)
+scale = Vector2(3, 3)
+texture = ExtResource("1_tex")
+centered = false
+region_enabled = true
+region_rect = Rect2(1241, 585, 60, 57)
+
+[node name="Footprint" type="CollisionPolygon2D" parent="Wall36"]
+polygon = PackedVector2Array(0, 0, 12, 6, -135, 79.5, -147, 73.5)
+
+[node name="Wall28" type="StaticBody2D" parent="."]
+position = Vector2(2607, 1146)
+collision_mask = 2
+
+[node name="Art" type="Sprite2D" parent="Wall28"]
+position = Vector2(-21, -96)
+scale = Vector2(3, 3)
+texture = ExtResource("1_tex")
+centered = false
+region_enabled = true
+region_rect = Rect2(188, 508, 83, 72)
+
+[node name="Footprint" type="CollisionPolygon2D" parent="Wall28"]
+polygon = PackedVector2Array(0, 0, 216, 108, 204, 114, -12, 6)
+
+[node name="WardrobeC" type="StaticBody2D" parent="."]
+position = Vector2(2601, 1170)
+collision_mask = 2
+
+[node name="Art" type="Sprite2D" parent="WardrobeC"]
+position = Vector2(-81, -135)
+scale = Vector2(3, 3)
+texture = ExtResource("1_tex")
+centered = false
+region_enabled = true
+region_rect = Rect2(471, 428, 64, 77)
+
+[node name="Footprint" type="CollisionPolygon2D" parent="WardrobeC"]
+polygon = PackedVector2Array(0, 0, 105, 52.5, 48, 81, -57, 28.5)
+
+[node name="PalmR" type="StaticBody2D" parent="."]
+position = Vector2(3927, 1197)
+collision_mask = 2
+
+[node name="Art" type="Sprite2D" parent="PalmR"]
+position = Vector2(-48, -84)
+scale = Vector2(3, 3)
+texture = ExtResource("1_tex")
+centered = false
+region_enabled = true
+region_rect = Rect2(1076, 710, 31, 41)
+
+[node name="Footprint" type="CollisionPolygon2D" parent="PalmR"]
+polygon = PackedVector2Array(0, 0, 36, 18, 0, 36, -36, 18)
+
+[node name="Wall12" type="StaticBody2D" parent="."]
+position = Vector2(4089, 1209)
+collision_mask = 2
+
+[node name="Art" type="Sprite2D" parent="Wall12"]
+position = Vector2(-36, -96)
+scale = Vector2(3, 3)
+texture = ExtResource("1_tex")
+centered = false
+region_enabled = true
+region_rect = Rect2(1109, 710, 20, 41)
+
+[node name="Footprint" type="CollisionPolygon2D" parent="Wall12"]
+polygon = PackedVector2Array(0, 0, 12, 6, -15, 19.5, -27, 13.5)
+
+[node name="Seat2" type="StaticBody2D" parent="."]
+position = Vector2(3675, 1194)
+collision_mask = 2
+
+[node name="Art" type="Sprite2D" parent="Seat2"]
+position = Vector2(-54, -60)
+scale = Vector2(3, 3)
+texture = ExtResource("1_tex")
+centered = false
+region_enabled = true
+region_rect = Rect2(98, 760, 37, 38)
+
+[node name="Footprint" type="CollisionPolygon2D" parent="Seat2"]
+polygon = PackedVector2Array(0, 0, 54, 27, 0, 54, -54, 27)
+
+[node name="Dining" type="StaticBody2D" parent="."]
+position = Vector2(3471, 1161)
+collision_mask = 2
+
+[node name="Art" type="Sprite2D" parent="Dining"]
+position = Vector2(-120, -60)
+scale = Vector2(3, 3)
+texture = ExtResource("1_tex")
+centered = false
+region_enabled = true
+region_rect = Rect2(273, 508, 105, 72)
+
+[node name="Footprint" type="CollisionPolygon2D" parent="Dining"]
+polygon = PackedVector2Array(0, 0, 192, 96, 72, 156, -120, 60)
+
+[node name="BedC" type="StaticBody2D" parent="."]
+position = Vector2(2064, 1176)
+collision_mask = 2
+
+[node name="Art" type="Sprite2D" parent="BedC"]
+position = Vector2(-150, -96)
+scale = Vector2(3, 3)
+texture = ExtResource("1_tex")
+centered = false
+region_enabled = true
+region_rect = Rect2(908, 139, 126, 93)
+
+[node name="Footprint" type="CollisionPolygon2D" parent="BedC"]
+polygon = PackedVector2Array(0, 0, 207, 103.5, 72, 171, -135, 67.5)
+
+[node name="Wall6" type="StaticBody2D" parent="."]
+position = Vector2(4101, 1209)
+collision_mask = 2
+
+[node name="Art" type="Sprite2D" parent="Wall6"]
+position = Vector2(-18, -153)
+scale = Vector2(3, 3)
+texture = ExtResource("1_tex")
+centered = false
+region_enabled = true
+region_rect = Rect2(338, 334, 75, 87)
+
+[node name="Footprint" type="CollisionPolygon2D" parent="Wall6"]
+polygon = PackedVector2Array(0, 0, 198, 99, 183, 106.5, -15, 7.5)
+
+[node name="EntryChest" type="StaticBody2D" parent="."]
+position = Vector2(4113, 1236)
+collision_mask = 2
+
+[node name="Art" type="Sprite2D" parent="EntryChest"]
+position = Vector2(-36, -60)
+scale = Vector2(3, 3)
+texture = ExtResource("1_tex")
+centered = false
+region_enabled = true
+region_rect = Rect2(1131, 710, 40, 41)
+
+[node name="Footprint" type="CollisionPolygon2D" parent="EntryChest"]
+polygon = PackedVector2Array(0, 0, 81, 40.5, 45, 58.5, -36, 18)
+
+[node name="Seat3" type="StaticBody2D" parent="."]
+position = Vector2(3354, 1245)
+collision_mask = 2
+
+[node name="Art" type="Sprite2D" parent="Seat3"]
+position = Vector2(-54, -60)
+scale = Vector2(3, 3)
+texture = ExtResource("1_tex")
+centered = false
+region_enabled = true
+region_rect = Rect2(137, 760, 37, 38)
+
+[node name="Footprint" type="CollisionPolygon2D" parent="Seat3"]
+polygon = PackedVector2Array(0, 0, 54, 27, 0, 54, -54, 27)
+
+[node name="Wall40" type="StaticBody2D" parent="."]
+position = Vector2(2370, 1269)
+collision_mask = 2
+
+[node name="Art" type="Sprite2D" parent="Wall40"]
+position = Vector2(-21, -96)
+scale = Vector2(3, 3)
+texture = ExtResource("1_tex")
+centered = false
+region_enabled = true
+region_rect = Rect2(772, 710, 25, 43)
+
+[node name="Footprint" type="CollisionPolygon2D" parent="Wall40"]
+polygon = PackedVector2Array(0, 0, 42, 21, 30, 27, -12, 6)
+
+[node name="Wall34" type="StaticBody2D" parent="."]
+position = Vector2(1893, 1227)
+collision_mask = 2
+
+[node name="Art" type="Sprite2D" parent="Wall34"]
+position = Vector2(-231, -153)
+scale = Vector2(3, 3)
+texture = ExtResource("1_tex")
+centered = false
+region_enabled = true
+region_rect = Rect2(1273, 239, 84, 92)
+
+[node name="Footprint" type="CollisionPolygon2D" parent="Wall34"]
+polygon = PackedVector2Array(0, 0, 15, 7.5, -210, 120, -225, 112.5)
+
+[node name="LampC" type="StaticBody2D" parent="."]
+position = Vector2(1863, 1275)
+collision_mask = 2
+
+[node name="Art" type="Sprite2D" parent="LampC"]
+position = Vector2(-78, -87)
+scale = Vector2(3, 3)
+texture = ExtResource("1_tex")
+centered = false
+region_enabled = true
+region_rect = Rect2(54, 652, 108, 56)
+hframes = 2
+frame = 1
+
+[node name="Footprint" type="CollisionPolygon2D" parent="LampC"]
+polygon = PackedVector2Array(0, 0, 72, 36, 0, 72, -72, 36)
+
+[node name="Wall20" type="StaticBody2D" parent="."]
+position = Vector2(4287, 1308)
+collision_mask = 2
+
+[node name="Art" type="Sprite2D" parent="Wall20"]
+position = Vector2(-42, -96)
+scale = Vector2(3, 3)
+texture = ExtResource("1_tex")
+centered = false
+region_enabled = true
+region_rect = Rect2(825, 710, 22, 42)
+
+[node name="Footprint" type="CollisionPolygon2D" parent="Wall20"]
+polygon = PackedVector2Array(0, 0, 12, 6, -21, 22.5, -33, 16.5)
+
+[node name="Seat4" type="StaticBody2D" parent="."]
+position = Vector2(3465, 1299)
+collision_mask = 2
+
+[node name="Art" type="Sprite2D" parent="Seat4"]
+position = Vector2(-54, -60)
+scale = Vector2(3, 3)
+texture = ExtResource("1_tex")
+centered = false
+region_enabled = true
+region_rect = Rect2(176, 760, 37, 38)
+
+[node name="Footprint" type="CollisionPolygon2D" parent="Seat4"]
+polygon = PackedVector2Array(0, 0, 54, 27, 0, 54, -54, 27)
+
+[node name="Wall13" type="StaticBody2D" parent="."]
+position = Vector2(3915, 1296)
+collision_mask = 2
+
+[node name="Art" type="Sprite2D" parent="Wall13"]
+position = Vector2(-237, -96)
+scale = Vector2(3, 3)
+texture = ExtResource("1_tex")
+centered = false
+region_enabled = true
+region_rect = Rect2(99, 508, 87, 74)
+
+[node name="Footprint" type="CollisionPolygon2D" parent="Wall13"]
+polygon = PackedVector2Array(0, 0, 12, 6, -216, 120, -228, 114)
+
+[node name="Wall15" type="StaticBody2D" parent="."]
+position = Vector2(3897, 1311)
+collision_mask = 2
+
+[node name="Art" type="Sprite2D" parent="Wall15"]
+position = Vector2(-21, -96)
+scale = Vector2(3, 3)
+texture = ExtResource("1_tex")
+centered = false
+region_enabled = true
+region_rect = Rect2(496, 710, 29, 45)
+
+[node name="Footprint" type="CollisionPolygon2D" parent="Wall15"]
+polygon = PackedVector2Array(0, 0, 54, 27, 42, 33, -12, 6)
+
+[node name="Wall41" type="StaticBody2D" parent="."]
+position = Vector2(2520, 1344)
+collision_mask = 2
+
+[node name="Art" type="Sprite2D" parent="Wall41"]
+position = Vector2(-21, -96)
+scale = Vector2(3, 3)
+texture = ExtResource("1_tex")
+centered = false
+region_enabled = true
+region_rect = Rect2(379, 710, 32, 46)
+
+[node name="Footprint" type="CollisionPolygon2D" parent="Wall41"]
+polygon = PackedVector2Array(0, 0, 63, 31.5, 51, 37.5, -12, 6)
+
+[node name="Wall37" type="StaticBody2D" parent="."]
+position = Vector2(2811, 1254)
+collision_mask = 2
+
+[node name="Art" type="Sprite2D" parent="Wall37"]
+position = Vector2(-294, -96)
+scale = Vector2(3, 3)
+texture = ExtResource("1_tex")
+centered = false
+region_enabled = true
+region_rect = Rect2(829, 334, 106, 84)
+
+[node name="Footprint" type="CollisionPolygon2D" parent="Wall37"]
+polygon = PackedVector2Array(0, 0, 12, 6, -273, 148.5, -285, 142.5)
+
+[node name="Wall75" type="StaticBody2D" parent="."]
+position = Vector2(1335, 1293)
+collision_mask = 2
+
+[node name="Art" type="Sprite2D" parent="Wall75"]
+position = Vector2(-21, -54)
+scale = Vector2(3, 3)
+texture = ExtResource("1_tex")
+centered = false
+region_enabled = true
+region_rect = Rect2(707, 585, 84, 59)
+
+[node name="Footprint" type="CollisionPolygon2D" parent="Wall75"]
+polygon = PackedVector2Array(0, 0, 219, 109.5, 207, 115.5, -12, 6)
+
+[node name="Wall54" type="StaticBody2D" parent="."]
+position = Vector2(1680, 1341)
+collision_mask = 2
+
+[node name="Art" type="Sprite2D" parent="Wall54"]
+position = Vector2(-21, -96)
+scale = Vector2(3, 3)
+texture = ExtResource("1_tex")
+centered = false
+region_enabled = true
+region_rect = Rect2(1201, 334, 103, 82)
+
+[node name="Footprint" type="CollisionPolygon2D" parent="Wall54"]
+polygon = PackedVector2Array(0, 0, 276, 138, 264, 144, -12, 6)
+
+[node name="Wall35" type="StaticBody2D" parent="."]
+position = Vector2(1668, 1341)
+collision_mask = 2
+
+[node name="Art" type="Sprite2D" parent="Wall35"]
+position = Vector2(-132, -153)
+scale = Vector2(3, 3)
+texture = ExtResource("1_tex")
+centered = false
+region_enabled = true
+region_rect = Rect2(1202, 428, 51, 75)
+
+[node name="Footprint" type="CollisionPolygon2D" parent="Wall35"]
+polygon = PackedVector2Array(0, 0, 15, 7.5, -111, 70.5, -126, 63)
+
+[node name="Wall29" type="StaticBody2D" parent="."]
+position = Vector2(2982, 1335)
+collision_mask = 2
+
+[node name="Art" type="Sprite2D" parent="Wall29"]
+position = Vector2(-21, -84)
+scale = Vector2(3, 3)
+texture = ExtResource("1_tex")
+centered = false
+region_enabled = true
+region_rect = Rect2(380, 508, 92, 72)
+
+[node name="Footprint" type="CollisionPolygon2D" parent="Wall29"]
+polygon = PackedVector2Array(0, 0, 243, 121.5, 231, 127.5, -12, 6)
+
+[node name="Wall16" type="StaticBody2D" parent="."]
+position = Vector2(4041, 1383)
+collision_mask = 2
+
+[node name="Art" type="Sprite2D" parent="Wall16"]
+position = Vector2(-21, -96)
+scale = Vector2(3, 3)
+texture = ExtResource("1_tex")
+centered = false
+region_enabled = true
+region_rect = Rect2(527, 710, 29, 45)
+
+[node name="Footprint" type="CollisionPolygon2D" parent="Wall16"]
+polygon = PackedVector2Array(0, 0, 54, 27, 42, 33, -12, 6)
+
+[node name="Wall42" type="StaticBody2D" parent="."]
+position = Vector2(2970, 1335)
+collision_mask = 2
+
+[node name="Art" type="Sprite2D" parent="Wall42"]
+position = Vector2(-297, -96)
+scale = Vector2(3, 3)
+texture = ExtResource("1_tex")
+centered = false
+region_enabled = true
+region_rect = Rect2(937, 334, 107, 84)
+
+[node name="Footprint" type="CollisionPolygon2D" parent="Wall42"]
+polygon = PackedVector2Array(0, 0, 12, 6, -276, 150, -288, 144)
+
+[node name="Wall71" type="StaticBody2D" parent="."]
+position = Vector2(1521, 1392)
+collision_mask = 2
+
+[node name="Art" type="Sprite2D" parent="Wall71"]
+position = Vector2(-75, -96)
+scale = Vector2(3, 3)
+texture = ExtResource("1_tex")
+centered = false
+region_enabled = true
+region_rect = Rect2(211, 710, 33, 47)
+
+[node name="Footprint" type="CollisionPolygon2D" parent="Wall71"]
+polygon = PackedVector2Array(0, 0, 12, 6, -54, 39, -66, 33)
+
+[node name="DresserA" type="StaticBody2D" parent="."]
+position = Vector2(1683, 1371)
+collision_mask = 2
+
+[node name="Art" type="Sprite2D" parent="DresserA"]
+position = Vector2(-81, -135)
+scale = Vector2(3, 3)
+texture = ExtResource("1_tex")
+centered = false
+region_enabled = true
+region_rect = Rect2(537, 428, 64, 77)
+
+[node name="Footprint" type="CollisionPolygon2D" parent="DresserA"]
+polygon = PackedVector2Array(0, 0, 105, 52.5, 48, 81, -57, 28.5)
+
+[node name="Tools" type="StaticBody2D" parent="."]
+position = Vector2(3813, 1383)
+collision_mask = 2
+
+[node name="Art" type="Sprite2D" parent="Tools"]
+position = Vector2(-57, -63)
+scale = Vector2(3, 3)
+texture = ExtResource("1_tex")
+centered = false
+region_enabled = true
+region_rect = Rect2(849, 710, 40, 42)
+
+[node name="Footprint" type="CollisionPolygon2D" parent="Tools"]
+polygon = PackedVector2Array(0, 0, 60, 30, 3, 58.5, -57, 28.5)
+
+[node name="BasinD" type="StaticBody2D" parent="."]
+position = Vector2(3030, 1389)
+collision_mask = 2
+
+[node name="Art" type="Sprite2D" parent="BasinD"]
+position = Vector2(-51, -114)
+scale = Vector2(3, 3)
+texture = ExtResource("1_tex")
+centered = false
+region_enabled = true
+region_rect = Rect2(620, 652, 40, 55)
+
+[node name="Footprint" type="CollisionPolygon2D" parent="BasinD"]
+polygon = PackedVector2Array(0, 0, 66, 33, 21, 55.5, -45, 22.5)
+
+[node name="ShowerD" type="StaticBody2D" parent="."]
+position = Vector2(2874, 1410)
+collision_mask = 2
+
+[node name="Art" type="Sprite2D" parent="ShowerD"]
+position = Vector2(-66, -99)
+scale = Vector2(3, 3)
+texture = ExtResource("1_tex")
+centered = false
+region_enabled = true
+region_rect = Rect2(1303, 585, 47, 57)
+
+[node name="Footprint" type="CollisionPolygon2D" parent="ShowerD"]
+polygon = PackedVector2Array(0, 0, 72, 36, 6, 69, -66, 33)
+
+[node name="Wall76" type="StaticBody2D" parent="."]
+position = Vector2(1323, 1293)
+collision_mask = 2
+
+[node name="Art" type="Sprite2D" parent="Wall76"]
+position = Vector2(-630, -54)
+scale = Vector2(3, 3)
+texture = ExtResource("1_tex")
+centered = false
+region_enabled = true
+region_rect = Rect2(719, 1, 218, 126)
+
+[node name="Footprint" type="CollisionPolygon2D" parent="Wall76"]
+polygon = PackedVector2Array(0, 0, 12, 6, -609, 316.5, -621, 310.5)
+
+[node name="Cartons" type="StaticBody2D" parent="."]
+position = Vector2(3891, 1431)
+collision_mask = 2
+
+[node name="Art" type="Sprite2D" parent="Cartons"]
+position = Vector2(-57, -63)
+scale = Vector2(3, 3)
+texture = ExtResource("1_tex")
+centered = false
+region_enabled = true
+region_rect = Rect2(891, 710, 40, 42)
+
+[node name="Footprint" type="CollisionPolygon2D" parent="Cartons"]
+polygon = PackedVector2Array(0, 0, 60, 30, 3, 58.5, -57, 28.5)
+
+[node name="Wall17" type="StaticBody2D" parent="."]
+position = Vector2(3705, 1407)
+collision_mask = 2
+
+[node name="Art" type="Sprite2D" parent="Wall17"]
+position = Vector2(-21, -84)
+scale = Vector2(3, 3)
+texture = ExtResource("1_tex")
+centered = false
+region_enabled = true
+region_rect = Rect2(1381, 508, 77, 65)
+
+[node name="Footprint" type="CollisionPolygon2D" parent="Wall17"]
+polygon = PackedVector2Array(0, 0, 198, 99, 186, 105, -12, 6)
+
+[node name="Wall21" type="StaticBody2D" parent="."]
+position = Vector2(4125, 1389)
+collision_mask = 2
+
+[node name="Art" type="Sprite2D" parent="Wall21"]
+position = Vector2(-249, -66)
+scale = Vector2(3, 3)
+texture = ExtResource("1_tex")
+centered = false
+region_enabled = true
+region_rect = Rect2(1064, 508, 91, 66)
+
+[node name="Footprint" type="CollisionPolygon2D" parent="Wall21"]
+polygon = PackedVector2Array(0, 0, 12, 6, -228, 126, -240, 120)
+
+[node name="Wall14" type="StaticBody2D" parent="."]
+position = Vector2(3687, 1410)
+collision_mask = 2
+
+[node name="Art" type="Sprite2D" parent="Wall14"]
+position = Vector2(-171, -84)
+scale = Vector2(3, 3)
+texture = ExtResource("1_tex")
+centered = false
+region_enabled = true
+region_rect = Rect2(793, 585, 65, 59)
+
+[node name="Footprint" type="CollisionPolygon2D" parent="Wall14"]
+polygon = PackedVector2Array(0, 0, 12, 6, -150, 87, -162, 81)
+
+[node name="ToiletE" type="StaticBody2D" parent="."]
+position = Vector2(3696, 1434)
+collision_mask = 2
+
+[node name="Art" type="Sprite2D" parent="ToiletE"]
+position = Vector2(-48, -66)
+scale = Vector2(3, 3)
+texture = ExtResource("1_tex")
+centered = false
+region_enabled = true
+region_rect = Rect2(1360, 710, 33, 39)
+
+[node name="Footprint" type="CollisionPolygon2D" parent="ToiletE"]
+polygon = PackedVector2Array(0, 0, 48, 24, -21, 58.5, -69, 34.5)
+
+[node name="ToiletD" type="StaticBody2D" parent="."]
+position = Vector2(3123, 1443)
+collision_mask = 2
+
+[node name="Art" type="Sprite2D" parent="ToiletD"]
+position = Vector2(-48, -66)
+scale = Vector2(3, 3)
+texture = ExtResource("1_tex")
+centered = false
+region_enabled = true
+region_rect = Rect2(1395, 710, 33, 39)
+
+[node name="Footprint" type="CollisionPolygon2D" parent="ToiletD"]
+polygon = PackedVector2Array(0, 0, 48, 24, -21, 58.5, -69, 34.5)
+
+[node name="Wall48" type="StaticBody2D" parent="."]
+position = Vector2(2724, 1464)
+collision_mask = 2
+
+[node name="Art" type="Sprite2D" parent="Wall48"]
+position = Vector2(-21, -84)
+scale = Vector2(3, 3)
+texture = ExtResource("1_tex")
+centered = false
+region_enabled = true
+region_rect = Rect2(1273, 710, 28, 40)
+
+[node name="Footprint" type="CollisionPolygon2D" parent="Wall48"]
+polygon = PackedVector2Array(0, 0, 51, 25.5, 39, 31.5, -12, 6)
+
+[node name="BasinE" type="StaticBody2D" parent="."]
+position = Vector2(3786, 1473)
+collision_mask = 2
+
+[node name="Art" type="Sprite2D" parent="BasinE"]
+position = Vector2(-51, -114)
+scale = Vector2(3, 3)
+texture = ExtResource("1_tex")
+centered = false
+region_enabled = true
+region_rect = Rect2(662, 652, 40, 55)
+
+[node name="Footprint" type="CollisionPolygon2D" parent="BasinE"]
+polygon = PackedVector2Array(0, 0, 66, 33, 21, 55.5, -45, 22.5)
+
+[node name="Wall18" type="StaticBody2D" parent="."]
+position = Vector2(3537, 1491)
+collision_mask = 2
+
+[node name="Art" type="Sprite2D" parent="Wall18"]
+position = Vector2(-21, -84)
+scale = Vector2(3, 3)
+texture = ExtResource("1_tex")
+centered = false
+region_enabled = true
+region_rect = Rect2(215, 760, 19, 36)
+
+[node name="Footprint" type="CollisionPolygon2D" parent="Wall18"]
+polygon = PackedVector2Array(0, 0, 24, 12, 12, 18, -12, 6)
+
+[node name="Wall30" type="StaticBody2D" parent="."]
+position = Vector2(3225, 1455)
+collision_mask = 2
+
+[node name="Art" type="Sprite2D" parent="Wall30"]
+position = Vector2(-21, -96)
+scale = Vector2(3, 3)
+texture = ExtResource("1_tex")
+centered = false
+region_enabled = true
+region_rect = Rect2(712, 508, 77, 69)
+
+[node name="Footprint" type="CollisionPolygon2D" parent="Wall30"]
+polygon = PackedVector2Array(0, 0, 198, 99, 186, 105, -12, 6)
+
+[node name="FernC" type="StaticBody2D" parent="."]
+position = Vector2(2178, 1500)
+collision_mask = 2
+
+[node name="Art" type="Sprite2D" parent="FernC"]
+position = Vector2(-33, -66)
+scale = Vector2(3, 3)
+texture = ExtResource("1_tex")
+centered = false
+region_enabled = true
+region_rect = Rect2(278, 760, 22, 33)
+
+[node name="Footprint" type="CollisionPolygon2D" parent="FernC"]
+polygon = PackedVector2Array(0, 0, 36, 18, 0, 36, -36, 18)
+
+[node name="Wall38" type="StaticBody2D" parent="."]
+position = Vector2(2424, 1449)
+collision_mask = 2
+
+[node name="Art" type="Sprite2D" parent="Wall38"]
+position = Vector2(-279, -96)
+scale = Vector2(3, 3)
+texture = ExtResource("1_tex")
+centered = false
+region_enabled = true
+region_rect = Rect2(1411, 334, 101, 81)
+
+[node name="Footprint" type="CollisionPolygon2D" parent="Wall38"]
+polygon = PackedVector2Array(0, 0, 12, 6, -258, 141, -270, 135)
+
+[node name="BedA" type="StaticBody2D" parent="."]
+position = Vector2(1509, 1434)
+collision_mask = 2
+
+[node name="Art" type="Sprite2D" parent="BedA"]
+position = Vector2(-150, -93)
+scale = Vector2(3, 3)
+texture = ExtResource("1_tex")
+centered = false
+region_enabled = true
+region_rect = Rect2(1359, 239, 126, 92)
+
+[node name="Footprint" type="CollisionPolygon2D" parent="BedA"]
+polygon = PackedVector2Array(0, 0, 207, 103.5, 72, 171, -135, 67.5)
+
+[node name="Wall46" type="StaticBody2D" parent="."]
+position = Vector2(3213, 1455)
+collision_mask = 2
+
+[node name="Art" type="Sprite2D" parent="Wall46"]
+position = Vector2(-267, -84)
+scale = Vector2(3, 3)
+texture = ExtResource("1_tex")
+centered = false
+region_enabled = true
+region_rect = Rect2(1255, 428, 97, 75)
+
+[node name="Footprint" type="CollisionPolygon2D" parent="Wall46"]
+polygon = PackedVector2Array(0, 0, 12, 6, -246, 135, -258, 129)
+
+[node name="Wall55" type="StaticBody2D" parent="."]
+position = Vector2(1956, 1479)
+collision_mask = 2
+
+[node name="Art" type="Sprite2D" parent="Wall55"]
+position = Vector2(-21, -96)
+scale = Vector2(3, 3)
+texture = ExtResource("1_tex")
+centered = false
+region_enabled = true
+region_rect = Rect2(105, 428, 95, 78)
+
+[node name="Footprint" type="CollisionPolygon2D" parent="Wall55"]
+polygon = PackedVector2Array(0, 0, 252, 126, 240, 132, -12, 6)
+
+[node name="Wall43" type="StaticBody2D" parent="."]
+position = Vector2(2586, 1527)
+collision_mask = 2
+
+[node name="Art" type="Sprite2D" parent="Wall43"]
+position = Vector2(-99, -96)
+scale = Vector2(3, 3)
+texture = ExtResource("1_tex")
+centered = false
+region_enabled = true
+region_rect = Rect2(1030, 652, 41, 51)
+
+[node name="Footprint" type="CollisionPolygon2D" parent="Wall43"]
+polygon = PackedVector2Array(0, 0, 12, 6, -78, 51, -90, 45)
+
+[node name="Wall72" type="StaticBody2D" parent="."]
+position = Vector2(1326, 1491)
+collision_mask = 2
+
+[node name="Art" type="Sprite2D" parent="Wall72"]
+position = Vector2(-246, -96)
+scale = Vector2(3, 3)
+texture = ExtResource("1_tex")
+centered = false
+region_enabled = true
+region_rect = Rect2(1354, 428, 90, 75)
+
+[node name="Footprint" type="CollisionPolygon2D" parent="Wall72"]
+polygon = PackedVector2Array(0, 0, 12, 6, -225, 124.5, -237, 118.5)
+
+[node name="Computer" type="StaticBody2D" parent="."]
+position = Vector2(1896, 1479)
+collision_mask = 2
+
+[node name="Art" type="Sprite2D" parent="Computer"]
+position = Vector2(-99, -105)
+scale = Vector2(3, 3)
+texture = ExtResource("1_tex")
+centered = false
+region_enabled = true
+region_rect = Rect2(1, 239, 1180, 93)
+hframes = 10
+
+[node name="Footprint" type="CollisionPolygon2D" parent="Computer"]
+polygon = PackedVector2Array(0, 0, 246, 123, 156, 168, -90, 45)
+
+[node name="Wall19" type="StaticBody2D" parent="."]
+position = Vector2(3651, 1548)
+collision_mask = 2
+
+[node name="Art" type="Sprite2D" parent="Wall19"]
+position = Vector2(-21, -84)
+scale = Vector2(3, 3)
+texture = ExtResource("1_tex")
+centered = false
+region_enabled = true
+region_rect = Rect2(413, 710, 39, 46)
+
+[node name="Footprint" type="CollisionPolygon2D" parent="Wall19"]
+polygon = PackedVector2Array(0, 0, 84, 42, 72, 48, -12, 6)
+
+[node name="Wall22" type="StaticBody2D" parent="."]
+position = Vector2(3885, 1509)
+collision_mask = 2
+
+[node name="Art" type="Sprite2D" parent="Wall22"]
+position = Vector2(-210, -84)
+scale = Vector2(3, 3)
+texture = ExtResource("1_tex")
+centered = false
+region_enabled = true
+region_rect = Rect2(1157, 508, 78, 66)
+
+[node name="Footprint" type="CollisionPolygon2D" parent="Wall22"]
+polygon = PackedVector2Array(0, 0, 12, 6, -189, 106.5, -201, 100.5)
+
+[node name="Wall49" type="StaticBody2D" parent="."]
+position = Vector2(2871, 1536)
+collision_mask = 2
+
+[node name="Art" type="Sprite2D" parent="Wall49"]
+position = Vector2(-21, -84)
+scale = Vector2(3, 3)
+texture = ExtResource("1_tex")
+centered = false
+region_enabled = true
+region_rect = Rect2(1490, 652, 43, 48)
+
+[node name="Footprint" type="CollisionPolygon2D" parent="Wall49"]
+polygon = PackedVector2Array(0, 0, 96, 48, 84, 54, -12, 6)
+
+[node name="LampA" type="StaticBody2D" parent="."]
+position = Vector2(1308, 1536)
+collision_mask = 2
+
+[node name="Art" type="Sprite2D" parent="LampA"]
+position = Vector2(-78, -90)
+scale = Vector2(3, 3)
+texture = ExtResource("1_tex")
+centered = false
+region_enabled = true
+region_rect = Rect2(164, 652, 108, 56)
+hframes = 2
+frame = 1
+
+[node name="Footprint" type="CollisionPolygon2D" parent="LampA"]
+polygon = PackedVector2Array(0, 0, 72, 36, 0, 72, -72, 36)
+
+[node name="Wall31" type="StaticBody2D" parent="."]
+position = Vector2(3423, 1554)
+collision_mask = 2
+
+[node name="Art" type="Sprite2D" parent="Wall31"]
+position = Vector2(-21, -96)
+scale = Vector2(3, 3)
+texture = ExtResource("1_tex")
+centered = false
+region_enabled = true
+region_rect = Rect2(791, 508, 75, 68)
+
+[node name="Footprint" type="CollisionPolygon2D" parent="Wall31"]
+polygon = PackedVector2Array(0, 0, 192, 96, 180, 102, -12, 6)
+
+[node name="BedD" type="StaticBody2D" parent="."]
+position = Vector2(3207, 1488)
+collision_mask = 2
+
+[node name="Art" type="Sprite2D" parent="BedD"]
+position = Vector2(-150, -93)
+scale = Vector2(3, 3)
+texture = ExtResource("1_tex")
+centered = false
+region_enabled = true
+region_rect = Rect2(1, 334, 126, 92)
+
+[node name="Footprint" type="CollisionPolygon2D" parent="BedD"]
+polygon = PackedVector2Array(0, 0, 207, 103.5, 72, 171, -135, 67.5)
+
+[node name="GardenA1" type="StaticBody2D" parent="."]
+position = Vector2(870, 1563)
+collision_mask = 2
+
+[node name="Art" type="Sprite2D" parent="GardenA1"]
+position = Vector2(-42, -93)
+scale = Vector2(3, 3)
+texture = ExtResource("1_tex")
+centered = false
+region_enabled = true
+region_rect = Rect2(665, 710, 29, 44)
+
+[node name="Footprint" type="CollisionPolygon2D" parent="GardenA1"]
+polygon = PackedVector2Array(0, 0, 36, 18, 0, 36, -36, 18)
+
+[node name="Wall50" type="StaticBody2D" parent="."]
+position = Vector2(2565, 1542)
+collision_mask = 2
+
+[node name="Art" type="Sprite2D" parent="Wall50"]
+position = Vector2(-21, -96)
+scale = Vector2(3, 3)
+texture = ExtResource("1_tex")
+centered = false
+region_enabled = true
+region_rect = Rect2(1306, 334, 103, 82)
+
+[node name="Footprint" type="CollisionPolygon2D" parent="Wall50"]
+polygon = PackedVector2Array(0, 0, 276, 138, 264, 144, -12, 6)
+
+[node name="GamingChair" type="StaticBody2D" parent="."]
+position = Vector2(1923, 1587)
+collision_mask = 2
+
+[node name="Art" type="Sprite2D" parent="GamingChair"]
+position = Vector2(-57, -48)
+scale = Vector2(3, 3)
+texture = ExtResource("1_tex")
+centered = false
+region_enabled = true
+region_rect = Rect2(236, 760, 40, 35)
+
+[node name="Footprint" type="CollisionPolygon2D" parent="GamingChair"]
+polygon = PackedVector2Array(0, 0, 60, 30, 3, 58.5, -57, 28.5)
+
+[node name="LampD" type="StaticBody2D" parent="."]
+position = Vector2(3006, 1590)
+collision_mask = 2
+
+[node name="Art" type="Sprite2D" parent="LampD"]
+position = Vector2(-78, -90)
+scale = Vector2(3, 3)
+texture = ExtResource("1_tex")
+centered = false
+region_enabled = true
+region_rect = Rect2(274, 652, 108, 56)
+hframes = 2
+frame = 1
+
+[node name="Footprint" type="CollisionPolygon2D" parent="LampD"]
+polygon = PackedVector2Array(0, 0, 72, 36, 0, 72, -72, 36)
+
+[node name="Wall78" type="StaticBody2D" parent="."]
+position = Vector2(3786, 1566)
+collision_mask = 2
+
+[node name="Art" type="Sprite2D" parent="Wall78"]
+position = Vector2(-18, -153)
+scale = Vector2(3, 3)
+texture = ExtResource("1_tex")
+centered = false
+region_enabled = true
+region_rect = Rect2(521, 139, 89, 94)
+
+[node name="Footprint" type="CollisionPolygon2D" parent="Wall78"]
+polygon = PackedVector2Array(0, 0, 240, 120, 225, 127.5, -15, 7.5)
+
+[node name="WardrobeB" type="StaticBody2D" parent="."]
+position = Vector2(2610, 1593)
+collision_mask = 2
+
+[node name="Art" type="Sprite2D" parent="WardrobeB"]
+position = Vector2(-81, -135)
+scale = Vector2(3, 3)
+texture = ExtResource("1_tex")
+centered = false
+region_enabled = true
+region_rect = Rect2(911, 428, 64, 76)
+
+[node name="Footprint" type="CollisionPolygon2D" parent="WardrobeB"]
+polygon = PackedVector2Array(0, 0, 105, 52.5, 48, 81, -57, 28.5)
+
+[node name="Fridge" type="StaticBody2D" parent="."]
+position = Vector2(3792, 1599)
+collision_mask = 2
+
+[node name="Art" type="Sprite2D" parent="Fridge"]
+position = Vector2(-78, -135)
+scale = Vector2(3, 3)
+texture = ExtResource("1_tex")
+centered = false
+region_enabled = true
+region_rect = Rect2(566, 508, 53, 71)
+
+[node name="Footprint" type="CollisionPolygon2D" parent="Fridge"]
+polygon = PackedVector2Array(0, 0, 78, 39, 3, 76.5, -75, 37.5)
+
+[node name="WardrobeD" type="StaticBody2D" parent="."]
+position = Vector2(3444, 1599)
+collision_mask = 2
+
+[node name="Art" type="Sprite2D" parent="WardrobeD"]
+position = Vector2(-81, -135)
+scale = Vector2(3, 3)
+texture = ExtResource("1_tex")
+centered = false
+region_enabled = true
+region_rect = Rect2(977, 428, 64, 76)
+
+[node name="Footprint" type="CollisionPolygon2D" parent="WardrobeD"]
+polygon = PackedVector2Array(0, 0, 105, 52.5, 48, 81, -57, 28.5)
+
+[node name="Wall73" type="StaticBody2D" parent="."]
+position = Vector2(1101, 1608)
+collision_mask = 2
+
+[node name="Art" type="Sprite2D" parent="Wall73"]
+position = Vector2(-21, -96)
+scale = Vector2(3, 3)
+texture = ExtResource("1_tex")
+centered = false
+region_enabled = true
+region_rect = Rect2(398, 585, 58, 60)
+
+[node name="Footprint" type="CollisionPolygon2D" parent="Wall73"]
+polygon = PackedVector2Array(0, 0, 141, 70.5, 129, 76.5, -12, 6)
+
+[node name="Wall56" type="StaticBody2D" parent="."]
+position = Vector2(2298, 1650)
+collision_mask = 2
+
+[node name="Art" type="Sprite2D" parent="Wall56"]
+position = Vector2(-21, -96)
+scale = Vector2(3, 3)
+texture = ExtResource("1_tex")
+centered = false
+region_enabled = true
+region_rect = Rect2(1303, 710, 20, 40)
+
+[node name="Footprint" type="CollisionPolygon2D" parent="Wall56"]
+polygon = PackedVector2Array(0, 0, 27, 13.5, 15, 19.5, -12, 6)
+
+[node name="Wall44" type="StaticBody2D" parent="."]
+position = Vector2(2394, 1623)
+collision_mask = 2
+
+[node name="Art" type="Sprite2D" parent="Wall44"]
+position = Vector2(-369, -96)
+scale = Vector2(3, 3)
+texture = ExtResource("1_tex")
+centered = false
+region_enabled = true
+region_rect = Rect2(165, 139, 131, 96)
+
+[node name="Footprint" type="CollisionPolygon2D" parent="Wall44"]
+polygon = PackedVector2Array(0, 0, 12, 6, -348, 186, -360, 180)
+
+[node name="Wall52" type="StaticBody2D" parent="."]
+position = Vector2(2364, 1644)
+collision_mask = 2
+
+[node name="Art" type="Sprite2D" parent="Wall52"]
+position = Vector2(-21, -84)
+scale = Vector2(3, 3)
+texture = ExtResource("1_tex")
+centered = false
+region_enabled = true
+region_rect = Rect2(1173, 710, 29, 41)
+
+[node name="Footprint" type="CollisionPolygon2D" parent="Wall52"]
+polygon = PackedVector2Array(0, 0, 54, 27, 42, 33, -12, 6)
+
+[node name="Wall23" type="StaticBody2D" parent="."]
+position = Vector2(3606, 1650)
+collision_mask = 2
+
+[node name="Art" type="Sprite2D" parent="Wall23"]
+position = Vector2(-168, -96)
+scale = Vector2(3, 3)
+texture = ExtResource("1_tex")
+centered = false
+region_enabled = true
+region_rect = Rect2(274, 585, 64, 62)
+
+[node name="Footprint" type="CollisionPolygon2D" parent="Wall23"]
+polygon = PackedVector2Array(0, 0, 12, 6, -147, 85.5, -159, 79.5)
+
+[node name="ToiletB" type="StaticBody2D" parent="."]
+position = Vector2(2349, 1668)
+collision_mask = 2
+
+[node name="Art" type="Sprite2D" parent="ToiletB"]
+position = Vector2(-48, -66)
+scale = Vector2(3, 3)
+texture = ExtResource("1_tex")
+centered = false
+region_enabled = true
+region_rect = Rect2(1430, 710, 33, 39)
+
+[node name="Footprint" type="CollisionPolygon2D" parent="ToiletB"]
+polygon = PackedVector2Array(0, 0, 48, 24, -21, 58.5, -69, 34.5)
+
+[node name="Wall53" type="StaticBody2D" parent="."]
+position = Vector2(2508, 1716)
+collision_mask = 2
+
+[node name="Art" type="Sprite2D" parent="Wall53"]
+position = Vector2(-21, -84)
+scale = Vector2(3, 3)
+texture = ExtResource("1_tex")
+centered = false
+region_enabled = true
+region_rect = Rect2(1, 710, 44, 48)
+
+[node name="Footprint" type="CollisionPolygon2D" parent="Wall53"]
+polygon = PackedVector2Array(0, 0, 99, 49.5, 87, 55.5, -12, 6)
+
+[node name="Wall79" type="StaticBody2D" parent="."]
+position = Vector2(4026, 1686)
+collision_mask = 2
+
+[node name="Art" type="Sprite2D" parent="Wall79"]
+position = Vector2(-18, -153)
+scale = Vector2(3, 3)
+texture = ExtResource("1_tex")
+centered = false
+region_enabled = true
+region_rect = Rect2(1369, 1, 100, 99)
+
+[node name="Footprint" type="CollisionPolygon2D" parent="Wall79"]
+polygon = PackedVector2Array(0, 0, 273, 136.5, 258, 144, -15, 7.5)
+
+[node name="Kitchen" type="StaticBody2D" parent="."]
+position = Vector2(3894, 1644)
+collision_mask = 2
+
+[node name="Art" type="Sprite2D" parent="Kitchen"]
+position = Vector2(-81, -63)
+scale = Vector2(3, 3)
+texture = ExtResource("1_tex")
+centered = false
+region_enabled = true
+region_rect = Rect2(612, 139, 294, 94)
+hframes = 2
+
+[node name="Footprint" type="CollisionPolygon2D" parent="Kitchen"]
+polygon = PackedVector2Array(0, 0, 357, 178.5, 279, 217.5, -78, 39)
+
+[node name="ShowerB" type="StaticBody2D" parent="."]
+position = Vector2(2253, 1725)
+collision_mask = 2
+
+[node name="Art" type="Sprite2D" parent="ShowerB"]
+position = Vector2(-66, -99)
+scale = Vector2(3, 3)
+texture = ExtResource("1_tex")
+centered = false
+region_enabled = true
+region_rect = Rect2(1352, 585, 47, 57)
+
+[node name="Footprint" type="CollisionPolygon2D" parent="ShowerB"]
+polygon = PackedVector2Array(0, 0, 72, 36, 6, 69, -66, 33)
+
+[node name="BasinB" type="StaticBody2D" parent="."]
+position = Vector2(2484, 1734)
+collision_mask = 2
+
+[node name="Art" type="Sprite2D" parent="BasinB"]
+position = Vector2(-51, -114)
+scale = Vector2(3, 3)
+texture = ExtResource("1_tex")
+centered = false
+region_enabled = true
+region_rect = Rect2(704, 652, 40, 55)
+
+[node name="Footprint" type="CollisionPolygon2D" parent="BasinB"]
+polygon = PackedVector2Array(0, 0, 66, 33, 21, 55.5, -45, 22.5)
+
+[node name="Wall81" type="StaticBody2D" parent="."]
+position = Vector2(4446, 1749)
+collision_mask = 2
+
+[node name="Art" type="Sprite2D" parent="Wall81"]
+position = Vector2(-18, -153)
+scale = Vector2(3, 3)
+texture = ExtResource("1_tex")
+centered = false
+region_enabled = true
+region_rect = Rect2(1460, 508, 32, 65)
+
+[node name="Footprint" type="CollisionPolygon2D" parent="Wall81"]
+polygon = PackedVector2Array(0, 0, 69, 34.5, 54, 42, -15, 7.5)
+
+[node name="Wall51" type="StaticBody2D" parent="."]
+position = Vector2(2841, 1680)
+collision_mask = 2
+
+[node name="Art" type="Sprite2D" parent="Wall51"]
+position = Vector2(-21, -96)
+scale = Vector2(3, 3)
+texture = ExtResource("1_tex")
+centered = false
+region_enabled = true
+region_rect = Rect2(298, 139, 130, 96)
+
+[node name="Footprint" type="CollisionPolygon2D" parent="Wall51"]
+polygon = PackedVector2Array(0, 0, 357, 178.5, 345, 184.5, -12, 6)
+
+[node name="FernD" type="StaticBody2D" parent="."]
+position = Vector2(3255, 1755)
+collision_mask = 2
+
+[node name="Art" type="Sprite2D" parent="FernD"]
+position = Vector2(-30, -54)
+scale = Vector2(3, 3)
+texture = ExtResource("1_tex")
+centered = false
+region_enabled = true
+region_rect = Rect2(479, 760, 21, 29)
+
+[node name="Footprint" type="CollisionPolygon2D" parent="FernD"]
+polygon = PackedVector2Array(0, 0, 36, 18, 0, 36, -36, 18)
+
+[node name="Orchid" type="StaticBody2D" parent="."]
+position = Vector2(1605, 1773)
+collision_mask = 2
+
+[node name="Art" type="Sprite2D" parent="Orchid"]
+position = Vector2(-33, -54)
+scale = Vector2(3, 3)
+texture = ExtResource("1_tex")
+centered = false
+region_enabled = true
+region_rect = Rect2(502, 760, 23, 29)
+
+[node name="Footprint" type="CollisionPolygon2D" parent="Orchid"]
+polygon = PackedVector2Array(0, 0, 36, 18, 0, 36, -36, 18)
+
+[node name="Wall74" type="StaticBody2D" parent="."]
+position = Vector2(1404, 1761)
+collision_mask = 2
+
+[node name="Art" type="Sprite2D" parent="Wall74"]
+position = Vector2(-21, -96)
+scale = Vector2(3, 3)
+texture = ExtResource("1_tex")
+centered = false
+region_enabled = true
+region_rect = Rect2(1, 585, 70, 65)
+
+[node name="Footprint" type="CollisionPolygon2D" parent="Wall74"]
+polygon = PackedVector2Array(0, 0, 177, 88.5, 165, 94.5, -12, 6)
+
+[node name="GardenA2" type="StaticBody2D" parent="."]
+position = Vector2(1404, 1851)
+collision_mask = 2
+
+[node name="Art" type="Sprite2D" parent="GardenA2"]
+position = Vector2(-33, -60)
+scale = Vector2(3, 3)
+texture = ExtResource("1_tex")
+centered = false
+region_enabled = true
+region_rect = Rect2(407, 760, 22, 31)
+
+[node name="Footprint" type="CollisionPolygon2D" parent="GardenA2"]
+polygon = PackedVector2Array(0, 0, 36, 18, 0, 36, -36, 18)
+
+[node name="Wall77" type="StaticBody2D" parent="."]
+position = Vector2(714, 1605)
+collision_mask = 2
+
+[node name="Art" type="Sprite2D" parent="Wall77"]
+position = Vector2(-21, -54)
+scale = Vector2(3, 3)
+texture = ExtResource("1_tex")
+centered = false
+region_enabled = true
+region_rect = Rect2(242, 1, 237, 135)
+
+[node name="Footprint" type="CollisionPolygon2D" parent="Wall77"]
+polygon = PackedVector2Array(0, 0, 678, 339, 666, 345, -12, 6)
+
+[node name="Wall103" type="StaticBody2D" parent="."]
+position = Vector2(3483, 1716)
+collision_mask = 2
+
+[node name="Art" type="Sprite2D" parent="Wall103"]
+position = Vector2(-21, -96)
+scale = Vector2(3, 3)
+texture = ExtResource("1_tex")
+centered = false
+region_enabled = true
+region_rect = Rect2(1043, 428, 91, 76)
+
+[node name="Footprint" type="CollisionPolygon2D" parent="Wall103"]
+polygon = PackedVector2Array(0, 0, 240, 120, 228, 126, -12, 6)
+
+[node name="BedB" type="StaticBody2D" parent="."]
+position = Vector2(2793, 1701)
+collision_mask = 2
+
+[node name="Art" type="Sprite2D" parent="BedB"]
+position = Vector2(-150, -93)
+scale = Vector2(3, 3)
+texture = ExtResource("1_tex")
+centered = false
+region_enabled = true
+region_rect = Rect2(129, 334, 126, 92)
+
+[node name="Footprint" type="CollisionPolygon2D" parent="BedB"]
+polygon = PackedVector2Array(0, 0, 207, 103.5, 72, 171, -135, 67.5)
+
+[node name="Wall80" type="StaticBody2D" parent="."]
+position = Vector2(4434, 1749)
+collision_mask = 2
+
+[node name="Art" type="Sprite2D" parent="Wall80"]
+position = Vector2(-153, -153)
+scale = Vector2(3, 3)
+texture = ExtResource("1_tex")
+centered = false
+region_enabled = true
+region_rect = Rect2(202, 428, 58, 78)
+
+[node name="Footprint" type="CollisionPolygon2D" parent="Wall80"]
+polygon = PackedVector2Array(0, 0, 15, 7.5, -132, 81, -147, 73.5)
+
+[node name="Wall67" type="StaticBody2D" parent="."]
+position = Vector2(1704, 1782)
+collision_mask = 2
+
+[node name="Art" type="Sprite2D" parent="Wall67"]
+position = Vector2(-144, -96)
+scale = Vector2(3, 3)
+texture = ExtResource("1_tex")
+centered = false
+region_enabled = true
+region_rect = Rect2(1015, 585, 56, 58)
+
+[node name="Footprint" type="CollisionPolygon2D" parent="Wall67"]
+polygon = PackedVector2Array(0, 0, 12, 6, -123, 73.5, -135, 67.5)
+
+[node name="Wall24" type="StaticBody2D" parent="."]
+position = Vector2(3360, 1773)
+collision_mask = 2
+
+[node name="Art" type="Sprite2D" parent="Wall24"]
+position = Vector2(-183, -96)
+scale = Vector2(3, 3)
+texture = ExtResource("1_tex")
+centered = false
+region_enabled = true
+region_rect = Rect2(73, 585, 69, 65)
+
+[node name="Footprint" type="CollisionPolygon2D" parent="Wall24"]
+polygon = PackedVector2Array(0, 0, 12, 6, -162, 93, -174, 87)
+
+[node name="Wall47" type="StaticBody2D" parent="."]
+position = Vector2(2595, 1764)
+collision_mask = 2
+
+[node name="Art" type="Sprite2D" parent="Wall47"]
+position = Vector2(-264, -84)
+scale = Vector2(3, 3)
+texture = ExtResource("1_tex")
+centered = false
+region_enabled = true
+region_rect = Rect2(1, 508, 96, 75)
+
+[node name="Footprint" type="CollisionPolygon2D" parent="Wall47"]
+polygon = PackedVector2Array(0, 0, 12, 6, -243, 133.5, -255, 127.5)
+
+[node name="Wall45" type="StaticBody2D" parent="."]
+position = Vector2(1929, 1854)
+collision_mask = 2
+
+[node name="Art" type="Sprite2D" parent="Wall45"]
+position = Vector2(-48, -96)
+scale = Vector2(3, 3)
+texture = ExtResource("1_tex")
+centered = false
+region_enabled = true
+region_rect = Rect2(799, 710, 24, 43)
+
+[node name="Footprint" type="CollisionPolygon2D" parent="Wall45"]
+polygon = PackedVector2Array(0, 0, 12, 6, -27, 25.5, -39, 19.5)
+
+[node name="Wall65" type="StaticBody2D" parent="."]
+position = Vector2(1716, 1782)
+collision_mask = 2
+
+[node name="Art" type="Sprite2D" parent="Wall65"]
+position = Vector2(-21, -96)
+scale = Vector2(3, 3)
+texture = ExtResource("1_tex")
+centered = false
+region_enabled = true
+region_rect = Rect2(868, 508, 74, 67)
+
+[node name="Footprint" type="CollisionPolygon2D" parent="Wall65"]
+polygon = PackedVector2Array(0, 0, 189, 94.5, 177, 100.5, -12, 6)
+
+[node name="Wall57" type="StaticBody2D" parent="."]
+position = Vector2(2109, 1770)
+collision_mask = 2
+
+[node name="Art" type="Sprite2D" parent="Wall57"]
+position = Vector2(-21, -84)
+scale = Vector2(3, 3)
+texture = ExtResource("1_tex")
+centered = false
+region_enabled = true
+region_rect = Rect2(621, 508, 89, 71)
+
+[node name="Footprint" type="CollisionPolygon2D" parent="Wall57"]
+polygon = PackedVector2Array(0, 0, 234, 117, 222, 123, -12, 6)
+
+[node name="LampB" type="StaticBody2D" parent="."]
+position = Vector2(2592, 1803)
+collision_mask = 2
+
+[node name="Art" type="Sprite2D" parent="LampB"]
+position = Vector2(-78, -90)
+scale = Vector2(3, 3)
+texture = ExtResource("1_tex")
+centered = false
+region_enabled = true
+region_rect = Rect2(384, 652, 108, 56)
+hframes = 2
+frame = 1
+
+[node name="Footprint" type="CollisionPolygon2D" parent="LampB"]
+polygon = PackedVector2Array(0, 0, 72, 36, 0, 72, -72, 36)
+
+[node name="CoatsA" type="StaticBody2D" parent="."]
+position = Vector2(1719, 1812)
+collision_mask = 2
+
+[node name="Art" type="Sprite2D" parent="CoatsA"]
+position = Vector2(-81, -135)
+scale = Vector2(3, 3)
+texture = ExtResource("1_tex")
+centered = false
+region_enabled = true
+region_rect = Rect2(603, 428, 64, 77)
+
+[node name="Footprint" type="CollisionPolygon2D" parent="CoatsA"]
+polygon = PackedVector2Array(0, 0, 105, 52.5, 48, 81, -57, 28.5)
+
+[node name="Wall84" type="StaticBody2D" parent="."]
+position = Vector2(4596, 1830)
+collision_mask = 2
+
+[node name="Art" type="Sprite2D" parent="Wall84"]
+position = Vector2(-162, -84)
+scale = Vector2(3, 3)
+texture = ExtResource("1_tex")
+centered = false
+region_enabled = true
+region_rect = Rect2(1401, 585, 62, 57)
+
+[node name="Footprint" type="CollisionPolygon2D" parent="Wall84"]
+polygon = PackedVector2Array(0, 0, 12, 6, -141, 82.5, -153, 76.5)
+
+[node name="Wall60" type="StaticBody2D" parent="."]
+position = Vector2(2262, 1854)
+collision_mask = 2
+
+[node name="Art" type="Sprite2D" parent="Wall60"]
+position = Vector2(-90, -84)
+scale = Vector2(3, 3)
+texture = ExtResource("1_tex")
+centered = false
+region_enabled = true
+region_rect = Rect2(558, 710, 38, 45)
+
+[node name="Footprint" type="CollisionPolygon2D" parent="Wall60"]
+polygon = PackedVector2Array(0, 0, 12, 6, -69, 46.5, -81, 40.5)
+
+[node name="Wall82" type="StaticBody2D" parent="."]
+position = Vector2(4596, 1824)
+collision_mask = 2
+
+[node name="Art" type="Sprite2D" parent="Wall82"]
+position = Vector2(-18, -153)
+scale = Vector2(3, 3)
+texture = ExtResource("1_tex")
+centered = false
+region_enabled = true
+region_rect = Rect2(1183, 239, 88, 93)
+
+[node name="Footprint" type="CollisionPolygon2D" parent="Wall82"]
+polygon = PackedVector2Array(0, 0, 237, 118.5, 222, 126, -15, 7.5)
+
+[node name="ToiletF" type="StaticBody2D" parent="."]
+position = Vector2(4605, 1854)
+collision_mask = 2
+
+[node name="Art" type="Sprite2D" parent="ToiletF"]
+position = Vector2(-48, -66)
+scale = Vector2(3, 3)
+texture = ExtResource("1_tex")
+centered = false
+region_enabled = true
+region_rect = Rect2(1465, 710, 33, 39)
+
+[node name="Footprint" type="CollisionPolygon2D" parent="ToiletF"]
+polygon = PackedVector2Array(0, 0, 48, 24, -21, 58.5, -69, 34.5)
+
+[node name="Wall68" type="StaticBody2D" parent="."]
+position = Vector2(1569, 1848)
+collision_mask = 2
+
+[node name="Art" type="Sprite2D" parent="Wall68"]
+position = Vector2(-198, -54)
+scale = Vector2(3, 3)
+texture = ExtResource("1_tex")
+centered = false
+region_enabled = true
+region_rect = Rect2(797, 652, 74, 54)
+
+[node name="Footprint" type="CollisionPolygon2D" parent="Wall68"]
+polygon = PackedVector2Array(0, 0, 12, 6, -177, 100.5, -189, 94.5)
+
+[node name="Wall104" type="StaticBody2D" parent="."]
+position = Vector2(3822, 1887)
+collision_mask = 2
+
+[node name="Art" type="Sprite2D" parent="Wall104"]
+position = Vector2(-21, -96)
+scale = Vector2(3, 3)
+texture = ExtResource("1_tex")
+centered = false
+region_enabled = true
+region_rect = Rect2(1073, 652, 41, 51)
+
+[node name="Footprint" type="CollisionPolygon2D" parent="Wall104"]
+polygon = PackedVector2Array(0, 0, 90, 45, 78, 51, -12, 6)
+
+[node name="Wall107" type="StaticBody2D" parent="."]
+position = Vector2(3999, 1887)
+collision_mask = 2
+
+[node name="Art" type="Sprite2D" parent="Wall107"]
+position = Vector2(-21, -96)
+scale = Vector2(3, 3)
+texture = ExtResource("1_tex")
+centered = false
+region_enabled = true
+region_rect = Rect2(1264, 652, 39, 50)
+
+[node name="Footprint" type="CollisionPolygon2D" parent="Wall107"]
+polygon = PackedVector2Array(0, 0, 84, 42, 72, 48, -12, 6)
+
+[node name="Wall105" type="StaticBody2D" parent="."]
+position = Vector2(3987, 1887)
+collision_mask = 2
+
+[node name="Art" type="Sprite2D" parent="Wall105"]
+position = Vector2(-123, -96)
+scale = Vector2(3, 3)
+texture = ExtResource("1_tex")
+centered = false
+region_enabled = true
+region_rect = Rect2(746, 652, 49, 55)
+
+[node name="Footprint" type="CollisionPolygon2D" parent="Wall105"]
+polygon = PackedVector2Array(0, 0, 12, 6, -102, 63, -114, 57)
+
+[node name="Wall88" type="StaticBody2D" parent="."]
+position = Vector2(4455, 1905)
+collision_mask = 2
+
+[node name="Art" type="Sprite2D" parent="Wall88"]
+position = Vector2(-21, -84)
+scale = Vector2(3, 3)
+texture = ExtResource("1_tex")
+centered = false
+region_enabled = true
+region_rect = Rect2(933, 710, 31, 42)
+
+[node name="Footprint" type="CollisionPolygon2D" parent="Wall88"]
+polygon = PackedVector2Array(0, 0, 60, 30, 48, 36, -12, 6)
+
+[node name="Wall58" type="StaticBody2D" parent="."]
+position = Vector2(2343, 1887)
+collision_mask = 2
+
+[node name="Art" type="Sprite2D" parent="Wall58"]
+position = Vector2(-21, -84)
+scale = Vector2(3, 3)
+texture = ExtResource("1_tex")
+centered = false
+region_enabled = true
+region_rect = Rect2(860, 585, 65, 59)
+
+[node name="Footprint" type="CollisionPolygon2D" parent="Wall58"]
+polygon = PackedVector2Array(0, 0, 162, 81, 150, 87, -12, 6)
+
+[node name="ToiletA" type="StaticBody2D" parent="."]
+position = Vector2(2292, 1899)
+collision_mask = 2
+
+[node name="Art" type="Sprite2D" parent="ToiletA"]
+position = Vector2(-48, -66)
+scale = Vector2(3, 3)
+texture = ExtResource("1_tex")
+centered = false
+region_enabled = true
+region_rect = Rect2(1500, 710, 33, 39)
+
+[node name="Footprint" type="CollisionPolygon2D" parent="ToiletA"]
+polygon = PackedVector2Array(0, 0, 48, 24, -21, 58.5, -69, 34.5)
+
+[node name="BasinF" type="StaticBody2D" parent="."]
+position = Vector2(4719, 1908)
+collision_mask = 2
+
+[node name="Art" type="Sprite2D" parent="BasinF"]
+position = Vector2(-51, -114)
+scale = Vector2(3, 3)
+texture = ExtResource("1_tex")
+centered = false
+region_enabled = true
+region_rect = Rect2(494, 652, 40, 56)
+
+[node name="Footprint" type="CollisionPolygon2D" parent="BasinF"]
+polygon = PackedVector2Array(0, 0, 66, 33, 21, 55.5, -45, 22.5)
+
+[node name="Wall66" type="StaticBody2D" parent="."]
+position = Vector2(1998, 1923)
+collision_mask = 2
+
+[node name="Art" type="Sprite2D" parent="Wall66"]
+position = Vector2(-21, -96)
+scale = Vector2(3, 3)
+texture = ExtResource("1_tex")
+centered = false
+region_enabled = true
+region_rect = Rect2(246, 710, 34, 47)
+
+[node name="Footprint" type="CollisionPolygon2D" parent="Wall66"]
+polygon = PackedVector2Array(0, 0, 69, 34.5, 57, 40.5, -12, 6)
+
+[node name="BooksB" type="StaticBody2D" parent="."]
+position = Vector2(2790, 1908)
+collision_mask = 2
+
+[node name="Art" type="Sprite2D" parent="BooksB"]
+position = Vector2(-48, -102)
+scale = Vector2(3, 3)
+texture = ExtResource("1_tex")
+centered = false
+region_enabled = true
+region_rect = Rect2(340, 585, 56, 62)
+
+[node name="Footprint" type="CollisionPolygon2D" parent="BooksB"]
+polygon = PackedVector2Array(0, 0, 117, 58.5, 69, 82.5, -48, 24)
+
+[node name="Wall106" type="StaticBody2D" parent="."]
+position = Vector2(3774, 1995)
+collision_mask = 2
+
+[node name="Art" type="Sprite2D" parent="Wall106"]
+position = Vector2(-30, -66)
+scale = Vector2(3, 3)
+texture = ExtResource("1_tex")
+centered = false
+region_enabled = true
+region_rect = Rect2(527, 760, 18, 29)
+
+[node name="Footprint" type="CollisionPolygon2D" parent="Wall106"]
+polygon = PackedVector2Array(0, 0, 12, 6, -9, 16.5, -21, 10.5)
+
+[node name="GardenD" type="StaticBody2D" parent="."]
+position = Vector2(3858, 1986)
+collision_mask = 2
+
+[node name="Art" type="Sprite2D" parent="GardenD"]
+position = Vector2(-30, -60)
+scale = Vector2(3, 3)
+texture = ExtResource("1_tex")
+centered = false
+region_enabled = true
+region_rect = Rect2(431, 760, 22, 31)
+
+[node name="Footprint" type="CollisionPolygon2D" parent="GardenD"]
+polygon = PackedVector2Array(0, 0, 36, 18, 0, 36, -36, 18)
+
+[node name="Wall109" type="StaticBody2D" parent="."]
+position = Vector2(3336, 1791)
+collision_mask = 2
+
+[node name="Art" type="Sprite2D" parent="Wall109"]
+position = Vector2(-21, -54)
+scale = Vector2(3, 3)
+texture = ExtResource("1_tex")
+centered = false
+region_enabled = true
+region_rect = Rect2(481, 1, 236, 134)
+
+[node name="Footprint" type="CollisionPolygon2D" parent="Wall109"]
+polygon = PackedVector2Array(0, 0, 675, 337.5, 663, 343.5, -12, 6)
+
+[node name="BasinA" type="StaticBody2D" parent="."]
+position = Vector2(2361, 1935)
+collision_mask = 2
+
+[node name="Art" type="Sprite2D" parent="BasinA"]
+position = Vector2(-51, -114)
+scale = Vector2(3, 3)
+texture = ExtResource("1_tex")
+centered = false
+region_enabled = true
+region_rect = Rect2(536, 652, 40, 56)
+
+[node name="Footprint" type="CollisionPolygon2D" parent="BasinA"]
+polygon = PackedVector2Array(0, 0, 66, 33, 21, 55.5, -45, 22.5)
+
+[node name="FernB" type="StaticBody2D" parent="."]
+position = Vector2(2754, 1986)
+collision_mask = 2
+
+[node name="Art" type="Sprite2D" parent="FernB"]
+position = Vector2(-48, -102)
+scale = Vector2(3, 3)
+texture = ExtResource("1_tex")
+centered = false
+region_enabled = true
+region_rect = Rect2(282, 710, 32, 47)
+
+[node name="Footprint" type="CollisionPolygon2D" parent="FernB"]
+polygon = PackedVector2Array(0, 0, 36, 18, 0, 36, -36, 18)
+
+[node name="Wall25" type="StaticBody2D" parent="."]
+position = Vector2(3186, 1860)
+collision_mask = 2
+
+[node name="Art" type="Sprite2D" parent="Wall25"]
+position = Vector2(-450, -9)
+scale = Vector2(3, 3)
+texture = ExtResource("1_tex")
+centered = false
+region_enabled = true
+region_rect = Rect2(1046, 334, 153, 84)
+
+[node name="Footprint" type="CollisionPolygon2D" parent="Wall25"]
+polygon = PackedVector2Array(0, 0, 6, 3, -450, 231, -456, 228)
+
+[node name="Wall61" type="StaticBody2D" parent="."]
+position = Vector2(2076, 1947)
+collision_mask = 2
+
+[node name="Art" type="Sprite2D" parent="Wall61"]
+position = Vector2(-135, -84)
+scale = Vector2(3, 3)
+texture = ExtResource("1_tex")
+centered = false
+region_enabled = true
+region_rect = Rect2(922, 652, 53, 53)
+
+[node name="Footprint" type="CollisionPolygon2D" parent="Wall61"]
+polygon = PackedVector2Array(0, 0, 12, 6, -114, 69, -126, 63)
+
+[node name="Wall87" type="StaticBody2D" parent="."]
+position = Vector2(4821, 1941)
+collision_mask = 2
+
+[node name="Art" type="Sprite2D" parent="Wall87"]
+position = Vector2(-162, -84)
+scale = Vector2(3, 3)
+texture = ExtResource("1_tex")
+centered = false
+region_enabled = true
+region_rect = Rect2(1073, 585, 62, 58)
+
+[node name="Footprint" type="CollisionPolygon2D" parent="Wall87"]
+polygon = PackedVector2Array(0, 0, 12, 6, -141, 82.5, -153, 76.5)
+
+[node name="Wall63" type="StaticBody2D" parent="."]
+position = Vector2(2478, 1962)
+collision_mask = 2
+
+[node name="Art" type="Sprite2D" parent="Wall63"]
+position = Vector2(-96, -84)
+scale = Vector2(3, 3)
+texture = ExtResource("1_tex")
+centered = false
+region_enabled = true
+region_rect = Rect2(454, 710, 40, 46)
+
+[node name="Footprint" type="CollisionPolygon2D" parent="Wall63"]
+polygon = PackedVector2Array(0, 0, 12, 6, -75, 49.5, -87, 43.5)
+
+[node name="Wall91" type="StaticBody2D" parent="."]
+position = Vector2(4338, 1965)
+collision_mask = 2
+
+[node name="Art" type="Sprite2D" parent="Wall91"]
+position = Vector2(-21, -96)
+scale = Vector2(3, 3)
+texture = ExtResource("1_tex")
+centered = false
+region_enabled = true
+region_rect = Rect2(873, 652, 47, 54)
+
+[node name="Footprint" type="CollisionPolygon2D" parent="Wall91"]
+polygon = PackedVector2Array(0, 0, 108, 54, 96, 60, -12, 6)
+
+[node name="ShoesA" type="StaticBody2D" parent="."]
+position = Vector2(1788, 1959)
+collision_mask = 2
+
+[node name="Art" type="Sprite2D" parent="ShoesA"]
+position = Vector2(-81, -135)
+scale = Vector2(3, 3)
+texture = ExtResource("1_tex")
+centered = false
+region_enabled = true
+region_rect = Rect2(1136, 428, 64, 76)
+
+[node name="Footprint" type="CollisionPolygon2D" parent="ShoesA"]
+polygon = PackedVector2Array(0, 0, 105, 52.5, 48, 81, -57, 28.5)
+
+[node name="Wall70" type="StaticBody2D" parent="."]
+position = Vector2(1467, 1905)
+collision_mask = 2
+
+[node name="Art" type="Sprite2D" parent="Wall70"]
+position = Vector2(-6, -9)
+scale = Vector2(3, 3)
+texture = ExtResource("1_tex")
+centered = false
+region_enabled = true
+region_rect = Rect2(944, 508, 118, 67)
+
+[node name="Footprint" type="CollisionPolygon2D" parent="Wall70"]
+polygon = PackedVector2Array(0, 0, 351, 175.5, 345, 178.5, -6, 3)
+
+[node name="Wall108" type="StaticBody2D" parent="."]
+position = Vector2(4188, 1983)
+collision_mask = 2
+
+[node name="Art" type="Sprite2D" parent="Wall108"]
+position = Vector2(-21, -96)
+scale = Vector2(3, 3)
+texture = ExtResource("1_tex")
+centered = false
+region_enabled = true
+region_rect = Rect2(598, 710, 30, 45)
+
+[node name="Footprint" type="CollisionPolygon2D" parent="Wall108"]
+polygon = PackedVector2Array(0, 0, 57, 28.5, 45, 34.5, -12, 6)
+
+[node name="Wall83" type="StaticBody2D" parent="."]
+position = Vector2(4833, 1941)
+collision_mask = 2
+
+[node name="Art" type="Sprite2D" parent="Wall83"]
+position = Vector2(-18, -153)
+scale = Vector2(3, 3)
+texture = ExtResource("1_tex")
+centered = false
+region_enabled = true
+region_rect = Rect2(1055, 1, 108, 104)
+
+[node name="Footprint" type="CollisionPolygon2D" parent="Wall83"]
+polygon = PackedVector2Array(0, 0, 297, 148.5, 282, 156, -15, 7.5)
+
+[node name="Washer" type="StaticBody2D" parent="."]
+position = Vector2(4833, 1968)
+collision_mask = 2
+
+[node name="Art" type="Sprite2D" parent="Washer"]
+position = Vector2(-63, -81)
+scale = Vector2(3, 3)
+texture = ExtResource("1_tex")
+centered = false
+region_enabled = true
+region_rect = Rect2(1305, 652, 46, 50)
+
+[node name="Footprint" type="CollisionPolygon2D" parent="Washer"]
+polygon = PackedVector2Array(0, 0, 72, 36, 9, 67.5, -63, 31.5)
+
+[node name="Wall85" type="StaticBody2D" parent="."]
+position = Vector2(4326, 1965)
+collision_mask = 2
+
+[node name="Art" type="Sprite2D" parent="Wall85"]
+position = Vector2(-186, -96)
+scale = Vector2(3, 3)
+texture = ExtResource("1_tex")
+centered = false
+region_enabled = true
+region_rect = Rect2(144, 585, 70, 65)
+
+[node name="Footprint" type="CollisionPolygon2D" parent="Wall85"]
+polygon = PackedVector2Array(0, 0, 12, 6, -165, 94.5, -177, 88.5)
+
+[node name="Wall89" type="StaticBody2D" parent="."]
+position = Vector2(4611, 1983)
+collision_mask = 2
+
+[node name="Art" type="Sprite2D" parent="Wall89"]
+position = Vector2(-21, -84)
+scale = Vector2(3, 3)
+texture = ExtResource("1_tex")
+centered = false
+region_enabled = true
+region_rect = Rect2(977, 652, 51, 52)
+
+[node name="Footprint" type="CollisionPolygon2D" parent="Wall89"]
+polygon = PackedVector2Array(0, 0, 120, 60, 108, 66, -12, 6)
+
+[node name="Wall59" type="StaticBody2D" parent="."]
+position = Vector2(2505, 1968)
+collision_mask = 2
+
+[node name="Art" type="Sprite2D" parent="Wall59"]
+position = Vector2(-21, -84)
+scale = Vector2(3, 3)
+texture = ExtResource("1_tex")
+centered = false
+region_enabled = true
+region_rect = Rect2(474, 508, 90, 72)
+
+[node name="Footprint" type="CollisionPolygon2D" parent="Wall59"]
+polygon = PackedVector2Array(0, 0, 237, 118.5, 225, 124.5, -12, 6)
+
+[node name="SpareBed" type="StaticBody2D" parent="."]
+position = Vector2(4335, 1983)
+collision_mask = 2
+
+[node name="Art" type="Sprite2D" parent="SpareBed"]
+position = Vector2(-144, -63)
+scale = Vector2(3, 3)
+texture = ExtResource("1_tex")
+centered = false
+region_enabled = true
+region_rect = Rect2(458, 585, 79, 60)
+
+[node name="Footprint" type="CollisionPolygon2D" parent="SpareBed"]
+polygon = PackedVector2Array(0, 0, 90, 45, -54, 117, -144, 72)
+
+[node name="Wall62" type="StaticBody2D" parent="."]
+position = Vector2(1950, 2010)
+collision_mask = 2
+
+[node name="Art" type="Sprite2D" parent="Wall62"]
+position = Vector2(-138, -9)
+scale = Vector2(3, 3)
+texture = ExtResource("1_tex")
+centered = false
+region_enabled = true
+region_rect = Rect2(356, 760, 49, 32)
+
+[node name="Footprint" type="CollisionPolygon2D" parent="Wall62"]
+polygon = PackedVector2Array(0, 0, 6, 3, -138, 75, -144, 72)
+
+[node name="TubA" type="StaticBody2D" parent="."]
+position = Vector2(2496, 2004)
+collision_mask = 2
+
+[node name="Art" type="Sprite2D" parent="TubA"]
+position = Vector2(-84, -51)
+scale = Vector2(3, 3)
+texture = ExtResource("1_tex")
+centered = false
+region_enabled = true
+region_rect = Rect2(927, 585, 86, 59)
+
+[node name="Footprint" type="CollisionPolygon2D" parent="TubA"]
+polygon = PackedVector2Array(0, 0, 171, 85.5, 87, 127.5, -84, 42)
+
+[node name="Dryer" type="StaticBody2D" parent="."]
+position = Vector2(4992, 2049)
+collision_mask = 2
+
+[node name="Art" type="Sprite2D" parent="Dryer"]
+position = Vector2(-63, -81)
+scale = Vector2(3, 3)
+texture = ExtResource("1_tex")
+centered = false
+region_enabled = true
+region_rect = Rect2(1442, 652, 46, 49)
+
+[node name="Footprint" type="CollisionPolygon2D" parent="Dryer"]
+polygon = PackedVector2Array(0, 0, 72, 36, 9, 67.5, -63, 31.5)
+
+[node name="Wall92" type="StaticBody2D" parent="."]
+position = Vector2(4539, 2064)
+collision_mask = 2
+
+[node name="Art" type="Sprite2D" parent="Wall92"]
+position = Vector2(-21, -96)
+scale = Vector2(3, 3)
+texture = ExtResource("1_tex")
+centered = false
+region_enabled = true
+region_rect = Rect2(1353, 652, 39, 50)
+
+[node name="Footprint" type="CollisionPolygon2D" parent="Wall92"]
+polygon = PackedVector2Array(0, 0, 84, 42, 72, 48, -12, 6)
+
+[node name="Wall86" type="StaticBody2D" parent="."]
+position = Vector2(4149, 2052)
+collision_mask = 2
+
+[node name="Art" type="Sprite2D" parent="Wall86"]
+position = Vector2(-159, -54)
+scale = Vector2(3, 3)
+texture = ExtResource("1_tex")
+centered = false
+region_enabled = true
+region_rect = Rect2(316, 710, 61, 47)
+
+[node name="Footprint" type="CollisionPolygon2D" parent="Wall86"]
+polygon = PackedVector2Array(0, 0, 12, 6, -138, 81, -150, 75)
+
+[node name="Wall64" type="StaticBody2D" parent="."]
+position = Vector2(2271, 2064)
+collision_mask = 2
+
+[node name="Art" type="Sprite2D" parent="Wall64"]
+position = Vector2(-114, -84)
+scale = Vector2(3, 3)
+texture = ExtResource("1_tex")
+centered = false
+region_enabled = true
+region_rect = Rect2(1394, 652, 46, 50)
+
+[node name="Footprint" type="CollisionPolygon2D" parent="Wall64"]
+polygon = PackedVector2Array(0, 0, 12, 6, -93, 58.5, -105, 52.5)
+
+[node name="Wall95" type="StaticBody2D" parent="."]
+position = Vector2(4161, 2052)
+collision_mask = 2
+
+[node name="Art" type="Sprite2D" parent="Wall95"]
+position = Vector2(-12, -9)
+scale = Vector2(3, 3)
+texture = ExtResource("1_tex")
+centered = false
+region_enabled = true
+region_rect = Rect2(696, 710, 74, 44)
+
+[node name="Footprint" type="CollisionPolygon2D" parent="Wall95"]
+polygon = PackedVector2Array(0, 0, 213, 106.5, 207, 109.5, -6, 3)
+
+[node name="Wall94" type="StaticBody2D" parent="."]
+position = Vector2(4539, 2070)
+collision_mask = 2
+
+[node name="Art" type="Sprite2D" parent="Wall94"]
+position = Vector2(-186, -96)
+scale = Vector2(3, 3)
+texture = ExtResource("1_tex")
+centered = false
+region_enabled = true
+region_rect = Rect2(1237, 508, 70, 66)
+
+[node name="Footprint" type="CollisionPolygon2D" parent="Wall94"]
+polygon = PackedVector2Array(0, 0, 12, 6, -165, 94.5, -177, 88.5)
+
+[node name="Wall90" type="StaticBody2D" parent="."]
+position = Vector2(4833, 2094)
+collision_mask = 2
+
+[node name="Art" type="Sprite2D" parent="Wall90"]
+position = Vector2(-21, -96)
+scale = Vector2(3, 3)
+texture = ExtResource("1_tex")
+centered = false
+region_enabled = true
+region_rect = Rect2(539, 585, 59, 60)
+
+[node name="Footprint" type="CollisionPolygon2D" parent="Wall90"]
+polygon = PackedVector2Array(0, 0, 144, 72, 132, 78, -12, 6)
+
+[node name="Wall97" type="StaticBody2D" parent="."]
+position = Vector2(4854, 2112)
+collision_mask = 2
+
+[node name="Art" type="Sprite2D" parent="Wall97"]
+position = Vector2(-27, -96)
+scale = Vector2(3, 3)
+texture = ExtResource("1_tex")
+centered = false
+region_enabled = true
+region_rect = Rect2(1, 760, 17, 39)
+
+[node name="Footprint" type="CollisionPolygon2D" parent="Wall97"]
+polygon = PackedVector2Array(0, 0, 12, 6, -6, 15, -18, 9)
+
+[node name="Bamboo" type="StaticBody2D" parent="."]
+position = Vector2(2421, 2166)
+collision_mask = 2
+
+[node name="Art" type="Sprite2D" parent="Bamboo"]
+position = Vector2(-30, -54)
+scale = Vector2(3, 3)
+texture = ExtResource("1_tex")
+centered = false
+region_enabled = true
+region_rect = Rect2(547, 760, 22, 29)
+
+[node name="Footprint" type="CollisionPolygon2D" parent="Bamboo"]
+polygon = PackedVector2Array(0, 0, 36, 18, 0, 36, -36, 18)
+
+[node name="Wall69" type="StaticBody2D" parent="."]
+position = Vector2(1962, 2010)
+collision_mask = 2
+
+[node name="Art" type="Sprite2D" parent="Wall69"]
+position = Vector2(-6, -9)
+scale = Vector2(3, 3)
+texture = ExtResource("1_tex")
+centered = false
+region_enabled = true
+region_rect = Rect2(490, 334, 157, 86)
+
+[node name="Footprint" type="CollisionPolygon2D" parent="Wall69"]
+polygon = PackedVector2Array(0, 0, 468, 234, 462, 237, -6, 3)
+
+[node name="Wall99" type="StaticBody2D" parent="."]
+position = Vector2(5118, 2091)
+collision_mask = 2
+
+[node name="Art" type="Sprite2D" parent="Wall99"]
+position = Vector2(-147, -9)
+scale = Vector2(3, 3)
+texture = ExtResource("1_tex")
+centered = false
+region_enabled = true
+region_rect = Rect2(302, 760, 52, 33)
+
+[node name="Footprint" type="CollisionPolygon2D" parent="Wall99"]
+polygon = PackedVector2Array(0, 0, 6, 3, -147, 79.5, -153, 76.5)
+
+[node name="Basket" type="StaticBody2D" parent="."]
+position = Vector2(4485, 2130)
+collision_mask = 2
+
+[node name="Art" type="Sprite2D" parent="Basket"]
+position = Vector2(-57, -63)
+scale = Vector2(3, 3)
+texture = ExtResource("1_tex")
+centered = false
+region_enabled = true
+region_rect = Rect2(966, 710, 40, 42)
+
+[node name="Footprint" type="CollisionPolygon2D" parent="Basket"]
+polygon = PackedVector2Array(0, 0, 60, 30, 3, 58.5, -57, 28.5)
+
+[node name="Wall93" type="StaticBody2D" parent="."]
+position = Vector2(4710, 2151)
+collision_mask = 2
+
+[node name="Art" type="Sprite2D" parent="Wall93"]
+position = Vector2(-21, -96)
+scale = Vector2(3, 3)
+texture = ExtResource("1_tex")
+centered = false
+region_enabled = true
+region_rect = Rect2(1008, 710, 24, 42)
+
+[node name="Footprint" type="CollisionPolygon2D" parent="Wall93"]
+polygon = PackedVector2Array(0, 0, 39, 19.5, 27, 25.5, -12, 6)
+
+[node name="Wall26" type="StaticBody2D" parent="."]
+position = Vector2(2730, 2088)
+collision_mask = 2
+
+[node name="Art" type="Sprite2D" parent="Wall26"]
+position = Vector2(-306, -9)
+scale = Vector2(3, 3)
+texture = ExtResource("1_tex")
+centered = false
+region_enabled = true
+region_rect = Rect2(600, 585, 105, 60)
+
+[node name="Footprint" type="CollisionPolygon2D" parent="Wall26"]
+polygon = PackedVector2Array(0, 0, 6, 3, -306, 159, -312, 156)
+
+[node name="Boxes" type="StaticBody2D" parent="."]
+position = Vector2(4584, 2172)
+collision_mask = 2
+
+[node name="Art" type="Sprite2D" parent="Boxes"]
+position = Vector2(-57, -66)
+scale = Vector2(3, 3)
+texture = ExtResource("1_tex")
+centered = false
+region_enabled = true
+region_rect = Rect2(1034, 710, 40, 42)
+
+[node name="Footprint" type="CollisionPolygon2D" parent="Boxes"]
+polygon = PackedVector2Array(0, 0, 60, 30, 3, 58.5, -57, 28.5)
+
+[node name="Wall96" type="StaticBody2D" parent="."]
+position = Vector2(4374, 2160)
+collision_mask = 2
+
+[node name="Art" type="Sprite2D" parent="Wall96"]
+position = Vector2(-6, -9)
+scale = Vector2(3, 3)
+texture = ExtResource("1_tex")
+centered = false
+region_enabled = true
+region_rect = Rect2(1204, 710, 67, 41)
+
+[node name="Footprint" type="CollisionPolygon2D" parent="Wall96"]
+polygon = PackedVector2Array(0, 0, 198, 99, 192, 102, -6, 3)
+
+[node name="Wall98" type="StaticBody2D" parent="."]
+position = Vector2(4737, 2169)
+collision_mask = 2
+
+[node name="Art" type="Sprite2D" parent="Wall98"]
+position = Vector2(-186, -96)
+scale = Vector2(3, 3)
+texture = ExtResource("1_tex")
+centered = false
+region_enabled = true
+region_rect = Rect2(1309, 508, 70, 66)
+
+[node name="Footprint" type="CollisionPolygon2D" parent="Wall98"]
+polygon = PackedVector2Array(0, 0, 12, 6, -165, 94.5, -177, 88.5)
+
+[node name="Wall101" type="StaticBody2D" parent="."]
+position = Vector2(4518, 2238)
+collision_mask = 2
+
+[node name="Art" type="Sprite2D" parent="Wall101"]
+position = Vector2(-168, -54)
+scale = Vector2(3, 3)
+texture = ExtResource("1_tex")
+centered = false
+region_enabled = true
+region_rect = Rect2(47, 710, 64, 48)
+
+[node name="Footprint" type="CollisionPolygon2D" parent="Wall101"]
+polygon = PackedVector2Array(0, 0, 12, 6, -147, 85.5, -159, 79.5)
+
+[node name="GardenE" type="StaticBody2D" parent="."]
+position = Vector2(4527, 2307)
+collision_mask = 2
+
+[node name="Art" type="Sprite2D" parent="GardenE"]
+position = Vector2(-27, -54)
+scale = Vector2(3, 3)
+texture = ExtResource("1_tex")
+centered = false
+region_enabled = true
+region_rect = Rect2(571, 760, 20, 29)
+
+[node name="Footprint" type="CollisionPolygon2D" parent="GardenE"]
+polygon = PackedVector2Array(0, 0, 36, 18, 0, 36, -36, 18)
+
+[node name="Wall100" type="StaticBody2D" parent="."]
+position = Vector2(4965, 2166)
+collision_mask = 2
+
+[node name="Art" type="Sprite2D" parent="Wall100"]
+position = Vector2(-462, -54)
+scale = Vector2(3, 3)
+texture = ExtResource("1_tex")
+centered = false
+region_enabled = true
+region_rect = Rect2(1, 139, 162, 98)
+
+[node name="Footprint" type="CollisionPolygon2D" parent="Wall100"]
+polygon = PackedVector2Array(0, 0, 12, 6, -441, 232.5, -453, 226.5)
+
+[node name="Wall102" type="StaticBody2D" parent="."]
+position = Vector2(4371, 2316)
+collision_mask = 2
+
+[node name="Art" type="Sprite2D" parent="Wall102"]
+position = Vector2(-21, -54)
+scale = Vector2(3, 3)
+texture = ExtResource("1_tex")
+centered = false
+region_enabled = true
+region_rect = Rect2(113, 710, 62, 48)
+
+[node name="Footprint" type="CollisionPolygon2D" parent="Wall102"]
+polygon = PackedVector2Array(0, 0, 153, 76.5, 141, 82.5, -12, 6)

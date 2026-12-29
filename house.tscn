@@ -1,0 +1,36 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://house.gd" id="1_house"]
+[ext_resource type="Texture2D" path="res://assets/cottage/cottage.png" id="2_home"]
+[ext_resource type="PackedScene" path="res://use_point.tscn" id="3_use"]
+
+[sub_resource type="SpriteFrames" id="House"]
+animations = [{
+"frames": [{"duration": 1.0, "texture": ExtResource("2_home")}],
+"loop": true,
+"name": &"default",
+"speed": 1.0
+}]
+
+[node name="House" type="Node2D"]
+texture_filter = 1
+script = ExtResource("1_house")
+
+[node name="Exterior" type="AnimatedSprite2D" parent="." groups=["occluding_sprites"]]
+position = Vector2(0, -88)
+scale = Vector2(4, 4)
+sprite_frames = SubResource("House")
+
+[node name="Building" type="StaticBody2D" parent="."]
+collision_mask = 2
+
+[node name="Base" type="CollisionPolygon2D" parent="Building"]
+polygon = PackedVector2Array(-156, -4, 0, -80, 152, -4, 0, 76)
+
+[node name="Door" parent="." instance=ExtResource("3_use")]
+position = Vector2(-100, 64)
+marker = true
+front_only = true
+
+[node name="Doorstep" type="Marker2D" parent="."]
+position = Vector2(-116, 116)

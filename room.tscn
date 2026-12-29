@@ -1,0 +1,102 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://room.gd" id="1_room"]
+[ext_resource type="Texture2D" path="res://assets/cottage/room.png" id="2_room"]
+[ext_resource type="PackedScene" path="res://furnishings.tscn" id="3_props"]
+[ext_resource type="PackedScene" path="res://use_point.tscn" id="4_use"]
+[ext_resource type="Script" path="res://floor_map.gd" id="5_map"]
+[ext_resource type="Theme" path="res://assets/dialogue/dialogue_theme.tres" id="6_font"]
+
+[sub_resource type="SegmentShape2D" id="DeskEdge"]
+a = Vector2(-86, -60)
+b = Vector2(106, 22)
+
+[node name="Room" type="Node2D"]
+texture_filter = 1
+script = ExtResource("1_room")
+
+[node name="Interior" type="Sprite2D" parent="."]
+z_index = -2
+scale = Vector2(3, 3)
+texture = ExtResource("2_room")
+centered = false
+
+[node name="Furnishings" parent="." instance=ExtResource("3_props")]
+
+[node name="Walls" type="StaticBody2D" parent="."]
+collision_mask = 2
+
+[node name="Floor" type="CollisionPolygon2D" parent="Walls"]
+build_mode = 1
+polygon = PackedVector2Array(2700, 516, 4293, 1311, 3780, 1569, 4293, 1824, 4440, 1752, 5124, 2094, 4518, 2397, 4365, 2319, 4524, 2241, 4155, 2055, 4005, 2130, 3330, 1794, 2424, 2247, 1956, 2013, 1812, 2085, 1461, 1908, 1386, 1947, 708, 1608, 1329, 1296, 1548, 1407, 2331, 1014, 2016, 858)
+
+[node name="Camera2D" type="Camera2D" parent="."]
+position = Vector2(4044, 1186)
+process_callback = 0
+
+[node name="Entry" type="Marker2D" parent="."]
+position = Vector2(4044, 1290)
+
+[node name="Exit" parent="." instance=ExtResource("4_use")]
+position = Vector2(4188, 1356)
+action = "出门"
+hint_offset = Vector2(-15, -170)
+marker = true
+
+[node name="SideExit" parent="." instance=ExtResource("4_use")]
+position = Vector2(4542, 1809)
+action = "出门"
+hint_offset = Vector2(30, -158)
+marker = true
+
+[node name="Switch" parent="." instance=ExtResource("4_use")]
+position = Vector2(1872, 1629)
+action = "开机"
+hint_offset = Vector2(148, -207)
+
+[node name="Television" parent="." instance=ExtResource("4_use")]
+position = Vector2(3258, 891)
+action = "打开"
+hint_offset = Vector2(0, -207)
+
+[node name="Stove" parent="." instance=ExtResource("4_use")]
+position = Vector2(4026, 1812)
+action = "做饭"
+hint_offset = Vector2(95, -168)
+
+[node name="LightA" parent="." instance=ExtResource("4_use")]
+position = Vector2(1374, 1599)
+action = "关灯"
+hint_offset = Vector2(-87, -160)
+
+[node name="LightB" parent="." instance=ExtResource("4_use")]
+position = Vector2(2658, 1866)
+action = "关灯"
+hint_offset = Vector2(-87, -160)
+
+[node name="LightC" parent="." instance=ExtResource("4_use")]
+position = Vector2(1929, 1338)
+action = "关灯"
+hint_offset = Vector2(-87, -160)
+
+[node name="LightD" parent="." instance=ExtResource("4_use")]
+position = Vector2(3072, 1653)
+action = "关灯"
+hint_offset = Vector2(-87, -160)
+
+[node name="DeskEdge" type="CollisionShape2D" parent="Switch"]
+shape = SubResource("DeskEdge")
+
+[node name="Navigation" type="CanvasLayer" parent="."]
+layer = 12
+
+[node name="Plan" type="Control" parent="Navigation"]
+process_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+theme = ExtResource("6_font")
+script = ExtResource("5_map")

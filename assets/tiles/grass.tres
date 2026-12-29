@@ -1,0 +1,26 @@
+[gd_resource type="TileSet" format=3 uid="uid://c1a0uof23vfje"]
+
+[ext_resource type="Texture2D" uid="uid://wmlpj2kyj2pa" path="res://assets/tiles/grass.png" id="1_grass"]
+
+[sub_resource type="TileSetAtlasSource" id="Atlas_grass"]
+resource_name = "草地与野花"
+texture = ExtResource("1_grass")
+texture_region_size = Vector2i(48, 24)
+0:0/0 = 0
+1:0/0 = 0
+2:0/0 = 0
+3:0/0 = 0
+0:1/0 = 0
+1:1/0 = 0
+2:1/0 = 0
+3:1/0 = 0
+0:2/0 = 0
+1:2/0 = 0
+2:2/0 = 0
+3:2/0 = 0
+
+[resource]
+tile_shape = 1
+tile_layout = 5
+tile_size = Vector2i(48, 24)
+sources/0 = SubResource("Atlas_grass")

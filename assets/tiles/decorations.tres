@@ -1,0 +1,90 @@
+[gd_resource type="TileSet" format=3 uid="uid://cens2i151m271"]
+
+[ext_resource type="Texture2D" uid="uid://c1jli0gtgsi7c" path="res://assets/tiles/decorations.png" id="1_decorations"]
+[ext_resource type="Texture2D" uid="uid://bkg4hvx8siw3e" path="res://assets/tiles/woodland.png" id="2_woodland"]
+
+[sub_resource type="TileSetAtlasSource" id="Atlas_decorations"]
+resource_name = "林间装饰"
+texture = ExtResource("1_decorations")
+texture_region_size = Vector2i(48, 64)
+0:0/0 = 0
+0:0/0/texture_origin = Vector2i(0, 20)
+0:0/0/physics_layer_0/polygon_0/points = PackedVector2Array(-7, -1, -4, -4, 4, -4, 7, -1, 7, 1, 4, 3, -4, 3, -7, 1)
+1:0/0 = 0
+1:0/0/texture_origin = Vector2i(0, 20)
+1:0/0/physics_layer_0/polygon_0/points = PackedVector2Array(-7, -1, -4, -4, 4, -4, 7, -1, 7, 1, 4, 3, -4, 3, -7, 1)
+2:0/0 = 0
+2:0/0/texture_origin = Vector2i(0, 20)
+2:0/0/physics_layer_0/polygon_0/points = PackedVector2Array(-12, -3, -7, -7, 7, -7, 12, -3, 12, 0, 7, 2, -7, 2, -12, 0)
+3:0/0 = 0
+3:0/0/texture_origin = Vector2i(0, 20)
+3:0/0/physics_layer_0/polygon_0/points = PackedVector2Array(-12, -3, -7, -7, 7, -7, 12, -3, 12, 0, 7, 2, -7, 2, -12, 0)
+0:1/0 = 0
+0:1/0/texture_origin = Vector2i(0, 20)
+0:1/0/physics_layer_0/polygon_0/points = PackedVector2Array(-13, -9, 15, 5, 13, 9, -15, -5)
+1:1/0 = 0
+1:1/0/texture_origin = Vector2i(0, 20)
+1:1/0/physics_layer_0/polygon_0/points = PackedVector2Array(-15, 5, 13, -9, 15, -5, -13, 9)
+2:1/0 = 0
+2:1/0/texture_origin = Vector2i(0, 20)
+2:1/0/physics_layer_0/polygon_0/points = PackedVector2Array(-3, -3, 3, -3, 3, 2, -3, 2)
+3:1/0 = 0
+3:1/0/texture_origin = Vector2i(0, 20)
+3:1/0/physics_layer_0/polygon_0/points = PackedVector2Array(-3, -3, 3, -3, 3, 2, -3, 2)
+0:2/0 = 0
+0:2/0/texture_origin = Vector2i(0, 20)
+1:2/0 = 0
+1:2/0/texture_origin = Vector2i(0, 20)
+1:2/0/physics_layer_0/polygon_0/points = PackedVector2Array(-8, -3, -5, -6, 5, -6, 8, -3, 8, 0, 5, 3, -5, 3, -8, 0)
+2:2/0 = 0
+2:2/0/texture_origin = Vector2i(0, 20)
+3:2/0 = 0
+3:2/0/texture_origin = Vector2i(0, 20)
+3:2/0/physics_layer_0/polygon_0/points = PackedVector2Array(-11, -2, -7, -5, 5, -5, 11, -2, 11, 1, 7, 3, -6, 3, -11, 1)
+
+[sub_resource type="TileSetAtlasSource" id="Atlas_woodland"]
+resource_name = "林地与地标"
+texture = ExtResource("2_woodland")
+texture_region_size = Vector2i(48, 64)
+0:0/0 = 0
+0:0/0/texture_origin = Vector2i(0, 20)
+0:0/0/physics_layer_0/polygon_0/points = PackedVector2Array(-7, -1, -4, -4, 4, -4, 7, -1, 7, 1, 4, 3, -4, 3, -7, 1)
+1:0/0 = 0
+1:0/0/texture_origin = Vector2i(0, 20)
+1:0/0/physics_layer_0/polygon_0/points = PackedVector2Array(-7, -1, -4, -4, 4, -4, 7, -1, 7, 1, 4, 3, -4, 3, -7, 1)
+2:0/0 = 0
+2:0/0/texture_origin = Vector2i(0, 20)
+2:0/0/physics_layer_0/polygon_0/points = PackedVector2Array(-7, -1, -4, -4, 4, -4, 7, -1, 7, 1, 4, 3, -4, 3, -7, 1)
+3:0/0 = 0
+3:0/0/texture_origin = Vector2i(0, 20)
+4:0/0 = 0
+4:0/0/texture_origin = Vector2i(0, 20)
+0:1/0 = 0
+0:1/0/texture_origin = Vector2i(0, 20)
+0:1/0/physics_layer_0/polygon_0/points = PackedVector2Array(-15, -4, -11, -12, 0, -15, 11, -12, 15, -4, 14, 0, 7, 3, -7, 3, -14, 0)
+1:1/0 = 0
+1:1/0/texture_origin = Vector2i(0, 20)
+1:1/0/physics_layer_0/polygon_0/points = PackedVector2Array(-10, -3, -5, -6, 6, -6, 10, -3, 9, 1, 4, 3, -6, 3, -10, 1)
+2:1/0 = 0
+2:1/0/texture_origin = Vector2i(0, 20)
+2:1/0/physics_layer_0/polygon_0/points = PackedVector2Array(-13, -3, -9, -7, 1, -9, 10, -7, 14, -3, 13, 2, 6, 5, -7, 5, -13, 1)
+3:1/size_in_atlas = Vector2i(2, 1)
+3:1/0 = 0
+3:1/0/texture_origin = Vector2i(0, 18)
+3:1/0/physics_layer_0/polygon_0/points = PackedVector2Array(-40, 2, -23, -13, 13, -21, 35, -7, 27, -3, 5, 6, -9, 9)
+0:2/size_in_atlas = Vector2i(3, 2)
+0:2/0 = 0
+0:2/0/physics_layer_0/polygon_0/points = PackedVector2Array(-62, -3, -55, -12, -40, -18, -28, -19, -14, -26, 2, -27, 24, -23, 41, -22, 58, -14, 64, -5, 61, 5, 48, 11, 43, 18, 30, 24, 13, 25, -6, 21, -19, 24, -39, 21, -48, 15, -58, 10)
+3:2/size_in_atlas = Vector2i(2, 2)
+3:2/0 = 0
+3:2/0/texture_origin = Vector2i(0, 22)
+3:2/0/physics_layer_0/polygon_0/points = PackedVector2Array(-39, -1, 0, -20, 38, -1, 0, 19)
+
+[resource]
+tile_shape = 1
+tile_layout = 5
+tile_size = Vector2i(48, 24)
+physics_layer_0/collision_layer = 1
+physics_layer_0/collision_mask = 2
+sources/0 = SubResource("Atlas_decorations")
+sources/1 = SubResource("Atlas_woodland")
