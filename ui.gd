@@ -74,3 +74,12 @@ static func clear(parent: Node) -> void:
 	for child in parent.get_children():
 		parent.remove_child(child)
 		child.queue_free()
+
+# 场景里的按键提示也使用原色，夜晚仍然看得清。
+static func prompt(node: CanvasItem) -> void:
+	var clear := CanvasItemMaterial.new()
+	clear.light_mode = CanvasItemMaterial.LIGHT_MODE_UNSHADED
+	node.material = clear
+	for child in node.get_children():
+		if child is CanvasItem:
+			child.use_parent_material = true

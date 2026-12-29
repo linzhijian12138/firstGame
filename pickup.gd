@@ -17,6 +17,7 @@ var height := 52.0
 
 
 func _ready() -> void:
+	preload("res://ui.gd").prompt(hint)
 	var index := Inventory.PARTS.find(item_id)
 	phase = index * 1.3
 	if item_id == "case":

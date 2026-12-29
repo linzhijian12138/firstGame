@@ -42,7 +42,7 @@ func _ready() -> void:
 	add_child(guide)
 	guide.hide()
 	help_key = UI.button(hud,Rect2(755,23,51,43),"F1",help)
-	if not FileAccess.file_exists("user://save.json"):
+	if not FileAccess.file_exists("user://save.json") and not get_tree().paused:
 		say("WASD 移动   ·   靠近左边的罐神按 E   ·   F1 帮助",8.0)
 
 func _on_activity(action: String) -> void:
@@ -60,6 +60,10 @@ func _process(delta: float) -> void:
 		return
 	help_key.visible = not $"../Player/TalkRange/DialogueBox".visible
 	needs.visible = not $"../Player/TalkRange/DialogueBox".visible and not Input.is_action_pressed("floor_map")
+	if $"../Backpack".toast_time > 0 or Input.is_action_pressed("friends"):
+		toast.hide()
+		remaining -= delta
+		return
 	remaining -= delta
 	toast.visible = remaining > 0 and not $"../Player/TalkRange/DialogueBox".visible
 
@@ -115,7 +119,7 @@ func help() -> void:
 	UI.button(card,Rect2(592,27,145,47),"返回   F1",help)
 	var tips := [
 		["WASD  /  方向键","走动，滚动鼠标滚轮拉远或拉近。"],
-		["E  互动","靠近罐神接委托，靠近家具使用，再按一次起身。"],
+		["E  互动","靠近罐神接委托，靠近家具使用。Tab 切换目标。"],
 		["B  任务背包","找齐八件，装进机箱。按 H 看装机提示。"],
 		["I  生活物品","点击食物进食。井边和营地的菜篮每天都有补给。"],
 		["按住 J  找人","看村民去向。交谈可以接小委托、送东西。"],
@@ -165,6 +169,7 @@ func open_storage(id: String) -> void:
 	view.show()
 	get_tree().paused = true
 	_draw_storage()
+	Settings.fx("door",1.6,-6)
 	var page := view.get_child(1) as Control
 	page.position.y += 24
 	create_tween().tween_property(page, "position:y", 65.0, 0.16).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)

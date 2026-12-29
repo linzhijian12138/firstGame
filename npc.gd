@@ -27,6 +27,10 @@ var meal: Texture2D
 @onready var hint: Node2D = $TalkHint
 
 
+func _ready() -> void:
+	preload("res://ui.gd").prompt(hint)
+	preload("res://ui.gd").prompt($Bubble)
+
 func show_prompt(nearby: bool, talking: bool = false) -> void:
 	$Bubble.visible = not nearby and not talking
 	hint.visible = nearby and not talking
@@ -45,6 +49,9 @@ func _process(_delta: float) -> void:
 	# 从背后靠近时，把按键提示抬到玩家头顶上方。
 	var under_bubble := absf(relative.x) < 80 and relative.y > -210 and relative.y < -98
 	$Bubble.self_modulate.a = 0.0 if under_bubble else 1.0
+	if hint.visible and get_viewport().get_camera_2d():
+		var zoom := get_viewport().get_camera_2d().zoom.x
+		hint.scale = Vector2.ONE * maxf(1.0,0.77/zoom)
 	if pose != "" and hint.visible:
 		hint.position.y = sprite.position.y - 90
 		return

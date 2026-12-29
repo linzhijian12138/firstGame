@@ -25,20 +25,21 @@ func _process(delta: float) -> void:
 	_threshold_pixels = _actor_mask.get_true_bit_count() * occlusion_threshold / 100.0
 	var feet_y := to_local(player.global_position).y
 	var step := delta * (1.0 - occluded_opacity) / fade_duration
-	if Travel.indoors:
-		_update_furnishings(step, frame.get_size())
-		return
 	var next_opacity: Dictionary[Vector2i, float] = {}
 
 	# NPC 和树木共用同一套遮挡判断，只改变精灵本身的透明度。
 	for sprite: AnimatedSprite2D in get_tree().get_nodes_in_group(&"occluding_sprites"):
 		var target := 1.0
-		if sprite.get_parent().global_position.y > player.global_position.y:
+		if sprite.is_visible_in_tree() and (_sprite.z_index < sprite.z_index or sprite.get_parent().global_position.y > player.global_position.y):
 			var texture := sprite.sprite_frames.get_frame_texture(sprite.animation, sprite.frame)
 			if _covers_player(texture, _sprite_rect(sprite, texture), Vector2i.ZERO, sprite.flip_h):
 				target = occluded_opacity
 		sprite.self_modulate.a = move_toward(sprite.self_modulate.a, target, step)
 
+	# NPC 可以随玩家进屋，先更新其透明度，避免把门外遮挡时的半透明状态带到沙发上。
+	if Travel.indoors:
+		_update_furnishings(step, frame.get_size())
+		return
 	for cell in get_used_cells():
 		var target := 1.0
 		var base := map_to_local(cell)

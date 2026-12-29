@@ -10,6 +10,9 @@ const UsePoint = preload("res://use_point.gd")
 var speaker: StaticBody2D
 var page := 0
 var locked := false
+var choices: Array[StaticBody2D] = []
+var chosen: StaticBody2D
+var picked_at: Vector2
 
 @onready var box: CanvasLayer = $DialogueBox
 @onready var panel: Control = $DialogueBox/Panel
@@ -26,6 +29,7 @@ func _physics_process(_delta: float) -> void:
 
 	# 同一个 E 键只交互一次。人物和物品都在范围内时选最近的目标。
 	var nearest: StaticBody2D
+	choices.clear()
 	for body in get_overlapping_bodies():
 		# 拾取后，物理查询可能还会短暂返回上一帧的对象。
 		if not body.get_collision_layer_value(3):
@@ -34,9 +38,15 @@ func _physics_process(_delta: float) -> void:
 			continue
 		if body is not UsePoint and body is not Pickup and (body is not NPC or body.lines.is_empty()):
 			continue
+		choices.append(body)
 		if nearest == null or _distance_squared(body) < _distance_squared(nearest):
 			nearest = body
 
+	# 同处一个狭小房间时，Tab 可以明确选中椅子旁的住户或床头灯。
+	if is_instance_valid(chosen) and chosen in choices and picked_at.distance_to(global_position)<28:
+		nearest = chosen
+	else:
+		chosen = null
 	if speaker != nearest:
 		if is_instance_valid(speaker):
 			speaker.show_prompt(false)
@@ -46,6 +56,9 @@ func _physics_process(_delta: float) -> void:
 
 
 func _distance_squared(target: StaticBody2D) -> float:
+	if target is UsePoint and target.name in ["Door","Exit","SideExit"] and global_position.distance_to(target.global_position) < 85:
+		# NPC 进出门的短暂重叠不应抢走门把手。需要交谈仍然可以按 Tab。
+		return 0
 	if target is NPC and global_position.distance_to(target.global_position) < 80:
 		return global_position.distance_squared_to(target.global_position) * 0.45
 	if target is UsePoint and target.name == "Switch":
@@ -59,6 +72,15 @@ func _distance_squared(target: StaticBody2D) -> float:
 
 
 func _unhandled_input(event: InputEvent) -> void:
+	if not locked and not box.visible and event is InputEventKey and event.keycode==KEY_TAB and event.pressed and not event.echo and choices.size()>1:
+		get_viewport().set_input_as_handled()
+		picked_at = global_position
+		chosen = choices[(choices.find(speaker)+1)%choices.size()]
+		if is_instance_valid(chosen) and is_instance_valid(speaker):
+			speaker.show_prompt(false)
+			speaker = chosen
+			speaker.show_prompt(true)
+		return
 	if box.visible and event.is_action_pressed("ui_cancel"):
 		get_viewport().set_input_as_handled()
 		_close()
@@ -90,6 +112,8 @@ func _unhandled_input(event: InputEvent) -> void:
 
 
 func clear_target() -> void:
+	choices.clear()
+	chosen = null
 	if is_instance_valid(speaker):
 		speaker.show_prompt(false)
 	speaker = null

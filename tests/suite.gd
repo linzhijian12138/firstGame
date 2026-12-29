@@ -1,0 +1,1020 @@
+extends SceneTree
+
+# 每组用例由 run.ps1 启动独立的 Godot 进程。先检查用户目录，再允许场景读写。
+
+var p
+var q
+var d
+var m
+var main
+var save
+var item
+var giver
+var fox
+var save_file="user://save.json"
+var mode=""
+var folder=""
+var count=0
+var failed=0
+
+func _initialize():
+	call_deferred("run")
+func check(ok,msg):
+	count+=1
+	if not ok:
+		failed+=1
+		print("FAIL ",msg," paused=",paused)
+func state():
+	return JSON.parse_string(FileAccess.get_file_as_string(save_file))
+func frames(n=5):
+	for i in n:
+		await physics_frame
+func key(code,press=true,echo=false):
+	var e=InputEventKey.new()
+	e.keycode=code
+	e.physical_keycode=code
+	e.pressed=press
+	e.echo=echo
+	Input.parse_input_event(e)
+	Input.flush_buffered_events()
+func tap(code=KEY_E):
+	key(code)
+	key(code,false)
+func click(x,y):
+	var motion=InputEventMouseMotion.new()
+	motion.position=Vector2(x,y)
+	motion.global_position=motion.position
+	root.push_input(motion,true)
+	for press in [true,false]:
+		var e=InputEventMouseButton.new()
+		e.button_index=MOUSE_BUTTON_LEFT
+		e.position=Vector2(x,y)
+		e.global_position=e.position
+		e.pressed=press
+		root.push_input(e,true)
+func shot(name):
+	await frames(5)
+	if folder.is_empty():return
+	await RenderingServer.frame_post_draw
+	var pic=root.get_texture().get_image()
+	check(pic.save_png(folder+"/"+name+".png")==OK,"wrote "+name)
+func walk(code,ticks):
+	key(code)
+	for i in ticks:
+		await physics_frame
+		var action="move_left" if code==KEY_A else "move_right"
+		if not Input.is_action_pressed(action):key(code)
+	key(code,false)
+	await frames(8)
+func press_n(n):
+	for i in n:
+		tap()
+		await frames(2)
+func step_to(pos):
+	p.global_position=pos
+	await frames(14)
+
+var bag
+var inv
+const PARTS=["case","board","cpu","cooler","ram","gpu","ssd","psu"]
+const ORDER=["ssd","gpu","cooler","board","psu","case","ram","cpu"]
+
+var clear={}
+var route_length=0
+func survey():
+	var query=PhysicsShapeQueryParameters2D.new()
+	var foot=p.get_node("CollisionShape2D")
+	query.shape=foot.shape.duplicate()
+	query.shape.height=48
+	query.shape.radius=16
+	query.collision_mask=1
+	var space=p.get_world_2d().direct_space_state
+	for x in range(-67,140):
+		for y in range(-32,79):
+			var tile=Vector2i(x,y)
+			query.transform=Transform2D(foot.rotation,Vector2(tile*16))
+			if space.intersect_shape(query,1).is_empty():clear[tile]=true
+func navigate(target):
+	var origin=Vector2i((p.global_position/16).round())
+	var prev={origin:origin}
+	var queue=[origin]
+	var dest=null
+	var n=0
+	while n<queue.size():
+		var tile=queue[n]
+		n+=1
+		if Vector2(tile*16).distance_to(target.global_position)<86:
+			dest=tile
+			break
+		for dir in [Vector2i.UP,Vector2i.DOWN,Vector2i.LEFT,Vector2i.RIGHT]:
+			var next=tile+dir
+			if not clear.has(next) or prev.has(next):continue
+			prev[next]=tile
+			queue.append(next)
+	if dest==null:
+		check(false,"no route to "+target.name)
+		return
+	var path=[]
+	while dest!=origin:
+		path.push_front(Vector2(dest*16))
+		dest=prev[dest]
+	var keys=[KEY_A,KEY_D,KEY_W,KEY_S]
+	var held=[false,false,false,false]
+	for point in path:
+		for i in 15:
+			var v=point-p.global_position
+			if v.length()<4.5:break
+			var want=[v.x < -2.7,v.x > 2.7,v.y < -2.7,v.y > 2.7]
+			for j in 4:
+				if want[j]!=held[j]:
+					key(keys[j],want[j])
+					held[j]=want[j]
+			await physics_frame
+			route_length+=1
+	for k in keys:key(k,false)
+	await frames(4)
+	print("Walked to ",target.name," at ",p.position.round()," distance ",roundi(p.position.distance_to(target.global_position)))
+	check(d.speaker==target,"reached "+target.name)
+var h
+var t
+func through(inside: bool, spam=false):
+	var start=p.global_position
+	tap()
+	if not t.busy:
+		check(false,"failed to open door "+str(d.speaker))
+		print("FAIL no transition")
+		quit(1)
+		return
+	await frames(3)
+	check(t.busy and paused and t.curtain.visible,"paused through door")
+	if spam:
+		tap()
+		tap(KEY_ESCAPE)
+		tap(KEY_B)
+	await frames(38)
+	check(not paused and not t.busy and not t.curtain.visible,"transition finished")
+	check(not bag.overlay.visible and not m.overlay.visible,"inputs ignored")
+	check(t.indoors==inside and (h.room!=null)==inside,"right scene")
+	check(state().indoors==inside,"door progress saved")
+	check(start!=p.global_position,"moved")
+	if inside:
+		check(root.get_camera_2d()==h.room.get_node("Camera2D"),"room camera")
+		check(p.global_position==h.room.entry.global_position,"entry marker")
+	else:
+		check(root.get_camera_2d()==p.get_node("Camera2D"),"player camera")
+		check(p.global_position==h.doorstep.global_position,"doorstep")
+func move(x,y,ticks):
+	var keys=[]
+	if x!=0: keys.append(KEY_D if x>0 else KEY_A)
+	if y!=0: keys.append(KEY_S if y>0 else KEY_W)
+	for k in keys:key(k)
+	await frames(ticks)
+	for k in keys:key(k,false)
+	await frames(4)
+func home_survey():
+	var query=PhysicsShapeQueryParameters2D.new()
+	var foot=p.get_node("CollisionShape2D")
+	query.shape=foot.shape.duplicate()
+	query.shape.height=42
+	query.shape.radius=12
+	query.collision_mask=1
+	var space=p.get_world_2d().direct_space_state
+	for x in range(390,802):
+		for y in range(43,203):
+			var tile=Vector2i(x,y)
+			query.transform=Transform2D(foot.rotation,Vector2(tile*12))
+			if Geometry2D.is_point_in_polygon(h.room.to_local(Vector2(tile*12)),h.room.floor_shape.polygon) and space.intersect_shape(query,1).is_empty():clear[tile]=true
+func home_nav(target):
+	var origin=Vector2i((p.global_position/12).round())
+	var prev={origin:origin}
+	var queue=[origin]
+	var dest=null
+	var n=0
+	while n<queue.size():
+		var tile=queue[n]
+		n+=1
+		if Vector2(tile*12).distance_to(target.global_position)<71 and target.can_reach(Vector2(tile*12)):
+			dest=tile
+			break
+		for dir in [Vector2i.UP,Vector2i.DOWN,Vector2i.LEFT,Vector2i.RIGHT]:
+			var next=tile+dir
+			if not clear.has(next) or prev.has(next):continue
+			prev[next]=tile
+			queue.append(next)
+	if dest==null:
+		check(false,"no route to "+target.name)
+		return
+	var path=[]
+	while dest!=origin:
+		path.push_front(Vector2(dest*12))
+		dest=prev[dest]
+	var keys=[KEY_A,KEY_D,KEY_W,KEY_S]
+	var held=[false,false,false,false]
+	for point in path:
+		for i in 15:
+			var v=point-p.global_position
+			if v.length()<4.5:break
+			var want=[v.x < -2.7,v.x > 2.7,v.y < -2.7,v.y > 2.7]
+			for j in 4:
+				if want[j]!=held[j]:
+					key(keys[j],want[j])
+					held[j]=want[j]
+			await physics_frame
+			route_length+=1
+	for k in keys:key(k,false)
+	await frames(4)
+	print("Walked to ",target.name," at ",p.position.round()," distance ",roundi(p.position.distance_to(target.global_position)))
+	check(d.speaker==target,"reached "+target.name)
+
+var room
+func sqm(x,y):
+	return h.ROOM_ORIGIN+Vector2(2700,516)+Vector2(x-y-24,(x+y-176)*0.5)*2.25
+func go(x,y):
+	await step_to(sqm(x,y))
+	emit_spot()
+func emit_spot():
+	print("in ",room.get_node("Navigation/Plan").location," ",room.Plan.to_plan(room.to_local(p.position)).round()," active ",d.speaker)
+func wheel(up=true):
+	var e=InputEventMouseButton.new()
+	e.button_index=MOUSE_BUTTON_WHEEL_UP if up else MOUSE_BUTTON_WHEEL_DOWN
+	e.position=Vector2(638,417)
+	e.pressed=true
+	root.push_input(e,true)
+	e=e.duplicate()
+	e.pressed=false
+	root.push_input(e,true)
+	await frames()
+
+func click_at(u,v,id):
+	await go(u,v)
+	check(d.speaker==room.get_node(id),id)
+	if d.speaker==room.get_node(id):tap()
+	await frames()
+# 用比实际角色更大的脚底碰撞体筛选可行走的点。
+func room_scan():
+	var query=PhysicsShapeQueryParameters2D.new()
+	var foot=p.get_node("CollisionShape2D")
+	query.shape=foot.shape.duplicate()
+	query.shape.height=42
+	query.shape.radius=12
+	query.collision_mask=1
+	var space=p.get_world_2d().direct_space_state
+	for x in range(390,802):
+		for y in range(43,203):
+			var tile=Vector2i(x,y)
+			query.transform=Transform2D(foot.rotation,Vector2(tile*12))
+			if Geometry2D.is_point_in_polygon(room.to_local(Vector2(tile*12)),room.floor_shape.polygon) and space.intersect_shape(query,1).is_empty():clear[tile]=true
+func zone(tile):
+	return room.Plan.room_at(room.Plan.to_plan(room.to_local(Vector2(tile*12))))
+func visit(target):
+	var origin=Vector2i((p.global_position/12).round())
+	var prev={origin:origin}
+	var queue=[origin]
+	var dest=null
+	var n=0
+	while n<queue.size():
+		var tile=queue[n]
+		n+=1
+		if zone(tile)==target and zone(tile+Vector2i.UP)==target and zone(tile+Vector2i.DOWN)==target and zone(tile+Vector2i.LEFT)==target and zone(tile+Vector2i.RIGHT)==target:
+			dest=tile
+			break
+		for dir in [Vector2i.UP,Vector2i.DOWN,Vector2i.LEFT,Vector2i.RIGHT]:
+			var next=tile+dir
+			if not clear.has(next) or prev.has(next):continue
+			prev[next]=tile
+			queue.append(next)
+	if dest==null:
+		check(false,"no route to "+target)
+		return
+	var path=[]
+	while dest!=origin:
+		path.push_front(Vector2(dest*12))
+		dest=prev[dest]
+	var keys=[KEY_A,KEY_D,KEY_W,KEY_S]
+	var held=[false,false,false,false]
+	for point in path:
+		for i in 15:
+			var v=point-p.global_position
+			if v.length()<4.5:break
+			var want=[v.x < -2.7,v.x > 2.7,v.y < -2.7,v.y > 2.7]
+			for j in 4:
+				if want[j]!=held[j]:
+					key(keys[j],want[j])
+					held[j]=want[j]
+			await physics_frame
+			route_length+=1
+	for k in keys:key(k,false)
+	await frames(4)
+	check(room.get_node("Navigation/Plan").location==target,"reached "+target+" got "+room.get_node("Navigation/Plan").location)
+func run():
+	var args=OS.get_cmdline_user_args()
+	mode=args[0]
+	if args.size()>1:
+		folder=args[1]
+		DirAccess.make_dir_recursive_absolute(folder)
+	if not ProjectSettings.globalize_path(save_file).contains("/check/save-"):
+		print("Not an isolated test");quit(3);return
+	if mode=="menu":
+		await main_menu()
+		return
+	main=load("res://main.tscn").instantiate()
+	root.add_child(main)
+	current_scene=main
+	p=main.get_node("Player")
+	q=main.get_node("CaseQuest")
+	d=p.get_node("TalkRange")
+	m=main.get_node("SaveGame/Menu")
+	save=main.get_node("SaveGame")
+	item=main.get_node("GlassCase")
+	giver=main.get_node("Guanshen")
+	fox=main.get_node("ForestGuide")
+	await frames(10)
+	print(mode, " entered ",p.position," stage ",q.stage," hud ",q.journal.visible," item ",item.visible," camera ",p.get_node("Camera2D").get_screen_center_position())
+	check(not paused and not d.box.visible,"no stale modals")
+	bag=main.get_node("Backpack")
+	inv=p.get_node("Inventory")
+	print("items ",inv.items," tracking ",q.tracked)
+
+	h=main.get_node("House")
+	t=root.get_node("Travel")
+	print("room ",t.indoors," power ",h.computer_on)
+
+	match mode:
+		"walk": await test_walk()
+		"exam": await test_exam()
+		"shared": await test_shared()
+		"end": await test_end()
+		"time": await test_time()
+		"people": await test_people()
+		"food": await test_food()
+		"zooms": await test_zooms()
+		"v1carry","v1done","v2carry","v2done","badjson","badneeds","badfriend","badfuture","badparts": await test_legacy()
+		"save","load","desk","partial": await test_old()
+		_: quit(2)
+
+func test_walk():
+
+	if not t.indoors:
+		await step_to(Vector2(475,213))
+		await through(true,true)
+	room=h.room
+	check(is_instance_valid(room),"instance")
+	print("initial ",room.to_local(p.global_position)," camera ",room.camera.get_screen_center_position()," frame ",room.computer.frame)
+	room_scan()
+	var origin=Vector2i((p.position/12).round())
+	var seen={origin:true}
+	var queue=[origin]
+	var found={}
+	var n=0
+	while n<queue.size():
+		var tile=queue[n]
+		n+=1
+		var point=room.Plan.to_plan(room.to_local(Vector2(tile*12)))
+		var loc=room.Plan.room_at(point)
+		found[loc]=found.get(loc,0)+1
+		for dir in [Vector2i.UP,Vector2i.DOWN,Vector2i.LEFT,Vector2i.RIGHT]:
+			var next=tile+dir
+			if not clear.has(next) or seen.has(next):continue
+			seen[next]=true
+			queue.append(next)
+	print("reachable ",seen.size()," / ",clear.size()," regions ",found.size()," ",found)
+	for a in room.Plan.ROOMS:
+		check(found.has(a[0]),"accessible "+a[0])
+
+	for target in ["门厅","储物间 A","餐厅","卫生间 E","客厅","阳台 B","过道 B","卧室 C","衣帽间 B","卫生间 C","卧室 D","卫生间 D","阳台 C","阳台 D","卧室 B","卫生间 B","卧室 A","阳台 A","过道 A","衣帽间 A","卫生间 A","厨房","过道 C","保姆间","储物间 B","卫生间 F","洗衣房","阳台 E"]:
+		await visit(target)
+	print("visited ",28," rooms movement ticks ",route_length," checks ",count," failures ",failed)
+	quit(1 if failed else 0)
+
+func test_exam():
+
+	if not t.indoors:
+		await step_to(Vector2(475,213))
+		await through(true,true)
+	room=h.room
+	check(is_instance_valid(room),"instance")
+	print("initial ",room.to_local(p.global_position)," camera ",room.camera.get_screen_center_position()," frame ",room.computer.frame)
+	room_scan()
+	var origin=Vector2i((p.position/12).round())
+	var seen={origin:true}
+	var queue=[origin]
+	var found={}
+	var n=0
+	while n<queue.size():
+		var tile=queue[n]
+		n+=1
+		var point=room.Plan.to_plan(room.to_local(Vector2(tile*12)))
+		var loc=room.Plan.room_at(point)
+		found[loc]=found.get(loc,0)+1
+		for dir in [Vector2i.UP,Vector2i.DOWN,Vector2i.LEFT,Vector2i.RIGHT]:
+			var next=tile+dir
+			if not clear.has(next) or seen.has(next):continue
+			seen[next]=true
+			queue.append(next)
+	print("reachable ",seen.size()," / ",clear.size()," regions ",found.size()," ",found)
+	for a in room.Plan.ROOMS:
+		check(found.has(a[0]),"accessible "+a[0])
+
+	var life=main.get_node("Life")
+	var a=room.actions
+	var targets=a.spots.duplicate()
+	for name in ["LightA","LightB","LightC","LightD","Switch","Television","Stove","Exit","SideExit"]:
+		targets[name]=room.get_node(name)
+	var best={}
+	var score={}
+	for tile in queue:
+		var pt=Vector2(tile*12)
+		for name in targets:
+			var t1=targets[name]
+			if pt.distance_to(t1.global_position)>195:continue
+			if not t1.can_reach(pt):continue
+			var s=t1.distance_to_surface(pt)+pt.distance_to(t1.global_position)*0.1
+			if score.get(name,10000)>s:
+				score[name]=s
+				best[name]=pt
+	for name in targets:
+		if mode.begins_with("pics") and name not in ["Sofa","BedA","Fridge","TubA","GamingChair","ShowerD"]: continue
+		if not best.has(name):
+			check(false,"inaccessible "+name)
+			continue
+		p.global_position=best[name]
+		await frames(6)
+		if d.speaker!=targets[name]:
+			var ok=false
+			for tile in queue:
+				var pt=Vector2(tile*12)
+				if pt.distance_to(targets[name].global_position)>160:continue
+				if not targets[name].can_reach(pt):continue
+				p.global_position=pt
+				await frames(4)
+				if d.speaker==targets[name]:
+					ok=true
+					break
+			if not ok:
+				check(false,"miss "+name+" got "+str(d.speaker))
+				continue
+		check(d.speaker==targets[name],"usable "+name)
+		if name in ["Exit","SideExit"]:continue
+		var last=p.global_position
+		tap()
+		await frames(21)
+		if name not in a.spots:
+			if name=="Stove":
+				check(paused and life.kitchen.get_child_count()==1,"cook")
+				tap(KEY_ESCAPE)
+				await frames()
+			check(targets[name].action in ["开灯","关灯","开机","关机","打开","关闭","开火","关火","做饭"],name)
+			continue
+		if life.view.visible:
+			check(life.storage==name,"store "+name)
+			if name=="Fridge":
+				var num=life.stores.bag.apple
+				for key1 in life.view.find_children("*","Button",true,false):
+					if key1.text.contains("苹果"):
+						var pos=key1.get_global_rect().get_center()
+						click(pos.x,pos.y)
+						break
+				check(life.stores.bag.apple==num-1,"deposit")
+				check(state().life.stores.Fridge.get("apple",0)==1,"stored in save")
+				life.transfer("apple",1)
+				check(life.stores.bag.apple==num,"withdraw")
+			if mode.begins_with("pics"):await shot(name)
+			tap()
+		else:
+			check(a.using==name and d.locked, "action "+name)
+			if mode.begins_with("pics"):
+				await frames(14)
+				await shot(name)
+			if a.resting:
+				if name=="BedA":
+					tap(KEY_SPACE)
+					await frames(111)
+				else:tap()
+			else:
+				await frames(150)
+				if name=="Dining" and life.view.visible:tap(KEY_I)
+		await frames(4)
+		check(p.is_physics_processing() and not paused and not d.locked and last.distance_to(p.global_position)<3,"resume "+name)
+	print("targets ",targets.size()," checks ",count," failures ",failed)
+	quit(1 if failed else 0)
+
+# 模拟键盘走路、鼠标装机、交付和开机。
+func test_end():
+
+	survey()
+	await navigate(giver)
+	await press_n(4)
+	check(q.stage==1,"accepted")
+	clear.clear()
+	survey()
+	for id in ["cpu","ram","case","psu","board","cooler","gpu","ssd"]:
+		await navigate(q.pickups[id])
+		tap()
+		await frames(5)
+		if id not in inv.items:
+			check(false,"pickup "+id)
+			quit(1)
+			return
+		check(state().items==inv.items,"saved "+id)
+	check(q.stage==2,"ready")
+	click(315,39)
+	await frames()
+	click(860,490)
+	await frames(5)
+	var game=bag.get_node("Overlay/AssemblyGame")
+	var board=game.get_node("Board")
+	var ids=["board","cpu","ram","cooler","ssd","gpu","psu"]
+	check(game.visible and inv.items.size()==8,"bench only")
+	for id in ["psu","board","ssd","ram","cpu","gpu","cooler"]:
+		var source=game.global_position+game._tile(ids.find(id)).get_center()*3
+		var target=game.global_position+board.SLOTS[id].get_center()*3
+		click(source.x,source.y)
+		click(target.x,target.y)
+		await frames(2)
+		check(id in board.build.installed,"mounted "+id)
+	await frames(15)
+	check(q.stage==3 and inv.items==["computer"],"mouse assembly")
+	tap()
+	await frames()
+	check(not paused,"mouse close")
+	await navigate(giver)
+	await press_n(3)
+	check(q.stage==4 and inv.items.is_empty() and not item.visible,"delivered after walking")
+	await navigate(h.get_node("Door"))
+	await through(true)
+	check(h.room.computer.visible and h.room.computer.frame==1,"delivered computer now in the room")
+	clear.clear()
+	home_survey()
+	await home_nav(h.room.power_switch)
+	tap()
+	await frames()
+	check(state().computer_on and h.room.computer.frame>1 and q.stage==4,"computer powers on")
+	print("End to end ",route_length," movement ticks ",count," checks ",failed," failures")
+	quit(1 if failed else 0)
+
+func test_time():
+
+	var life=main.get_node("Life")
+	var c=life.clock
+	if mode=="load":
+		check(c.day==2 and c.minute==420,"resume time")
+		check(t.indoors,"resume home")
+		check(h.switches.LightA==false,"switch restored")
+		await through_if_close()
+	else:
+		for n in [365,780,1095,1320]:
+			c.total=n
+			c.refresh()
+			await frames(10)
+			check(c.minute==n,"advance")
+			await shot("sky"+str(n))
+		check(c.darkness==1,"night")
+		c.total=1439.88
+		await frames(10)
+		check(c.day==1 and c.minute==0,"midnight")
+		tap(KEY_B)
+		var value=c.total
+		await frames(10)
+		check(c.total==value,"frozen")
+		tap(KEY_B)
+		c.sleep()
+		await frames()
+		check(c.day==1 and c.minute==420,"before dawn")
+		await step_to(Vector2(475,213))
+		await through(true,true)
+		var room=h.room
+		c.total=1440+1310
+		c.refresh()
+		await step_to(h.ROOM_ORIGIN+Vector2(1560,1600))
+		await frames(30)
+		await shot("warm")
+		room.get_node("LightA").activated.emit()
+		await frames(14)
+		await shot("dark")
+		check(not h.switches.LightA,"switch off")
+		room.actions.begin("BedA")
+		await frames(32)
+		tap(KEY_SPACE)
+		await frames(60)
+		await shot("sleep")
+		await frames(45)
+		check(c.day==2 and c.minute==420,"awaken")
+		check(state().life.minutes>=3300 and state().life.minutes<3301,"saved")
+	print("Clock ", c.date_text()," checks ",count," failures ",failed)
+	quit(1 if failed else 0)
+func through_if_close():
+	await step_to(h.room.exit.global_position-Vector2(66,26))
+	await through(false,true)
+	await frames(8)
+
+func test_people():
+
+	var l=main.get_node("Life")
+	var c=l.clock
+	var n=l.neighbours
+	if mode=="load":
+		check(n.friends[1].bond>=6 and n.friends[1].done==0,"saved errand")
+	else:
+		await step_to(fox.position+Vector2(0,67))
+		check(d.speaker==fox,"near fox")
+		tap()
+		await frames(5)
+		tap(KEY_ESCAPE)
+		check(n.friends[1].favor<0 and not d.box.visible,"cancel")
+		for i in 2:
+			tap()
+			await frames(4)
+			await shot("fox"+str(i))
+			for j in 6:
+				if not d.box.visible:break
+				tap()
+				await frames(3)
+		check(l.stores.bag.apple==1 and l.stores.bag.milk==1,"gift")
+		check(n.friends[1].bond==6,"bond")
+		key(KEY_J)
+		await shot("people")
+		key(KEY_J,false)
+		await step_to(Vector2(475,213))
+		await through(true)
+		await frames(55)
+		var hit={}
+		var foot=PhysicsShapeQueryParameters2D.new()
+		foot.collision_mask=1
+		foot.shape=fox.get_node("CollisionShape2D").shape
+		foot.exclude=[fox.get_rid(),giver.get_rid()]
+		var space=fox.get_world_2d().direct_space_state
+		for start in [570,600,690,705,780,795,855,930,960,1080,1140,1155,1290,1350,1440+360,1440+420,1440+460]:
+			c.total=start
+			c.refresh()
+			await frames(2)
+			for tick in 3000:
+				for actor in [giver,fox]:
+					foot.transform=Transform2D(PI/2,actor.position)
+					var h1=space.intersect_shape(foot,1)
+					if not h1.is_empty():
+						var name0=actor.name+" "+h1[0].collider.name
+						if name0 not in hit:hit[name0]=actor.position
+				if n.agenda[0].arrived and n.agenda[1].arrived:break
+				await frames(1)
+			print(start," ",n.agenda[0].goal," ",giver.position," ",giver.pose," | ",n.agenda[1].goal," ",fox.position)
+			for j in 2:check(n.agenda[j].arrived,"arrived "+n.agenda[j].goal)
+			if start==1155:check(h.computer_on and giver.pose=="电脑","using pc")
+			if start==1350:check(giver.pose=="睡觉" and fox.pose=="帐篷","sleep")
+			if start==780:check(h.switches.get("Television",false),"watch")
+			if start in [705,780,1155,1350]:
+				await step_to(giver.position+Vector2(0,62))
+				await frames(20)
+				await shot("npc"+str(start))
+		check(hit.is_empty(),"wall hits "+str(hit))
+		print("collision issues ",hit)
+	print("Checks ",count," failures ",failed)
+	quit(1 if failed else 0)
+
+func test_food():
+
+	var l=main.get_node("Life")
+	var bag0=l.stores.bag
+	var v=l.needs.values
+	if mode=="load":
+		check(bag0.has("juice") and not bag0.has("fried") and not bag0.has("soap"),"cooked saved")
+		check(l.needs.harvested.has("Camp") and l.needs.harvested.has("GardenD"),"harvest saved")
+		check(v[2]>90 and v[1]>95,"rest saved")
+	else:
+		await walk(KEY_S,25)
+		check(v[0]<84 and v[1]<92 and v[2]<88,"walking")
+		for place in ["Market","Camp"]:
+			var obj=main.get_node(place)
+			await step_to(obj.position+Vector2(0,48))
+			check(d.speaker==obj,"basket "+place)
+			tap()
+			var old=bag0.duplicate()
+			await frames()
+			tap()
+			check(bag0==old and l.needs.harvested.has(place),"limit "+place)
+		tap(KEY_B)
+		await frames(3)
+		tap(KEY_I)
+		await frames(3)
+		check(l.view.visible and paused and not bag.overlay.visible,"bag switch")
+		tap(KEY_B)
+		await frames()
+		check(bag.overlay.visible and not l.view.visible,"switch back")
+		tap(KEY_B)
+		await frames()
+		await step_to(Vector2(475,213))
+		await through(true)
+		var a=h.room.actions
+		await step_to(h.room.get_node("Stove").global_position+Vector2(0,25))
+		check(d.speaker==h.room.get_node("Stove"),"stove")
+		var raw=l.stores.duplicate(true)
+		tap()
+		await frames()
+		if l.kitchen.get_child_count()==0:
+			print("FAIL stove not found ",d.speaker)
+			quit(1)
+			return
+		await shot("recipes")
+		tap(KEY_1)
+		await frames()
+		tap(KEY_SPACE)
+		tap(KEY_ESCAPE)
+		await frames(6)
+		check(l.stores==raw and not paused,"cancel safely")
+		for i in 4:
+			tap()
+			await frames()
+			var game=l.kitchen.get_child(0)
+			var recipe=game.MENU.keys()[i]
+			tap(KEY_1+i)
+			await frames(3)
+			check(game.recipe==recipe,"choose "+recipe)
+			for j in 3:
+				for k in 190:
+					if abs(game.cursor-game.targets[j])<0.052:break
+					await frames(1)
+				if i==0 and j==2:await shot("timing")
+				if j==1:click(576,500)
+				else:tap(KEY_SPACE)
+				await frames(4)
+			check(bag0.has(recipe) and not paused,"made "+recipe)
+		await frames()
+		check(l.kitchen.get_child_count()==0,"shut down")
+		l.needs.adjust(-55,-55,-68)
+		tap(KEY_I)
+		await shot("food")
+		l.consume("fried")
+		check(not bag0.has("fried") and v[0]>45,"ate")
+		tap(KEY_I)
+		await frames()
+		for id in ["GardenD","TubA","BedA"]:
+			a.begin(id)
+			await frames(16)
+			if id=="BedA":tap(KEY_SPACE)
+			await frames(175)
+		check(v[2]>92 and v[1]>95,"rested")
+		l.needs.pick("Camp")
+		check(l.needs.harvested.Camp==1,"resupply next day")
+		await frames()
+	print("Checks ",count," failures ",failed)
+	quit(1 if failed else 0)
+
+func test_zooms():
+
+
+	var out=p.get_node("Camera2D")
+	check(is_equal_approx(out.zoom.x,0.75),"out default")
+	await shot("village")
+	await wheel(false)
+	await frames(20)
+	for pos in [Vector2(-1078, -520),Vector2(2176,1240),Vector2(2190,-512), Vector2(-1050,1190)]:
+		await step_to(pos)
+		await frames(60)
+		var rect=out.bounds.grow(1.0)
+		var sz=Vector2(576,324)/out.zoom
+		check(rect.has_point(out.get_screen_center_position()-sz) and rect.has_point(out.get_screen_center_position()+sz),"corner")
+	await shot("corner")
+	await step_to(Vector2(475,213))
+	await through(true,true)
+	room=h.room
+	check(is_equal_approx(room.camera.zoom.x,0.5),"in default")
+	await go(383,809)
+	for up in [false,false,true,true,true,true,false,false]:
+		await wheel(up)
+		await frames(18)
+		var cam=room.camera
+		var sz=Vector2(576,324)/cam.zoom
+		var rect=cam.bounds.grow(1.0)
+		check(rect.has_point(cam.get_screen_center_position()-sz) and rect.has_point(cam.get_screen_center_position()+sz),"interior edge")
+		await shot("scale"+str(cam.level))
+	print("Checks ",count," failures ",failed)
+	quit(1 if failed else 0)
+
+func test_legacy():
+
+	var l=main.get_node("Life")
+	if mode.begins_with("bad"):
+		var raw=FileAccess.get_file_as_string(save_file)
+		check(save.unreadable and not save._save(),"no writing")
+		await move(0,1,65)
+		tap(KEY_ESCAPE)
+		await frames(4)
+		check(FileAccess.get_file_as_string(save_file)==raw,"unchanged bad")
+	else:
+		check(not save.unreadable,"readable")
+		var raw=FileAccess.get_file_as_string(save_file)
+		check(save._save(),"save")
+		var files=Array(DirAccess.get_files_at("user://")).filter(func(x):return x.begins_with("backup-"))
+		check(files.size()==1,"backup")
+		check(raw==FileAccess.get_file_as_string("user://"+files[0]),"backup bytes")
+		check(state().version==3 and state().life.stores.bag.apple==2,"upgrade")
+		if mode=="v1carry":check(q.stage==1 and inv.items==["case"],"carry case only")
+		if mode=="v1done":check(q.stage==5,"v1done")
+		if mode=="v2carry":check(q.stage==3 and inv.items==["computer"],"carry PC")
+		if mode=="v2done":check(q.stage==4,"v2 delivered")
+		l.needs.pick("Market")
+		l.clock.total=2381
+		l.neighbours.friends[0].bond=26
+		tap(KEY_ESCAPE)
+		await frames()
+		m.right_button.pressed.emit()
+		await frames()
+		m.left_button.pressed.emit()
+		await frames(8)
+		check(q.stage==0 and p.global_position==Vector2(576,364) and not paused,"reset")
+		check(not l.stores.bag.has("rice") and l.clock.day==0 and l.neighbours.friends[0].bond==0,"life reset")
+		check(state().items.is_empty() and state().life.harvest.is_empty(),"reset data")
+	print("old checks ",count," failures ",failed)
+	quit(1 if failed else 0)
+
+func test_old():
+
+	if not t.indoors:
+		await step_to(Vector2(475,213))
+		await through(true,true)
+	room=h.room
+	check(is_instance_valid(room),"instance")
+	print("initial ",room.to_local(p.global_position)," camera ",room.camera.get_screen_center_position()," frame ",room.computer.frame)
+
+
+	if mode=="save":
+		check(p.position==room.entry.global_position,"old home relocated")
+		check(room.computer.frame>1,"old power preserved")
+		await click_at(388,129,"Television")
+		room.get_node("LightA").activated.emit()
+		room.get_node("Stove").activated.emit()
+		await frames()
+		tap(KEY_ESCAPE)
+		await go(377,828)
+		check(state().switches.Television and not state().switches.LightA,"switches saved")
+	elif mode=="load":
+		check(room.get_node("Navigation/Plan").location=="卧室 A","position loaded")
+		check(room.get_node("Furnishings/LampA/Art").frame==0,"lamp off")
+		check(room.get_node("Furnishings/TV/Art").frame==1,"TV on")
+		check(room.get_node("Furnishings/Kitchen/Art").frame==0,"stove reset")
+		check(room.computer.frame>1,"PC running")
+		tap(KEY_B)
+		await frames()
+		check(paused and bag.overlay.visible,"backpack")
+		tap(KEY_B)
+		await frames()
+		tap(KEY_ESCAPE)
+		await frames()
+		m.right_button.pressed.emit()
+		await frames(4)
+		m.left_button.pressed.emit()
+		await frames(12)
+		check(not paused and h.room==null and q.stage==0 and h.switches.is_empty() and state().switches=={},"reset clears room")
+		check(root.get_camera_2d()==p.get_node("Camera2D"),"outdoor camera")
+	elif mode=="partial":
+		check(state().tracked=="gpu" and q.stage==1 and inv.items==["cpu","board"],"tracked parts")
+		await go(424,753)
+		check(d.speaker!=room.power_switch and room.computer.frame==0,"PC locked")
+		if d.speaker==room.power_switch:tap()
+		await frames()
+		check(not h.computer_on and inv.items==["cpu","board"],"no duplication")
+		await go(1078,265)
+		check(d.speaker==room.get_node("SideExit"),"side exit accessible")
+		await through(false)
+		check(not state().indoors and q.tracked=="gpu","tracking remains")
+	elif mode=="desk":
+		check(h.room.computer.frame==0 and inv.items.size()==8 and inv.build.installed.size()==3,"empty desk with 3/7")
+		tap(KEY_B);await frames();tap();await frames()
+		check(bag.assembly.visible and bag.assembly.get_node("Board").build.installed.size()==3,"assembly continues")
+		tap(KEY_B);await frames()
+		check(not paused and state().installed.size()==3,"assembly kept")
+	print("done ",mode," tests ",count," failed ",failed)
+	quit(1 if failed else 0)
+
+func main_menu() -> void:
+	var settings=root.get_node("Settings")
+	main=load("res://title.tscn").instantiate()
+	root.add_child(main)
+	current_scene=main
+	await frames(35)
+	await shot("home")
+	check(settings.sounds.size()==6,"sounds")
+	if folder!="":
+		check(settings.music.playing,"BGM")
+	check(not main.saved,"fresh")
+	click(260,398)
+	await frames()
+	check(settings.visible,"open settings")
+	await shot("options")
+	settings.find_children("*","HSlider",true,false)[1].value=47
+	check(settings.volume[1]==47,"volume")
+	settings._resolution()
+	await frames(8)
+	check(settings.window==2,"resolution")
+	tap(KEY_ESCAPE)
+	await frames()
+	check(not settings.visible and FileAccess.file_exists("user://preferences.cfg"),"persist")
+	click(284,274)
+	await frames(30)
+	main=current_scene
+	if not main.has_node("Player"):
+		print("FAIL could not start")
+		quit(1)
+		return
+	p=main.get_node("Player")
+	m=main.get_node("SaveGame/Menu")
+	q=main.get_node("CaseQuest")
+	var l=main.get_node("Life")
+	await shot("spawn")
+	tap(KEY_F1)
+	await frames()
+	check(l.guide.visible and paused,"guide")
+	await shot("help")
+	tap(KEY_ESCAPE)
+	await frames()
+	check(not paused,"guide close")
+	await walk(KEY_S,15)
+	await frames()
+	var original=p.position
+	tap(KEY_ESCAPE)
+	await frames()
+	await shot("pause")
+	check(paused and m.overlay.visible,"pause")
+	click(485,542)
+	await frames()
+	check(settings.visible,"open in game")
+	tap(KEY_ESCAPE)
+	await frames()
+	check(not settings.visible and paused,"still paused")
+	click(652,545)
+	await frames(30)
+	main=current_scene
+	check(not paused and main.name=="Title","home")
+	if main.name!="Title":quit(1);return
+	check(main.saved and main.buttons[0].text=="继续游戏","resume default")
+	click(278,331)
+	await frames(5)
+	check(is_instance_valid(main.question),"new warn")
+	tap(KEY_ESCAPE)
+	await frames()
+	check(FileAccess.file_exists(save_file),"cancel")
+	click(280,275)
+	await frames(20)
+	main=current_scene
+	check(main.get_node("Player").position.distance_to(original)<4,"restored")
+	tap(KEY_ESCAPE)
+	await frames()
+	click(652,545)
+	await frames(20)
+	click(277,330)
+	await frames(5)
+	click(704,396)
+	await frames(25)
+	check(current_scene.name=="Main" and current_scene.get_node("Player").position.distance_to(Vector2(576,364))<2,"new")
+	var files=DirAccess.get_files_at("user://")
+	check(Array(files).any(func(x):return x.begins_with("backup-")),"backup created")
+	print("Menu checks ",count," failures ",failed)
+	quit(1 if failed else 0)
+
+# 家具重叠时的选择、电脑工作、跨场景遮挡和日常补给。
+func test_shared():
+	var life=main.get_node("Life")
+	var c=life.clock
+	var social=life.neighbours
+	await step_to(Vector2(475,213))
+	await through(true)
+	room=h.room
+	await frames(48)
+	await step_to(h.ROOM_ORIGIN+Vector2(1932,1667))
+	var previous=d.speaker
+	check(previous==room.power_switch and d.choices.size()>1,"desk priority")
+	tap(KEY_TAB)
+	await frames(3)
+	check(d.speaker!=previous,"cycle target")
+	await step_to(h.ROOM_ORIGIN+Vector2(1980,1710))
+	await step_to(h.ROOM_ORIGIN+Vector2(1932,1667))
+	tap()
+	await frames(3)
+	check(h.computer_on,"power")
+	room.actions.begin("GamingChair")
+	await frames(20)
+	var before=c.total
+	var energy=life.needs.values[1]
+	tap(KEY_SPACE)
+	await frames(126)
+	check(c.total>before+45 and life.stores.bag.get("milk",0)==1,"desk work")
+	check(life.needs.values[1]<energy,"work energy")
+	for target in ["GardenC","Sink"]:
+		room.actions.begin(target)
+		await frames(96)
+		check(not d.locked and p.is_physics_processing(),target)
+	check(life.stores.bag.has("herb"),"balcony herbs")
+	var in_chair=room.actions.spots.Sofa.global_position
+	c.total=780
+	social.agenda[0].snap=true
+	giver.sprite.self_modulate.a=0.4
+	await frames(25)
+	check(giver.pose=="起居室" and giver.sprite.global_position.distance_to(in_chair)<96,"sofa")
+	check(is_equal_approx(giver.sprite.self_modulate.a,1.0),"no stale opacity")
+	room.actions.begin("Sofa")
+	await frames(6)
+	check(giver.pose=="","shared seat")
+	tap()
+	await frames(6)
+	check(giver.pose=="起居室","resumes")
+	print("Furniture checks ",count," failures ",failed)
+	quit(1 if failed else 0)

@@ -24,6 +24,7 @@ func distance_to_surface(point: Vector2) -> float:
 
 
 func _ready() -> void:
+	preload("res://ui.gd").prompt($Hint)
 	$Hint/Label.text = action
 	$Hint.position = hint_offset
 	show_prompt(false)

@@ -7,7 +7,7 @@ const Inventory = preload("res://inventory.gd")
 const ComputerBuild = preload("res://computer_build.gd")
 const House = preload("res://house.gd")
 const SAVE_PATH := "user://save.json"
-const VERSION := 2
+const VERSION := 3
 const SAVE_INTERVAL := 1.0
 
 @export var player: Player
@@ -23,6 +23,7 @@ var starting_state: Dictionary
 var previous_position: Vector2
 var walking_time := 0.0
 var unreadable := false
+var migration := false
 
 
 func _ready() -> void:
@@ -42,6 +43,8 @@ func _ready() -> void:
 	var json := JSON.new()
 	var result := json.parse(FileAccess.get_file_as_string(SAVE_PATH))
 	if result == OK and json.data is Dictionary:
+		# JSON 的数字会按浮点数读取，不能用整型数组的 in 来判断旧版本。
+		migration = typeof(json.data.get("version")) in [TYPE_INT,TYPE_FLOAT] and json.data.version < VERSION
 		_upgrade_old_save(json.data)
 	if result != OK or not _valid(json.data):
 		# 保留无法识别的文件，避免自动存档覆盖旧版本或损坏的进度。
@@ -73,7 +76,13 @@ func _snapshot() -> Dictionary:
 
 
 func _upgrade_old_save(data: Dictionary) -> void:
-	if typeof(data.get("version")) not in [TYPE_INT, TYPE_FLOAT] or data.version != 1:
+	if typeof(data.get("version")) not in [TYPE_INT, TYPE_FLOAT]:
+		return
+	if data.version == 2:
+		# v2 的装机清单和户型数据保持原样，生活数据缺省时由 Life 初始化。
+		data.version = VERSION
+		return
+	if data.version != 1:
 		return
 	if data.get("case_stage") not in ["OFFER", "SEARCH", "CARRY", "DONE"]:
 		return
@@ -162,7 +171,18 @@ func _restore(data: Dictionary) -> void:
 	walking_time = 0.0
 
 
+func _backup() -> bool:
+	if not FileAccess.file_exists(SAVE_PATH):
+		return true
+	var name := "user://backup-%d-%d.json" % [Time.get_unix_time_from_system(), Time.get_ticks_usec()]
+	return not FileAccess.file_exists(name) and DirAccess.copy_absolute(SAVE_PATH,name) == OK
+
 func _write(data: Dictionary) -> bool:
+	# 升级只备份一次。备份失败时绝不覆盖旧文件。
+	if migration:
+		if not _backup():
+			return false
+		migration = false
 	# 先写临时文件，写完再替换正式存档。
 	var temp_path := SAVE_PATH + ".tmp"
 	var file := FileAccess.open(temp_path, FileAccess.WRITE)
@@ -222,7 +242,7 @@ func _on_menu_opened() -> void:
 
 func _on_reset_requested() -> void:
 	# 确认新存档写入成功再重置场景，写入失败时仍可继续游玩。
-	if not _write(starting_state):
+	if not _backup() or not _write(starting_state):
 		menu.show_progress("重置失败，当前进度已保留", quest.objective.text)
 		return
 	unreadable = false

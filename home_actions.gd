@@ -8,7 +8,7 @@ const GROUPS := {
 	"躺下": ["Bed", "SpareBed"],
 	"冷藏": ["Fridge"],
 	"收纳": ["Wardrobe", "Dresser", "Shoes", "Coats", "EntryChest", "Boxes", "Cartons", "Tools", "Basket"],
-	"洗手": ["Basin"], "冲澡": ["Shower"], "泡澡": ["Tub"], "如厕": ["Toilet"],
+	"洗手": ["Basin", "Sink"], "冲澡": ["Shower"], "泡澡": ["Tub"], "如厕": ["Toilet"],
 	"洗衣": ["Washer"], "烘干": ["Dryer"], "看书": ["Books"],
 	"采摘": ["Garden"], "喝茶": ["Terrace", "Coffee"], "用餐": ["Dining"]
 }
@@ -54,6 +54,14 @@ func _ready() -> void:
 		add_child(spot)
 		spot.room_test = room._in_room.bind(zone(id))
 		spot.activated.connect(begin.bind(id))
+	var sink := POINT.instantiate()
+	sink.name = "Sink"
+	sink.action = "洗手"
+	sink.position = Vector2(3879,1716)
+	sink.room_test = room._in_room.bind("厨房")
+	spots.Sink = sink
+	add_child(sink)
+	sink.activated.connect(begin.bind("Sink"))
 	for id in ["Television", "Stove", "Switch", "LightA", "LightB", "LightC", "LightD"]:
 		room.get_node(id).activated.connect(pulse.bind(id))
 
@@ -135,11 +143,17 @@ func _input(event: InputEvent) -> void:
 			sleeping = true
 			end_time = elapsed + 1.65
 			life.say("睡着了……")
-		elif not sleeping and (event.is_action_pressed("ui_cancel") or (resting and (event.is_action_pressed("interact") or event.as_text_keycode() in ["W", "A", "S", "D", "Up", "Down", "Left", "Right"]))):
+		elif not sleeping and (event.is_action_pressed("ui_cancel") or (resting and (event.is_action_pressed("interact") or _is_movement(event)))):
 			finish(false)
 		get_viewport().set_input_as_handled()
 	elif event is InputEventMouseButton:
 		get_viewport().set_input_as_handled()
+
+func _is_movement(event: InputEvent) -> bool:
+	for action in ["move_left","move_right","move_up","move_down"]:
+		if event.is_action_pressed(action):
+			return true
+	return false
 
 func finish(completed: bool) -> void:
 	sprite.position = origin

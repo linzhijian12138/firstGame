@@ -4,7 +4,7 @@ const UI = preload("res://ui.gd")
 const DEFAULT := [84.0, 92.0, 88.0]
 const TAGS := ["饱腹", "体力", "清洁"]
 const COLORS := ["ffa85e","9be477","6fdaf5"]
-const PRODUCE := {"GardenA1":"herb","GardenA2":"tomato","GardenB1":"apple","GardenB2":"flower","GardenD":"tomato","GardenE":"herb","Market":"rice","Camp":"egg"}
+const PRODUCE := {"GardenA1":"herb","GardenA2":"tomato","GardenB1":"apple","GardenB2":"flower","GardenC":"herb","GardenD":"tomato","GardenE":"herb","Market":"rice","Camp":"egg"}
 var values: Array = DEFAULT.duplicate()
 var harvested := {}
 var life: Node

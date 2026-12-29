@@ -117,7 +117,7 @@ func _on_right_pressed() -> void:
 	settings_key.hide()
 	home_key.hide()
 	page.get_node("Title").text = "重置存档？"
-	page.get_node("Status").text = "重置后无法恢复"
+	page.get_node("Status").text = "重置前会备份旧存档"
 	page.get_node("Icon").texture = WARNING_ICON
 	page.get_node("Quest").text = "回到最初的路口"
 	page.get_node("Detail").text = "背包、位置和任务进度都会重置。"

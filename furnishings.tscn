@@ -2056,6 +2056,21 @@ region_rect = Rect2(431, 760, 22, 31)
 [node name="Footprint" type="CollisionPolygon2D" parent="GardenD"]
 polygon = PackedVector2Array(0, 0, 36, 18, 0, 36, -36, 18)
 
+[node name="GardenC" type="StaticBody2D" parent="."]
+position = Vector2(3534, 1821)
+collision_mask = 2
+
+[node name="Art" type="Sprite2D" parent="GardenC"]
+position = Vector2(-30, -54)
+scale = Vector2(3, 3)
+texture = ExtResource("1_tex")
+centered = false
+region_enabled = true
+region_rect = Rect2(455, 760, 22, 29)
+
+[node name="Footprint" type="CollisionPolygon2D" parent="GardenC"]
+polygon = PackedVector2Array(0, 0, 36, 18, 0, 36, -36, 18)
+
 [node name="Wall109" type="StaticBody2D" parent="."]
 position = Vector2(3336, 1791)
 collision_mask = 2
