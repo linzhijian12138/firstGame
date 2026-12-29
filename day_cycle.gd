@@ -6,7 +6,8 @@ const WEEK := ["一", "二", "三", "四", "五", "六", "日"]
 const SEASONS := ["春", "夏", "秋", "冬"]
 const RATE := 1.5
 const START := 480.0
-const POSTS := [Vector2(248, 472), Vector2(920, 120), Vector2(-250, 420), Vector2(435, 840), Vector2(758, 213)]
+const POSTS := [Vector2(248, 472), Vector2(920, 120), Vector2(-250, 420), Vector2(435, 840), Vector2(758, 213),
+	Vector2(1000, 1028), Vector2(806, 1125), Vector2(626, 1215)]
 const WINDOWS := [Vector2(436, 76), Vector2(673, 76), Vector2(240, 529), Vector2(975, 304), Vector2(1274, 238)]
 const SKY := [[0,"495388"], [285,"485386"], [366,"ffc892"], [475,"fff7ea"], [585,"ffffff"], [990,"ffffff"], [1090,"ffbb87"], [1150,"bb8791"], [1230,"566195"], [1320,"465389"], [1440,"495388"]]
 var total := START
@@ -49,17 +50,32 @@ func _ready() -> void:
 			var light := pow(maxf(0, 1.0 - radius), 2.6)
 			image.set_pixel(x,y, Color(1,1,1,light))
 	glow = ImageTexture.create_from_image(image)
+	# 所有灯共用一张原画，参与和树、NPC 一样的 30% 遮挡判断。
+	var lantern := _lamp_frames()
 	for pt in POSTS:
 		var post := Node2D.new()
 		post.position = pt
 		house.get_parent().add_child.call_deferred(post)
-		post.draw.connect(_post.bind(post))
+		var sprite := AnimatedSprite2D.new()
+		sprite.sprite_frames = lantern
+		sprite.scale = Vector2(4,4)
+		sprite.position.y = -60
+		sprite.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+		sprite.add_to_group(&"occluding_sprites")
+		post.add_child(sprite)
 	refresh()
 
-func _post(node: Node2D) -> void:
-	# 街灯附在已有路牌和围栏旁，不额外缩窄小路。
-	for part in [[-12,-12,24,12,"46273a"],[-8,-84,16,76,"452537"],[-4,-72,4,60,"dd8a45"],[-16,-96,32,32,"49263a"],[-12,-92,24,24,"fb9f45"],[-8,-92,12,20,"fff2a0"],[-20,-100,40,8,"243747"],[-16,-104,32,4,"377779"],[-12,-108,24,4,"58af8e"],[-4,-116,8,8,"fec467"]]:
-		node.draw_rect(Rect2(part[0],part[1],part[2],part[3]), Color(part[4]))
+func _lamp_frames() -> SpriteFrames:
+	var pixels := Image.create(10,30,false,Image.FORMAT_RGBA8)
+	for part in [
+		[2,27,6,3,"46273a"], [3,9,4,19,"452537"], [4,12,1,15,"dd8a45"],
+		[1,6,8,8,"49263a"], [2,7,6,6,"fb9f45"], [3,7,3,5,"fff2a0"],
+		[0,5,10,2,"243747"], [1,4,8,1,"377779"], [2,3,6,1,"58af8e"], [4,1,2,2,"fec467"]
+	]:
+		pixels.fill_rect(Rect2i(part[0],part[1],part[2],part[3]),Color(part[4]))
+	var frames := SpriteFrames.new()
+	frames.add_frame("default",ImageTexture.create_from_image(pixels))
+	return frames
 
 func _draw_icon(ico: Control) -> void:
 	var icon := ["..###..",".#####.","######.","####...","#####..",".######","..####."] if phase == "夜晚" else ["...#...",".#...#.","..###..","#.###.#","..###..",".#...#.","...#..."]

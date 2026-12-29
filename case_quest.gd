@@ -10,8 +10,15 @@ const Inventory = preload("res://inventory.gd")
 const RETURN_ICON = preload("res://assets/case_quest/return.png")
 const CHAT_ICON = preload("res://assets/dialogue/chat.png")
 
-# CASE_RETURNED 给上节课已经还过空机箱的玩家续接新任务。
-enum Stage { OFFER, SEARCH, READY, CARRY, DONE, CASE_RETURNED }
+enum Stage { OFFER, SEARCH, READY, CARRY, DONE }
+
+# 《问个路》单独结算。0 尚未答应，1 到 3 是三段山路，4 已经在后山埋好箱子。
+const BURIED := 4
+const WELL := Vector2(960, 954)
+var clinic_step := 0
+@onready var clinic_door: StaticBody2D = $"../ClinicDoor"
+@onready var lvti: StaticBody2D = $"../Lvti"
+var video_watched := false
 
 @export var giver: NPC
 @export var guide: NPC
@@ -44,10 +51,8 @@ func _ready() -> void:
 
 func _on_conversation_completed() -> void:
 	match stage:
-		Stage.OFFER, Stage.CASE_RETURNED:
-			if stage == Stage.CASE_RETURNED:
-				inventory.collect("case")
-			restore_progress(Stage.SEARCH, -1)
+		Stage.OFFER:
+			restore_progress(Stage.SEARCH, -1, "ram")
 			accepted.emit()
 		Stage.CARRY:
 			if Inventory.COMPUTER not in inventory.items:
@@ -66,8 +71,34 @@ func _on_conversation_completed() -> void:
 
 
 func _on_part_found(id: String) -> void:
-	if stage != Stage.SEARCH or not inventory.collect(id):
+	if id == "ssd" or (id == "ram" and clinic_step != BURIED):
 		return
+	_collect(id)
+
+
+# 看完和点赞是两个独立动作。收下硬盘之后，装机进度本身就能说明已点过赞。
+func video_liked() -> bool:
+	return "ssd" in inventory.items or stage in [Stage.READY, Stage.CARRY, Stage.DONE]
+
+
+func finish_video() -> void:
+	if stage != Stage.SEARCH or video_watched or video_liked():
+		return
+	video_watched = true
+	tracked = "ssd"
+	_update_journal()
+	progress_changed.emit()
+
+
+func like_video() -> bool:
+	if stage != Stage.SEARCH or not video_watched or video_liked():
+		return false
+	return _collect("ssd")
+
+
+func _collect(id: String) -> bool:
+	if stage != Stage.SEARCH or not inventory.collect(id):
+		return false
 	if tracked == id:
 		tracked = ""
 	if id == "gpu":
@@ -78,6 +109,7 @@ func _on_part_found(id: String) -> void:
 		_update_journal()
 	progress_changed.emit()
 	collected.emit(id)
+	return true
 
 
 func install_part(part: String, slot: String) -> bool:
@@ -96,9 +128,31 @@ func install_part(part: String, slot: String) -> bool:
 
 
 func track(id: String) -> void:
-	if stage != Stage.SEARCH or id not in pickups or id in inventory.items:
+	if stage != Stage.SEARCH or id not in Inventory.PARTS or id in inventory.items:
 		return
 	tracked = "" if tracked == id else id
+	_update_journal()
+	progress_changed.emit()
+
+
+func clue_for(id: String) -> String:
+	if id == "ssd" and video_watched:
+		return "视频看完了，还差一个赞。\n去西边路牌旁找驴踢。"
+	if id == "ram":
+		if clinic_step == BURIED:
+			return "从井边往诊所走，第二盏灯\n右边长红果子的草丛。"
+		if clinic_step > 0:
+			return "回红顶诊所找干医生，\n接着抬箱子去后山。"
+	return Inventory.CATALOG[id].clue
+
+
+func mark_clinic(step: int) -> void:
+	if stage != Stage.SEARCH or "ram" in inventory.items or step <= clinic_step or step > BURIED:
+		return
+	clinic_step = step
+	tracked = "ram"
+	if step == BURIED:
+		pickups["ram"].set_available(true)
 	_update_journal()
 	progress_changed.emit()
 
@@ -106,7 +160,9 @@ func track(id: String) -> void:
 func _process(_delta: float) -> void:
 	if not pointer.visible:
 		return
-	var target: Node2D = giver if stage == Stage.CARRY else pickups[tracked]
+	var target: Node2D = giver
+	if stage == Stage.SEARCH:
+		target = lvti if tracked == "ssd" else pickups[tracked]
 	var at_home := giver.global_position.x > 4000 and stage == Stage.CARRY
 	if indoor_exit and not at_home:
 		target = indoor_exit
@@ -114,11 +170,21 @@ func _process(_delta: float) -> void:
 		target = get_node("../House/Door")
 	if stage == Stage.CARRY:
 		objective.text = "进蓝顶屋找罐神" if at_home and not indoor_exit else ("出门找罐神" if indoor_exit and not at_home else "交给罐神  ·  按住 J")
-	pointer.rotation = (target.global_position - giver.player.global_position).angle() + PI / 2.0
+	var aim := target.global_position
+	if tracked == "ram" and not indoor_exit:
+		# 医生只给线索。先引导去井边，进入搜索区后让玩家自己辨认灯和果丛。
+		aim = WELL if clinic_step == BURIED else clinic_door.global_position
+		var searching := clinic_step == BURIED and giver.player.global_position.distance_to(WELL) < 570.0
+		pointer.modulate.a = 0.0 if searching else 1.0
+		$Journal/Icon.visible = searching
+		if clinic_step == BURIED:
+			objective.text = "第二盏灯右侧果丛" if searching else "回井边找内存条"
+	pointer.rotation = (aim - giver.player.global_position).angle() + PI / 2.0
 
 
 func _update_journal() -> void:
 	$Journal/Title.text = "罐神的海景房"
+	pointer.modulate.a = 1.0
 	pointer.visible = not tracked.is_empty() or stage == Stage.CARRY
 	$Journal/Icon.visible = not pointer.visible
 	if stage == Stage.CARRY:
@@ -132,6 +198,12 @@ func _update_journal() -> void:
 		else:
 			$Journal/Title.text = Inventory.CATALOG[tracked].name + "  " + count
 			objective.text = "从门厅出门" if indoor_exit else Inventory.CATALOG[tracked].place
+			if tracked == "ssd" and not indoor_exit and video_watched:
+				objective.text = "回驴踢那儿点赞"
+			if tracked == "ram":
+				$Journal/Title.text = ("内存条  ·  " if clinic_step == BURIED else "问个路  ·  ") + count
+				if not indoor_exit and clinic_step > 0:
+					objective.text = "回井边找内存条" if clinic_step == BURIED else "回诊所继续抬箱"
 
 
 ## 正常游玩、读档和重置共用这里。背包决定地图上还剩哪些配件。
@@ -148,9 +220,8 @@ func restore_progress(saved_stage: Stage, side: int, tracking := "") -> void:
 	giver.last_action = "结束"
 	giver.get_node("Bubble").texture = CHAT_ICON
 	for id in pickups:
-		pickups[id].set_available(stage == Stage.SEARCH and id not in inventory.items)
-	if stage == Stage.CASE_RETURNED:
-		pickups["case"].display_at(giver.global_position + Vector2(96 * side, 8), false)
+		var unlocked := id != "ram" or clinic_step == BURIED
+		pickups[id].set_available(stage == Stage.SEARCH and id not in inventory.items and unlocked)
 
 	match stage:
 		Stage.OFFER:
@@ -158,14 +229,6 @@ func restore_progress(saved_stage: Stage, side: int, tracking := "") -> void:
 			giver.last_action = "帮忙"
 			giver.get_node("Bubble").texture = offer_icon
 			objective.text = "还没有接到委托"
-		Stage.CASE_RETURNED:
-			giver.lines = [
-				"你上次帮我找回来的机箱还在这儿。\n我刚想装电脑，打开另一个纸箱一看……",
-				"这箱也漏了。\n能帮我找回另外七件，装好再交给我吗？",
-			]
-			giver.last_action = "帮忙"
-			giver.get_node("Bubble").texture = offer_icon
-			objective.text = "回路口问问罐神"
 		Stage.SEARCH:
 			giver.lines = ["我把今天去过的地方写在清单上了。\n放你背包里了，按 B 就能看。"]
 			guide.lines = ["他刚才还特意让我捏了捏他的胳膊。\n要找显卡的话，我在西边的帐篷旁见过。"]

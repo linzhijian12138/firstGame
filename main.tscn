@@ -17,6 +17,10 @@
 [ext_resource type="PackedScene" path="res://house.tscn" id="13_house"]
 [ext_resource type="Script" path="res://follow.gd" id="14_follow"]
 [ext_resource type="Script" path="res://life.gd" id="15_life"]
+[ext_resource type="Script" path="res://clinic/quest.gd" id="16_clinic"]
+[ext_resource type="PackedScene" path="res://use_point.tscn" id="17_door"]
+[ext_resource type="Script" path="res://lvti/actor.gd" id="18_lvti"]
+[ext_resource type="Script" path="res://lvti/video_message.gd" id="19_video"]
 
 [sub_resource type="CapsuleShape2D" id="Capsule_feet"]
 radius = 10.0
@@ -65,7 +69,7 @@ position = Vector2(352, 312)
 position = Vector2(1536, 332)
 
 [node name="Mainboard" parent="." instance=ExtResource("8_case")]
-position = Vector2(768, 1060)
+position = Vector2(610, 1100)
 item_id = "board"
 
 [node name="Processor" parent="." instance=ExtResource("8_case")]
@@ -77,16 +81,19 @@ position = Vector2(-686, 842)
 item_id = "cooler"
 
 [node name="Memory" parent="." instance=ExtResource("8_case")]
-position = Vector2(1700, -320)
+position = Vector2(768, 1024)
 item_id = "ram"
 
 [node name="GraphicsCard" parent="." instance=ExtResource("8_case")]
 position = Vector2(-760, 290)
 item_id = "gpu"
 
-[node name="SolidStateDrive" parent="." instance=ExtResource("8_case")]
-position = Vector2(-288, 408)
-item_id = "ssd"
+[node name="Lvti" parent="." instance=ExtResource("17_door")]
+position = Vector2(-374, 448)
+collision_layer = 5
+script = ExtResource("18_lvti")
+action = "驴踢"
+hint_offset = Vector2(0, -154)
 
 [node name="PowerSupply" parent="." instance=ExtResource("8_case")]
 position = Vector2(1480, 1000)
@@ -134,6 +141,22 @@ quest = NodePath("../CaseQuest")
 
 [node name="Life" type="Node" parent="."]
 script = ExtResource("15_life")
+
+[node name="ClinicDoor" parent="." instance=ExtResource("17_door")]
+position = Vector2(486, 1081)
+action = "诊所"
+hint_offset = Vector2(0, -114)
+front_only = true
+
+[node name="Clinic" type="CanvasLayer" parent="."]
+layer = 23
+visible = false
+script = ExtResource("16_clinic")
+
+[node name="VideoMessage" type="CanvasLayer" parent="."]
+layer = 24
+visible = false
+script = ExtResource("19_video")
 
 [node name="SaveGame" parent="." node_paths=PackedStringArray("player", "quest", "bounds", "house") instance=ExtResource("10_save")]
 player = NodePath("../Player")

@@ -6,8 +6,8 @@ const SaveMenu = preload("res://save_menu.gd")
 const Inventory = preload("res://inventory.gd")
 const ComputerBuild = preload("res://computer_build.gd")
 const House = preload("res://house.gd")
-const SAVE_PATH := "user://save.json"
-const VERSION := 3
+const SAVE_PATH := preload("res://travel.gd").SAVE_PATH
+const VERSION := 4
 const SAVE_INTERVAL := 1.0
 
 @export var player: Player
@@ -23,7 +23,6 @@ var starting_state: Dictionary
 var previous_position: Vector2
 var walking_time := 0.0
 var unreadable := false
-var migration := false
 
 
 func _ready() -> void:
@@ -42,10 +41,6 @@ func _ready() -> void:
 
 	var json := JSON.new()
 	var result := json.parse(FileAccess.get_file_as_string(SAVE_PATH))
-	if result == OK and json.data is Dictionary:
-		# JSON 的数字会按浮点数读取，不能用整型数组的 in 来判断旧版本。
-		migration = typeof(json.data.get("version")) in [TYPE_INT,TYPE_FLOAT] and json.data.version < VERSION
-		_upgrade_old_save(json.data)
 	if result != OK or not _valid(json.data):
 		# 保留无法识别的文件，避免自动存档覆盖旧版本或损坏的进度。
 		unreadable = true
@@ -72,30 +67,9 @@ func _snapshot() -> Dictionary:
 		"items": quest.inventory.items.duplicate(),
 		"installed": quest.inventory.build.installed.duplicate(),
 		"tracked": quest.tracked,
+		"clinic": quest.clinic_step,
+		"video_watched": quest.video_watched,
 	}
-
-
-func _upgrade_old_save(data: Dictionary) -> void:
-	if typeof(data.get("version")) not in [TYPE_INT, TYPE_FLOAT]:
-		return
-	if data.version == 2:
-		# v2 的装机清单和户型数据保持原样，生活数据缺省时由 Life 初始化。
-		data.version = VERSION
-		return
-	if data.version != 1:
-		return
-	if data.get("case_stage") not in ["OFFER", "SEARCH", "CARRY", "DONE"]:
-		return
-	data.version = VERSION
-	data.items = []
-	data.tracked = ""
-	match data.case_stage:
-		"CARRY":
-			# 第 12 课拿到的是空机箱，还没有其他配件。
-			data.items.append("case")
-			data.case_stage = "SEARCH"
-		"DONE":
-			data.case_stage = "CASE_RETURNED"
 
 
 func _valid(data: Variant) -> bool:
@@ -126,10 +100,22 @@ func _valid(data: Variant) -> bool:
 
 
 func _valid_inventory(data: Dictionary) -> bool:
+	if not data.get("video_watched", false) is bool:
+		return false
+	if data.case_stage == "OFFER" and data.get("video_watched", false):
+		return false
+	var clinic: Variant = data.get("clinic")
+	if typeof(clinic) not in [TYPE_FLOAT, TYPE_INT] or not is_finite(clinic) or clinic != int(clinic) or clinic < 0 or clinic > CaseQuest.BURIED:
+		return false
+	if clinic > 0 and clinic < CaseQuest.BURIED and data.case_stage != "SEARCH":
+		return false
 	if not data.get("items") is Array or not data.get("tracked") is String:
 		return false
 	var items: Array = data.items
-	# 早期第 13 课的存档没有 installed 字段，可以从空机箱开始。
+	if data.case_stage == "OFFER" and clinic != 0:
+		return false
+	if (data.case_stage in ["READY", "CARRY", "DONE"] or "ram" in items) and clinic != CaseQuest.BURIED:
+		return false
 	var build := ComputerBuild.new()
 	if not build.load_partial(data.get("installed", [])):
 		return false
@@ -155,8 +141,10 @@ func _restore(data: Dictionary) -> void:
 	life.restore(data.get("life", {}))
 	quest.inventory.items.assign(data.items)
 	quest.inventory.build.load_partial(data.get("installed", []))
+	quest.clinic_step = int(data.clinic)
+	quest.video_watched = data.get("video_watched", false)
 	quest.restore_progress(CaseQuest.Stage[data.case_stage], int(data.case_side), data.tracked)
-	# 老存档没有房间信息，默认在村里。先恢复任务，才能判断桌上有没有主机。
+	# 先恢复任务，再根据任务阶段决定卧室里的电脑状态。
 	house.computer_on = data.get("computer_on", false)
 	house.switches = data.get("switches", {}).duplicate()
 	house.set_room(data.get("indoors", false))
@@ -178,11 +166,6 @@ func _backup() -> bool:
 	return not FileAccess.file_exists(name) and DirAccess.copy_absolute(SAVE_PATH,name) == OK
 
 func _write(data: Dictionary) -> bool:
-	# 升级只备份一次。备份失败时绝不覆盖旧文件。
-	if migration:
-		if not _backup():
-			return false
-		migration = false
 	# 先写临时文件，写完再替换正式存档。
 	var temp_path := SAVE_PATH + ".tmp"
 	var file := FileAccess.open(temp_path, FileAccess.WRITE)

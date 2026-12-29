@@ -41,6 +41,8 @@ func _ready() -> void:
 	process_mode = PROCESS_MODE_PAUSABLE
 	people = [quest.giver, quest.guide]
 	routes = [Roads.new(false,people),Roads.new(true,people)]
+	var lvti = quest.lvti
+	routes[0].reserve_walk(lvti.home + lvti.WALK[0], lvti.home + lvti.WALK[1], 46.0)
 	for index in 2:
 		var npc = people[index]
 		npc.dialogue_completed.connect(_complete.bind(index))
@@ -229,7 +231,7 @@ func _prepare(i: int) -> void:
 	offered_day = life.clock.day
 	var npc = people[i]
 	# 接取和交付装机任务的原始对白与确认按钮始终优先。
-	if i == 0 and quest.stage in [quest.Stage.OFFER,quest.Stage.CASE_RETURNED,quest.Stage.CARRY]:
+	if i == 0 and quest.stage in [quest.Stage.OFFER,quest.Stage.CARRY]:
 		return
 	npc.last_action = "再见"
 	var words: Array[String] = []

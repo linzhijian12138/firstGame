@@ -171,7 +171,7 @@ func _close() -> void:
 			child.queue_free()
 
 func archive_save() -> bool:
-	var source := "user://save.json"
+	var source := Travel.SAVE_PATH
 	if not FileAccess.file_exists(source):
 		return true
 	var name := "user://backup-%d-%d.json" % [Time.get_unix_time_from_system(),Time.get_ticks_usec()]

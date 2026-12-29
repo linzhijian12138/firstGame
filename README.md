@@ -1,8 +1,12 @@
-# 松风小筑 · MyFirstGame
+# 松风小筑 · MyFirstGame 1.1.0
 
 一款用 Godot 4.7.2 制作的 45 度等距像素生活游戏。村口的罐神把一箱电脑配件撒了一路。你可以沿路找回它们，亲手组装一台白色海景房主机，也可以先回蓝顶屋做顿饭，等他散步回来。
 
-![客厅里的罐神](docs/screenshots/living.png)
+**新任务《问个路》**　听说干医生早上见过一根内存条。推开诊所的门，他正满头大汗地往外拖行李箱。
+
+**驴踢发来一条视频**　他在西边路牌旁捡了块固态硬盘。想拿到手，得先看完他发的视频，给他点个赞。
+
+![抬着箱子走上后山](docs/screenshots/ridge.png)
 
 ## 开始第一天
 
@@ -30,7 +34,29 @@
 3. 在任务背包开始装机。机箱已经摆好，拖动其他七件到插槽。先装主板或电源，散热器要装在处理器上。鼠标右键可以放回手中的配件。
 4. 完成后把主机交给罐神。回到卧室 A 开机，坐到电脑椅上按空格，花 45 个游戏分钟整理文件并领取牛奶。任务完成后仍可从背包进入装机练习。
 
+### 固态硬盘 · 驴踢的视频
+
+接下罐神的委托，按 B 选固态硬盘，按 E 追踪。驴踢就在橙色帐篷东边的路牌旁，白头发、红帽子，手里捧着手机。两个配件任务可以按任意顺序做。
+
+![驴踢的手机](docs/screenshots/lvti.png)
+
+靠近他按 E，再按 E 或点击封面播放。视频约 13 秒，按 E 暂停或继续，M 切换静音，Esc 收起手机。中途离开要从头播放。播完后按 E 或点红心，驴踢会把固态硬盘交给你。看完忘了点赞，下次回来可以直接补赞。重看不会再给一块。
+
+视频随游戏保存在本地。点赞只改变游戏内的任务进度，不会登录或访问外部平台。
+
+### 内存条 · 问个路
+
+接下罐神的委托后，跟着箭头去村南。水井旁有座带十字招牌的红顶诊所，在门口按 E。对话里可以按 1、2 或点击选项。没想好就先回村，之后还能进去。
+
+![干医生开出的条件](docs/screenshots/clinic.png)
+
+选「搭把手」，用 WASD 或方向键控制两个人抬箱子。黄光扫到队伍，警戒条就会上升。离开光圈能让它降下来，涨满会回到这一段的起点。小旗会自动记录进度。按 Esc 可以歇一会儿，也能先回村，下次到诊所接着走。
+
+走到山路尽头的金圈里，按住 E 直到进度条走完。埋好箱子就算完成《问个路》。听完干医生的提示，回村找内存条，靠近按 E 翻找。忘了位置就按 B 查看内存条那一格。
+
 ## 在家里过一天
+
+![客厅里的罐神](docs/screenshots/living.png)
 
 住宅保留 28 个命名区域，包括四间卧室、六间卫生间、五个阳台、客餐厅、厨房、洗衣房和储物空间。按 E 坐下或躺下，再按 E 起身。坐下能恢复体力，睡觉能跳到早上七点。洗手、洗澡和使用毛巾会提高清洁度。床头灯、电视和电脑开关会写入存档。
 
@@ -55,9 +81,7 @@
 
 ## 存档和版本
 
-Windows 存档目录为 `%APPDATA%\Godot\app_userdata\MyFirstGame\`。进度写入 `save.json`，音量和窗口偏好写入 `preferences.cfg`。当前为单存档，存档格式版本 3。读取旧版后首次写入前会保留一份原文件。新游戏和重置也会备份，文件名以 `backup-` 开头。检测到损坏或未知版本时会暂停自动保存。
-
-v1 的空机箱进度会转为继续找配件。v2 保留已装部件和追踪目标。旧户型坐标不适用于新住宅时，人物会回到门厅。恢复备份前请关闭游戏并另存整个目录。
+Windows 存档目录为 `%APPDATA%\Godot\app_userdata\MyFirstGame\`。本版使用独立进度 `save_hill.json`（格式 4），第一次玩请选择「新游戏」。旧版 `save.json` 保留在原处。音量和窗口偏好写入 `preferences.cfg`。开始新游戏和重置时会备份当前进度，文件名以 `backup-` 开头。检测到损坏或未知版本时会暂停自动保存。
 
 ## 从源码学习
 
@@ -68,17 +92,20 @@ v1 的空机箱进度会转为继续找配件。v2 保留已装部件和追踪�
 | `day_cycle.gd`、`wellbeing.gd`、`life.gd` | 时间、状态消耗、背包和储物 |
 | `cooking.gd`、`assembly_game.gd` | 烹饪判定、装机拖放和分步结算 |
 | `neighbours.gd`、`paths.gd` | 作息、寻路、委托和好感 |
-| `save_game.gd`、`settings.gd` | 存档升级、读写保护、音量和窗口设置 |
+| `clinic/quest.gd`、`clinic/route.gd` | 对话分支、探头判定、检查点和任务结算 |
+| `clinic/stage.gd`、`clinic/hud.gd` | 八方向抬箱动画、像素镜头和警戒条 |
+| `lvti/actor.gd`、`lvti/video_message.gd` | 八方向走动、手机界面、播放结束信号和点赞 |
+| `save_game.gd`、`settings.gd` | 自动保存、读写保护、音量和窗口设置 |
 
-[验收记录](docs/TESTING.md)列出了回归用例和运行方法。[更新日志](CHANGELOG.md)按课程整理了 V1.0 的改动。
+[验收记录](docs/TESTING.md)列出了回归用例和运行方法。[更新日志](CHANGELOG.md)记录了各版本的改动。
 
 安装匹配的 Godot 4.7.2 导出模板后，可以在项目根目录执行下列 PowerShell 命令。将第一行替换为本机的 Godot 控制台程序路径。
 
 ```powershell
 $Godot = 'D:\Program Files\Godot\Godot_v4.7.2-stable_win64_console.exe'
-New-Item -ItemType Directory -Path 'dist/MyFirstGame-v1.0.0-win64' -Force | Out-Null
+New-Item -ItemType Directory -Path 'dist/MyFirstGame-v1.1.0-win64' -Force | Out-Null
 & $Godot --headless --path . --import
-& $Godot --headless --path . --export-release 'Windows Desktop' 'dist/MyFirstGame-v1.0.0-win64/MyFirstGame.exe'
+& $Godot --headless --path . --export-release 'Windows Desktop' 'dist/MyFirstGame-v1.1.0-win64/MyFirstGame.exe'
 ```
 
 发行版把游戏数据嵌入可执行文件。分发时请附上 [Godot 及第三方许可](GODOT-LICENSE.txt)。Windows 构建未进行代码签名。

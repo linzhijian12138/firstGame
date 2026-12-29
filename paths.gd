@@ -28,6 +28,18 @@ func _init(home: bool, villagers: Array) -> void:
 		skip.append(npc.get_rid())
 	query.exclude = skip
 
+func reserve_walk(start: Vector2, finish: Vector2, clearance: float) -> void:
+	# 给在固定范围来回走动的角色留出整条路线，避免只记录启动那一刻的位置。
+	var bounds := Rect2(start,finish-start).abs().grow(clearance)
+	var first := Vector2i((bounds.position/pitch).floor())
+	var last := Vector2i((bounds.end/pitch).ceil())
+	for y in range(first.y,last.y+1):
+		for x in range(first.x,last.x+1):
+			var cell := Vector2i(x,y)
+			var pos := Vector2(cell*pitch)
+			if grid.is_in_boundsv(cell) and pos.distance_to(Geometry2D.get_closest_point_to_segment(pos,start,finish)) <= clearance:
+				grid.set_point_solid(cell)
+
 func scan(space: PhysicsDirectSpaceState2D, room: Node2D) -> void:
 	if ready or (inside and not room):
 		return
@@ -35,6 +47,8 @@ func scan(space: PhysicsDirectSpaceState2D, room: Node2D) -> void:
 	var end := mini(cursor + 2400, region.get_area())
 	for i in range(cursor,end):
 		var cell := region.position + Vector2i(i % region.size.x, floori(i/float(region.size.x)))
+		if grid.is_point_solid(cell):
+			continue
 		var pos := Vector2(cell*pitch)
 		if inside and not Geometry2D.is_point_in_polygon(room.to_local(pos),room.floor_shape.polygon):
 			grid.set_point_solid(cell)

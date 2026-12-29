@@ -32,6 +32,8 @@ func _ready() -> void:
 		$Shadow.scale = Vector2(2, 2)
 		$Shine.position = Vector2(23, -77)
 	set_available(false)
+	if item_id == "ram":
+		$TalkHint/Label.text = "翻找"
 
 
 func set_available(available: bool) -> void:
@@ -45,6 +47,9 @@ func set_available(available: bool) -> void:
 	sprite.animation = &"default"
 	sprite.position.y = -height
 	$Shadow.show()
+	if item_id == "ram":
+		$Shadow.hide()
+		sprite.hide()
 	$Shine.show()
 	show_prompt(false)
 
@@ -68,6 +73,9 @@ func _process(delta: float) -> void:
 	sprite.position.y = -height + roundf(4.0 * sin(phase))
 	$Shine.scale = Vector2.ONE * (2.4 + 0.9 * sin(phase * 1.6))
 	$Shine.visible = not hint.visible
+	if item_id == "ram":
+		# 内存藏在红果丛里，走到面前才闪光。
+		$Shine.visible = player.global_position.distance_to(global_position) < 114
 	if hint.visible and is_instance_valid(player):
 		var relative := player.global_position - global_position
 		var top := -140.0 if item_id == "case" else -112.0

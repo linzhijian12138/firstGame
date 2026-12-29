@@ -5,7 +5,6 @@ const HOME = preload("res://assets/cottage/cottage.png")
 const WOOD = preload("res://assets/tiles/woodland.png")
 const TREES = preload("res://assets/tiles/decorations.png")
 const HERO = preload("res://assets/player.png")
-const SAVE := "user://save.json"
 var elapsed := 0.0
 var saved := false
 var question: Control
@@ -16,7 +15,7 @@ var pointer: Label
 var status: Label
 
 func _ready() -> void:
-	saved = FileAccess.file_exists(SAVE)
+	saved = FileAccess.file_exists(Travel.SAVE_PATH)
 	Travel.indoors = false
 	Settings.air.stream_paused = false
 	Settings._mix()
@@ -37,7 +36,7 @@ func _ready() -> void:
 		buttons.append(btn)
 	pointer = UI.label(self,Rect2(120,248,36,51),"▶",19,UI.GOLD,true)
 	status = UI.label(self,Rect2(73,552,456,42),"↑  ↓  选择      ·      回车确认",18,UI.PAPER,true)
-	UI.label(self,Rect2(1006,590,118,42),"v1.0.0",17,"9dcabb",true)
+	UI.label(self,Rect2(1006,590,118,42),"v" + str(ProjectSettings.get_setting("application/config/version")),17,"9dcabb",true)
 
 func _select(i: int) -> void:
 	if not buttons[i].disabled:

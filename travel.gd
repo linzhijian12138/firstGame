@@ -1,5 +1,8 @@
 extends CanvasLayer
 
+## 当前版本独立进度。标题、自动保存、重置和新游戏共用这个入口。
+const SAVE_PATH := "user://save_hill.json"
+
 ## 常驻的转场层。换房间的那一刻才通知场景和存档。
 signal location_changed
 

@@ -11,7 +11,7 @@ var save
 var item
 var giver
 var fox
-var save_file="user://save.json"
+var save_file="user://save_hill.json"
 var mode=""
 var folder=""
 var count=0
@@ -103,7 +103,8 @@ func navigate(target):
 	while n<queue.size():
 		var tile=queue[n]
 		n+=1
-		if Vector2(tile*16).distance_to(target.global_position)<86:
+		var goal=target.home if target==q.lvti else target.global_position
+		if Vector2(tile*16).distance_to(goal)<(66 if target==q.lvti else 86):
 			dest=tile
 			break
 		for dir in [Vector2i.UP,Vector2i.DOWN,Vector2i.LEFT,Vector2i.RIGHT]:
@@ -344,12 +345,14 @@ func run():
 		"exam": await test_exam()
 		"shared": await test_shared()
 		"end": await test_end()
+		"video_save","video_like","video_load": await test_video_save()
+		"ridge_save","ridge_load","ridge_search": await test_clinic_save()
 		"time": await test_time()
 		"people": await test_people()
 		"food": await test_food()
 		"zooms": await test_zooms()
-		"v1carry","v1done","v2carry","v2done","badjson","badneeds","badfriend","badfuture","badparts": await test_legacy()
-		"save","load","desk","partial": await test_old()
+		"badclinic","badram","carry","done","badjson","badneeds","badfriend","badfuture","badparts": await test_save_guard()
+		"save","load","desk","partial": await test_resume()
 		_: quit(2)
 
 func test_walk():
@@ -499,6 +502,230 @@ func test_exam():
 	quit(1 if failed else 0)
 
 # 模拟键盘走路、鼠标装机、交付和开机。
+# 从主地图的实际交互点进入，不跳过按键和物理检测。
+func clinic_talk(c,decline):
+	tap()
+	await frames(5)
+	check(paused and c.mode==c.Mode.ENTER,"clinic entry")
+	if decline:
+		await frames(190)
+	else:
+		tap()
+	await press_n(5)
+	check(c.mode==c.Mode.WAIT,"doctor hesitates")
+	await frames(90)
+	await press_n(4)
+	check(c.mode==c.Mode.TALK and c.line==9,"deal")
+	if decline:
+		click(924,520)
+	else:
+		tap(KEY_2)
+	check(c.mode==c.Mode.REPLY and clinic_has_line(c,"干医生","嗯。" if decline else "我知道啊。"),"doctor acknowledges the selected answer")
+	await press_n(1)
+	check(c.mode==c.Mode.QUESTION and clinic_has_line(c,"你","啥情况啊？"),"player follows up")
+	await press_n(1)
+	check(c.mode==c.Mode.ASK and clinic_has_line(c,"干医生","他来拔牙，被我不小心给拔死了。赶紧的吧。"),"doctor explains before choice")
+	if decline:
+		click(925,579)
+	else:
+		tap(KEY_1)
+	await frames(4)
+
+func clinic_has_line(c,who,words):
+	var labels=[]
+	for label in c.hud.find_children("*","Label",true,false):
+		labels.append(label.text)
+	return who in labels and words in labels
+
+func test_clinic():
+	var c=main.get_node("Clinic")
+	var door=main.get_node("ClinicDoor")
+	var r=c.route
+	check(q.clinic_step==0 and not q.pickups.ram.visible,"memory locked")
+	q.pickups.ram.pick_up()
+	check("ram" not in inv.items,"locked pickup ignored")
+	await navigate(door)
+	await clinic_talk(c,true)
+	check(not paused and q.clinic_step==0,"decline")
+	await clinic_talk(c,false)
+	check(c.mode==c.Mode.TRAIL and state().clinic==1,"two carriers")
+	if c.mode!=c.Mode.TRAIL:return
+	tap(KEY_B)
+	click(1067,57)
+	var start=r.position
+	await frames(12)
+	check(c.mode==c.Mode.PAUSE and r.position==start and not bag.overlay.visible,"pause")
+	click(451,381)
+	key(KEY_D)
+	await frames(295)
+	check(r.failures==1 and r.position==start and r.release_keys,"caught and reset to first flag")
+	key(KEY_D,false)
+	await frames(2)
+	for i in 3:
+		# 在旗子旁等到探头转开，按键走到下一面旗。第二段从村里重新进入。
+		var period=TAU/(1.03+0.06*i)
+		var departure=[4.93,1.42,0.45][i]
+		for j in 390:
+			if absf(fposmod(r.time,period)-departure)<0.015:break
+			await physics_frame
+		key(KEY_D)
+		for j in 330:
+			await physics_frame
+			if r.checkpoint>i or r.position.x>=795 or r.caught>0:break
+		key(KEY_D,false)
+		await frames(2)
+		print("Hill ",i," pos ",r.position," time ",r.time," step ",q.clinic_step)
+		check(r.caught<=0 and (r.checkpoint>i or r.at_goal()),"walk past beam "+str(i))
+		if r.caught>0:return
+		if i==0:
+			check(state().clinic==2,"first checkpoint written")
+			tap(KEY_ESCAPE)
+			tap(KEY_2)
+			await frames(6)
+			check(not paused and not c.visible and d.speaker==door,"leave at flag")
+			tap()
+			await frames(3)
+			check(paused and c.mode==c.Mode.TRAIL and r.checkpoint==1 and r.position.x==301,"resume at bridge")
+	check(state().clinic==3 and r.at_goal() and not q.pickups.ram.visible,"last flag")
+	key(KEY_E)
+	await frames(38)
+	key(KEY_E,false)
+	await frames(4)
+	check(r.digging==0 and state().clinic==3,"cancel short hold")
+	key(KEY_E)
+	await frames(108)
+	key(KEY_E,false)
+	check(q.clinic_step==4 and state().clinic==4 and c.mode==c.Mode.FINISH,"buried before last line")
+	check(q.pickups.ram.visible and "ram" not in inv.items,"clue only")
+	await press_n(5)
+	check(not paused and not c.visible and q.tracked=="ram","return to village")
+	tap()
+	await frames(5)
+	check(not c.visible and q.clinic_step==4,"cannot restart after burial")
+
+func test_clinic_save():
+	var c=main.get_node("Clinic")
+	if mode=="ridge_save":
+		q.restore_progress(q.Stage.SEARCH,-1,"ram")
+		await step_to(Vector2(475,1134))
+		q.mark_clinic(3)
+		check(state().clinic==3,"saved last flag")
+	elif mode=="ridge_load":
+		check(not save.unreadable and q.clinic_step==3 and not q.pickups.ram.visible,"progress loaded")
+		tap()
+		await frames(6)
+		check(c.visible and c.route.position.x==538 and c.route.checkpoint==2,"continue at flag")
+		tap(KEY_ESCAPE)
+		tap(KEY_2)
+		q.mark_clinic(4)
+		check(state().clinic==4,"saved burial")
+	else:
+		check(q.clinic_step==4 and q.pickups.ram.visible and "ram" not in inv.items,"ready to search after reload")
+		await step_to(Vector2(815,1065))
+		tap()
+		await frames(6)
+		check(state().items==["ram"] and not q.pickups.ram.visible,"search the bush")
+		q.pickups.ram.pick_up()
+		check(inv.items==["ram"],"memory once")
+	print("Clinic checks ",count," failures ",failed)
+	quit(1 if failed else 0)
+
+# 在真实的播放器上测完播信号，包含退出、暂停、重播与跨进程补赞。
+func test_video():
+	var v=main.get_node("VideoMessage")
+	check(not q.pickups.has("ssd"),"SSD removed from road")
+	check(not q.like_video() and "ssd" not in inv.items,"no early reward")
+	q.track("ssd")
+	await frames()
+	check(q.tracked=="ssd" and q.pointer.visible and "驴踢" in q.objective.text,"locate Lvti")
+	await navigate(q.lvti)
+	tap()
+	await frames(3)
+	check(paused and v.mode==v.Mode.COVER and v.like.disabled,"start on cover")
+	if v.mode!=v.Mode.COVER:return
+	check(is_equal_approx(v.movie.get_stream_length(),376.0/29.0),"full video duration")
+	click(701,539)
+	click(315,307)
+	await frames(85)
+	check(v.mode==v.Mode.PLAYING and v.movie.stream_position>1 and v.like.disabled,"start from thumbnail")
+	tap(KEY_M)
+	check(v.muted and v.movie.volume_db<=-70,"muted")
+	tap(KEY_M)
+	tap(KEY_SPACE)
+	var time=v.movie.stream_position
+	await frames(24)
+	check(v.mode==v.Mode.PAUSED and is_equal_approx(time,v.movie.stream_position),"pause")
+	tap(KEY_ESCAPE)
+	await frames(3)
+	check(not paused and not v.visible and not state().video_watched,"no watch on cancel")
+	check(not root.get_node("Settings").music.stream_paused,"restore background")
+	tap()
+	await frames(2)
+	tap()
+	await frames(28)
+	check(v.movie.stream_position<1 and not q.video_watched,"start over on return")
+	v._notification(Node.NOTIFICATION_APPLICATION_FOCUS_OUT)
+	await frames(8)
+	check(v.mode==v.Mode.PAUSED and v.like.disabled,"pause on focus loss")
+	click(675,444)
+	await frames(630)
+	click(710,533)
+	check(v.like.disabled and not q.video_watched and "ssd" not in inv.items,"cannot like before end")
+	await frames(174)
+	check(v.mode==v.Mode.FINISHED and not v.like.disabled and state().video_watched,"end enables like")
+	check("ssd" not in state().items and "赞" in q.clue_for("ssd"),"no automatic reward")
+	click(699,546)
+	await frames(6)
+	check(q.video_liked() and inv.items.count("ssd")==1 and v.mode==v.Mode.REWARDED,"like awards one drive")
+	click(699,546)
+	check(not q.like_video() and inv.items.count("ssd")==1,"cannot duplicate")
+	tap(KEY_ESCAPE)
+	await frames(5)
+	check(not paused and not v.visible and q.stage==q.Stage.READY,"last part can unlock assembly")
+
+func test_video_save():
+	var v=main.get_node("VideoMessage")
+	if mode=="video_save":
+		await step_to(Vector2(-300,493))
+		tap()
+		await frames(4)
+		check(not paused and not v.visible,"no reward before quest")
+		q.restore_progress(q.Stage.SEARCH,-1,"ram")
+		tap()
+		await frames(2)
+		tap()
+		await frames(810)
+		check(q.video_watched and not q.video_liked() and state().tracked=="ssd","watch saved before like")
+		check(q.clinic_step==0 and inv.items.is_empty(),"clinic independent")
+	elif mode=="video_like":
+		check(q.video_watched and not q.video_liked() and not save.unreadable,"restore after watching")
+		tap()
+		await frames()
+		check(v.mode==v.Mode.FINISHED and not v.like.disabled,"ready to like on return")
+		tap()
+		await frames()
+		check(inv.items==["ssd"] and state().items==["ssd"] and not q.pickups.ram.visible,"keyboard like")
+	else:
+		check(q.video_liked() and inv.items==["ssd"],"inventory persisted")
+		tap()
+		await frames()
+		check(v.like.disabled and v.like.text.contains("已赞"),"like persisted")
+		click(637,453)
+		await frames(816)
+		check(v.like.disabled and v.mode==v.Mode.FINISHED,"replay for free")
+		tap(KEY_ESCAPE)
+		await frames()
+		check(not q.like_video() and inv.items==["ssd"],"one reward after replay")
+		tap(KEY_ESCAPE)
+		await frames()
+		m.right_button.pressed.emit()
+		await frames()
+		m.left_button.pressed.emit()
+		await frames(6)
+		check(not q.video_watched and not q.video_liked() and inv.items.is_empty(),"reset clears video")
+	print("Video ",mode," checks ",count," failures ",failed)
+	quit(1 if failed else 0)
+
 func test_end():
 
 	survey()
@@ -508,9 +735,17 @@ func test_end():
 	clear.clear()
 	survey()
 	for id in ["cpu","ram","case","psu","board","cooler","gpu","ssd"]:
-		await navigate(q.pickups[id])
-		tap()
-		await frames(5)
+		if id=="ram":
+			await test_clinic()
+			if failed>0:
+				quit(1)
+				return
+		if id=="ssd":
+			await test_video()
+		else:
+			await navigate(q.pickups[id])
+			tap()
+			await frames(5)
 		if id not in inv.items:
 			check(false,"pickup "+id)
 			quit(1)
@@ -537,6 +772,9 @@ func test_end():
 	tap()
 	await frames()
 	check(not paused,"mouse close")
+	# 驴踢在路边踱步，回程按交谈后的位置重新检查通路。
+	clear.clear()
+	survey()
 	await navigate(giver)
 	await press_n(3)
 	check(q.stage==4 and inv.items.is_empty() and not item.visible,"delivered after walking")
@@ -789,7 +1027,7 @@ func test_zooms():
 	print("Checks ",count," failures ",failed)
 	quit(1 if failed else 0)
 
-func test_legacy():
+func test_save_guard():
 
 	var l=main.get_node("Life")
 	if mode.begins_with("bad"):
@@ -801,16 +1039,11 @@ func test_legacy():
 		check(FileAccess.get_file_as_string(save_file)==raw,"unchanged bad")
 	else:
 		check(not save.unreadable,"readable")
-		var raw=FileAccess.get_file_as_string(save_file)
 		check(save._save(),"save")
-		var files=Array(DirAccess.get_files_at("user://")).filter(func(x):return x.begins_with("backup-"))
-		check(files.size()==1,"backup")
-		check(raw==FileAccess.get_file_as_string("user://"+files[0]),"backup bytes")
-		check(state().version==3 and state().life.stores.bag.apple==2,"upgrade")
-		if mode=="v1carry":check(q.stage==1 and inv.items==["case"],"carry case only")
-		if mode=="v1done":check(q.stage==5,"v1done")
-		if mode=="v2carry":check(q.stage==3 and inv.items==["computer"],"carry PC")
-		if mode=="v2done":check(q.stage==4,"v2 delivered")
+		var raw=FileAccess.get_file_as_string(save_file)
+		check(state().version==4 and state().clinic==4 and state().life.stores.bag.apple==2,"valid state")
+		if mode=="carry":check(q.stage==3 and inv.items==["computer"],"carry PC")
+		if mode=="done":check(q.stage==4,"delivered")
 		l.needs.pick("Market")
 		l.clock.total=2381
 		l.neighbours.friends[0].bond=26
@@ -822,11 +1055,15 @@ func test_legacy():
 		await frames(8)
 		check(q.stage==0 and p.global_position==Vector2(576,364) and not paused,"reset")
 		check(not l.stores.bag.has("rice") and l.clock.day==0 and l.neighbours.friends[0].bond==0,"life reset")
-		check(state().items.is_empty() and state().life.harvest.is_empty(),"reset data")
-	print("old checks ",count," failures ",failed)
+		check(state().items.is_empty() and state().life.harvest.is_empty() and state().clinic==0,"reset data")
+		var files=Array(DirAccess.get_files_at("user://")).filter(func(x):return x.begins_with("backup-"))
+		check(files.size()==1,"backup")
+		var backed=JSON.parse_string(FileAccess.get_file_as_string("user://"+files[0]))
+		check(backed.case_stage==JSON.parse_string(raw).case_stage and backed.clinic==4,"preserve progress before reset")
+	print("Save checks ",count," failures ",failed)
 	quit(1 if failed else 0)
 
-func test_old():
+func test_resume():
 
 	if not t.indoors:
 		await step_to(Vector2(475,213))

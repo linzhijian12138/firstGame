@@ -57,8 +57,8 @@ func _process(delta: float) -> void:
 
 func _on_accepted() -> void:
 	$Toast/Icon.texture = Inventory.icon("bag")
-	$Toast/Text.text = "按 B 查看配件线索"
-	toast_time = 1.6
+	$Toast/Text.text = "干医生好像见过内存条"
+	toast_time = 3.0
 
 
 func _on_collected(id: String) -> void:
@@ -177,7 +177,7 @@ func _refresh() -> void:
 
 func _update_detail() -> void:
 	match quest.stage:
-		Quest.Stage.OFFER, Quest.Stage.CASE_RETURNED:
+		Quest.Stage.OFFER:
 			_detail("bag", "还没接到委托", "去路口找悲伤的罐神，\n他好像丢了什么东西。", "返回地图")
 		Quest.Stage.SEARCH:
 			var id: String = Inventory.PARTS[selected]
@@ -186,7 +186,7 @@ func _update_detail() -> void:
 				_detail(id, part.name + "  ·  已找到", part.info, "查看缺件")
 			else:
 				var caption := "取消追踪" if id == quest.tracked else "追踪配件"
-				_detail(id, part.name + "  ·  未找到", part.clue, caption)
+				_detail(id, part.name + "  ·  未找到", quest.clue_for(id), caption)
 		Quest.Stage.READY:
 			if selected < 0:
 				var count := inventory.build.installed.size()
