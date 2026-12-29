@@ -1,14 +1,25 @@
-# 松风小筑 1.3.0 · 下班前最后一位
+# 松风擂台与松风小筑 1.3.1
 
-**[下载 Windows 64 位免安装包 · 48.74 MiB](https://github.com/linzhijian12138/firstGame/raw/refs/heads/downloads/MyFirstGame-win64.zip)**　[下载 SHA-256 校验文件](https://github.com/linzhijian12138/firstGame/raw/refs/heads/downloads/MyFirstGame-win64.zip.sha256)
+两个版本都支持 Windows 64 位。选一个下载，完整解压到新文件夹即可运行，无需安装 Godot。
 
-解压到新文件夹，双击 `MyFirstGame.exe`。主菜单右下角显示 `v1.3.0`。无需安装 Godot。
+| 想玩什么 | 下载 | 启动程序 | 校验文件 |
+| --- | --- | --- | --- |
+| 只玩格斗 | [松风擂台 · 37.19 MiB](https://github.com/linzhijian12138/firstGame/raw/refs/heads/downloads/SongfengArena-win64.zip) | `SongfengArena.exe` | [SHA-256](https://github.com/linzhijian12138/firstGame/raw/refs/heads/downloads/SongfengArena-win64.zip.sha256) |
+| 探索村庄、完成委托，也能打街机 | [松风小筑 · 51.01 MiB](https://github.com/linzhijian12138/firstGame/raw/refs/heads/downloads/MyFirstGame-win64.zip) | `MyFirstGame.exe` | [SHA-256](https://github.com/linzhijian12138/firstGame/raw/refs/heads/downloads/MyFirstGame-win64.zip.sha256) |
 
-- **F2 → 4 → 连按两次回车**，直接进训练场试干医生对玛茜。按 V 看连招示范，Q 复位，E 或 C 换招。H 查出招表。
-- 干医生有 28 套练习，另外六位各有 8 套。试试第 9 套「门诊三连」，轻拳 J 接中拳 K，再接两次 R。
-- 六格斗气、三格必杀。可以练精防、取消突进、反冲击、残血绝境投。Tab 选假人，B 开判定框，N 定格，M 逐帧。
-- 主菜单练习不影响村庄存档。要替罐神拿回显卡，进村找玛茜打剧情赛。
+![干医生发动绿冲](https://raw.githubusercontent.com/linzhijian12138/firstGame/2f62e503e93ad85ea03c96b57340c81cebedb5f9/docs/screenshots/v131-dash.png)
 
-[操作说明](https://github.com/linzhijian12138/firstGame/blob/2784214dc19f3554e1d12de57974cb8ef1d982c0/操作说明.txt) · [实机截图与测试记录](https://github.com/linzhijian12138/firstGame/blob/2784214dc19f3554e1d12de57974cb8ef1d982c0/docs/TESTING.md) · [本版源码](https://github.com/linzhijian12138/firstGame/tree/2784214dc19f3554e1d12de57974cb8ef1d982c0)
+## 先试一局干医生对玛茜
 
-Windows 程序未签名。下载文件的 SHA-256 为 `bbfea5aa05eaef3505d59b378e5e6d57201209e36715c9de548831ca8001a188`。
+1. 独立版按 **4 → 回车 → 回车** 进训练场。完整版先在标题画面按 **F2**，再按同样的键。
+2. 按 **F3** 练精防、绿冲接近、取消绿冲和反冲击。按住 **K + I** 蓝防，再连点两次前就能绿冲。按 **L + O** 出斗气冲击。
+3. 回到自由训练后，按 **E / C** 选第 24 套「绿冲大连段」，按 **V** 看示范，按 **Q** 复位自己练。按 **H** 查出招表，**F6** 切换 3D 和像素画面。
+
+两个版本共用同一套格斗代码。独立版有自己的设置目录，不改村庄进度。要帮罐神拿回显卡，请在完整版里找玛茜打剧情赛。
+
+[格斗按键](https://github.com/linzhijian12138/firstGame/blob/2f62e503e93ad85ea03c96b57340c81cebedb5f9/街机操作说明.txt) · [完整操作说明](https://github.com/linzhijian12138/firstGame/blob/2f62e503e93ad85ea03c96b57340c81cebedb5f9/操作说明.txt) · [实机截图与验收记录](https://github.com/linzhijian12138/firstGame/blob/2f62e503e93ad85ea03c96b57340c81cebedb5f9/docs/TESTING.md) · [本版源码](https://github.com/linzhijian12138/firstGame/tree/2f62e503e93ad85ea03c96b57340c81cebedb5f9)
+
+两个 Windows 程序都未签名。可用上表的校验文件核对压缩包，解压后可用 `SHA256SUMS.txt` 核对包内文件。
+
+- 松风擂台 ZIP 的 SHA-256 为 `ac07fc1215437d2b7659aace41b0e3f999d7974724047dd3ef3e86a75cb69ba3`。
+- 松风小筑 ZIP 的 SHA-256 为 `6bab957b23cf645079a0acae2e9803e96aff7168db98d434198075d5fa4737ad`。
