@@ -11,7 +11,7 @@ function Invoke-GameCheck([string]$ScriptName, [string]$Mode, [int]$Frames, [str
     $env:LOCALAPPDATA = $env:APPDATA
     $folderPath = Join-Path $env:APPDATA "Godot/app_userdata/MyFirstGame"
     New-Item -ItemType Directory -Path $folderPath -Force | Out-Null
-    if ($Seed) { [IO.File]::WriteAllText((Join-Path $folderPath "save_hill.json"), $Seed) }
+    if ($Seed) { [IO.File]::WriteAllText((Join-Path $folderPath "save_arcade.json"), $Seed) }
     $log = Join-Path $root "$Mode.log"
     $output = & $Godot --headless --path $project --log-file $log --script "res://tests/$ScriptName.gd" --fixed-fps 60 --quit-after $Frames -- $Mode 2>&1
     $code = $LASTEXITCODE
@@ -32,7 +32,9 @@ try {
     Invoke-GameCheck 'suite' 'desk' 2000 '{"version":4,"clinic":4,"x":460,"y":220,"facing":"right","flip_h":true,"items":["case","board","cpu","cooler","ram","gpu","ssd","psu"],"case_side":-1,"case_stage":"READY","tracked":"","installed":["board","cpu","ram"]}' 'desk'
     Invoke-GameCheck 'test_threshold' 'threshold' 2000 '' 'threshold'
     Invoke-GameCheck 'test_occlusion30' '60' 2600 '' '60'
-    Invoke-GameCheck 'suite' 'end' 20000 '' 'end'
+    Invoke-GameCheck 'arcade' 'arcade' 2600 '' 'arcade'
+    Invoke-GameCheck 'arcade' 'arcade_load' 2000 '' 'arcade'
+    Invoke-GameCheck 'suite' 'end' 37000 '' 'end'
     Invoke-GameCheck 'suite' 'ridge_save' 1200 '' 'ridge'
     Invoke-GameCheck 'suite' 'ridge_load' 1200 '' 'ridge'
     Invoke-GameCheck 'suite' 'ridge_search' 1200 '' 'ridge'

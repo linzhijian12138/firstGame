@@ -54,6 +54,7 @@ func _snapshot() -> Dictionary:
 	return {
 		"version": VERSION,
 		"life": life.snapshot(),
+		"errands": $"../Errands".snapshot(),
 		"indoors": Travel.indoors,
 		"home_layout": House.LAYOUT,
 		"computer_on": house.computer_on,
@@ -96,7 +97,7 @@ func _valid(data: Variant) -> bool:
 			return false
 	if not player.sprite.sprite_frames.has_animation("idle_" + data.facing):
 		return false
-	return _valid_inventory(data) and life.valid(data.get("life", {}))
+	return $"../Errands".valid(data.get("errands", {})) and _valid_inventory(data) and life.valid(data.get("life", {}))
 
 
 func _valid_inventory(data: Dictionary) -> bool:
@@ -139,6 +140,7 @@ func _valid_inventory(data: Dictionary) -> bool:
 func _restore(data: Dictionary) -> void:
 	var point := Vector2(data.x, data.y)
 	life.restore(data.get("life", {}))
+	$"../Errands".restore(data.get("errands", {}))
 	quest.inventory.items.assign(data.items)
 	quest.inventory.build.load_partial(data.get("installed", []))
 	quest.clinic_step = int(data.clinic)

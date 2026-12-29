@@ -5,10 +5,8 @@ const UI = preload("res://ui.gd")
 const Goods = preload("res://goods.gd")
 # 室内坐标以住宅左上角为原点。到点后先走到门口，过门再在另一张图上规划。
 const START := Vector2(4096,0)
-const HOME := {
-	"起居室": Vector2(2856,960), "吃饭": Vector2(3408,1260),
-	"电脑": Vector2(1872,1668), "睡觉": Vector2(1488,1490)
-}
+const Floor = preload("res://floor_plan.gd")
+const HOME := Floor.DESTINATIONS
 const OUT := {
 	"路口": Vector2(352,312), "巡林": Vector2(784,312),
 	"水井": Vector2(824,988), "河边": Vector2(1380,354),
@@ -117,7 +115,7 @@ func _walk(i: int, delta: float) -> void:
 	var state: Dictionary = agenda[i]
 	var goal := destination(i)
 	var inside := HOME.has(goal)
-	var where: Vector2 = START + HOME[goal] if inside else OUT[goal]
+	var where: Vector2 = START + Floor.project(HOME[goal]) if inside else OUT[goal]
 	if goal == "河边" and i == 1:
 		where += Vector2(240, -80)
 	var map = routes[int(inside)]
@@ -189,7 +187,7 @@ func _walk(i: int, delta: float) -> void:
 func _enter(npc: Node2D, state: Dictionary, inside: bool) -> void:
 	state.here = inside
 	state.route = PackedVector2Array()
-	npc.position = START + Vector2(4044,1290) if inside else house.doorstep.global_position
+	npc.position = START + Floor.project(Floor.ENTRY) if inside else house.doorstep.global_position
 	npc.stop_pose()
 
 func _arrive(npc: Node2D, state: Dictionary) -> void:
@@ -238,14 +236,18 @@ func _prepare(i: int) -> void:
 	var goal: String = agenda[i].goal
 	if i == 0:
 		if quest.stage == quest.Stage.SEARCH:
-			words.append("还差哪几样？按 B 翻翻那张清单。\n我把去过的地方都写上了。")
+			if "board" in quest.inventory.items:
+				words.append("床底下？那就是它自己滑进去的。\n我就说我没放那。")
+			else:
+				words.append("昨晚在家拆的主板，拿在手里看了半天。")
+				words.append("落家里了？不可能。我又不傻。")
 		elif quest.stage == quest.Stage.READY:
 			words.append("都找回来了？按 B 装吧。\n说明书？呃……我垫桌脚了。")
 		else:
 			words.append({"电脑":"嘘……就差最后一关。\n这次我真记得存档了。","起居室":"遥控器呢？……哦，我坐着了。","睡觉":"……几点了？有事明早说行不行。","吃饭":"给你留了把椅子。汤还热着呢。","河边":"左边这条锦鲤，是不是比昨天胖了？","水井":"打桶水歇会儿。真重，快赶上那台主机了。"}.get(goal, "早啊。昨晚光顾着看风扇转了。" if life.clock.minute<720 else "刚去池边绕了一圈，鞋都湿了。"))
 	else:
 		if quest.stage == quest.Stage.SEARCH and "gpu" not in quest.inventory.items:
-			words.append("显卡？西边帐篷旁边有块双风扇的。")
+			words.append("显卡？去西边营地找玛茜，他刚把卡插上。")
 		words.append({"蜂箱":"别往前凑，我上回鼻尖挨了一下。","河边":"这俩都叫泡泡！省得我喊两声。","营地":"刚烤的苹果。烫，先放会儿。","帐篷":"呼……帮我把帐篷拉链带上。","松林":"闻见没？下过雨，松针都是香的。"}.get(goal, "早。你帽子上那棵苗又长高了吧？" if life.clock.minute < 720 else "换班啦，待会儿去营地吃饭。"))
 	if goal not in ["睡觉","帐篷"] and (i==1 or quest.stage==quest.Stage.DONE):
 		var day: int = life.clock.day

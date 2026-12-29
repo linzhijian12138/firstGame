@@ -1,7 +1,7 @@
 [gd_scene format=3]
 
 [ext_resource type="Script" path="res://room.gd" id="1_room"]
-[ext_resource type="Texture2D" path="res://assets/cottage/room.png" id="2_room"]
+[ext_resource type="Script" path="res://errands/interior.gd" id="2_room"]
 [ext_resource type="PackedScene" path="res://furnishings.tscn" id="3_props"]
 [ext_resource type="PackedScene" path="res://use_point.tscn" id="4_use"]
 [ext_resource type="Script" path="res://floor_map.gd" id="5_map"]
@@ -16,11 +16,9 @@ b = Vector2(106, 22)
 texture_filter = 1
 script = ExtResource("1_room")
 
-[node name="Interior" type="Sprite2D" parent="."]
+[node name="Interior" type="Node2D" parent="."]
 z_index = -2
-scale = Vector2(3, 3)
-texture = ExtResource("2_room")
-centered = false
+script = ExtResource("2_room")
 
 [node name="Furnishings" parent="." instance=ExtResource("3_props")]
 
@@ -29,61 +27,40 @@ collision_mask = 2
 
 [node name="Floor" type="CollisionPolygon2D" parent="Walls"]
 build_mode = 1
-polygon = PackedVector2Array(2700, 516, 4293, 1311, 3780, 1569, 4293, 1824, 4440, 1752, 5124, 2094, 4518, 2397, 4365, 2319, 4524, 2241, 4155, 2055, 4005, 2130, 3330, 1794, 2424, 2247, 1956, 2013, 1812, 2085, 1461, 1908, 1386, 1947, 708, 1608, 1329, 1296, 1548, 1407, 2331, 1014, 2016, 858)
+polygon = PackedVector2Array(2466.0, 633.0, 2702.25, 751.125, 2792.25, 706.125, 3478.5, 1049.25, 3568.5, 1004.25, 3964.5, 1202.25, 3991.5, 1188.75, 4261.5, 1323.75, 3222.0, 1843.5, 1633.5, 1049.25)
 
 [node name="Camera2D" type="Camera2D" parent="."]
-position = Vector2(4044, 1186)
+position = Vector2(3249, 1715)
 process_callback = 0
 script = ExtResource("7_camera")
 inside = true
 
 [node name="Entry" type="Marker2D" parent="."]
-position = Vector2(4044, 1290)
+position = Vector2(3249, 1715)
 
 [node name="Exit" parent="." instance=ExtResource("4_use")]
-position = Vector2(4188, 1356)
+position = Vector2(3337, 1759)
 action = "出门"
 hint_offset = Vector2(-15, -170)
 marker = true
 
-[node name="SideExit" parent="." instance=ExtResource("4_use")]
-position = Vector2(4542, 1809)
-action = "出门"
-hint_offset = Vector2(30, -158)
-marker = true
-
 [node name="Switch" parent="." instance=ExtResource("4_use")]
-position = Vector2(1872, 1629)
+position = Vector2(2450, 1116)
 action = "开机"
 hint_offset = Vector2(148, -207)
 
 [node name="Television" parent="." instance=ExtResource("4_use")]
-position = Vector2(3258, 891)
+position = Vector2(3105, 952)
 action = "打开"
 hint_offset = Vector2(0, -207)
 
 [node name="Stove" parent="." instance=ExtResource("4_use")]
-position = Vector2(4026, 1812)
+position = Vector2(2889, 1560)
 action = "做饭"
 hint_offset = Vector2(95, -168)
 
 [node name="LightA" parent="." instance=ExtResource("4_use")]
-position = Vector2(1416, 1578)
-action = "关灯"
-hint_offset = Vector2(-87, -160)
-
-[node name="LightB" parent="." instance=ExtResource("4_use")]
-position = Vector2(2754, 1872)
-action = "关灯"
-hint_offset = Vector2(-87, -160)
-
-[node name="LightC" parent="." instance=ExtResource("4_use")]
-position = Vector2(1971, 1317)
-action = "关灯"
-hint_offset = Vector2(-87, -160)
-
-[node name="LightD" parent="." instance=ExtResource("4_use")]
-position = Vector2(3114, 1632)
+position = Vector2(2120, 921)
 action = "关灯"
 hint_offset = Vector2(-87, -160)
 

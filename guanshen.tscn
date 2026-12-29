@@ -80,7 +80,7 @@ animations = [{
 speaker_name = "悲伤的罐神"
 portrait = ExtResource("3_face")
 last_action = "帮忙"
-lines = Array[String](["喂，你有没有看见一个白色机箱？\n两边全是玻璃，传说里的海景房。", "我抱着一箱配件绕了村子一圈，越走越轻。\n我还以为昨天那三个俯卧撑没白做。", "你看，这纸箱连底都没了。\n能帮我把八样配件找齐，装好再带回来吗？"])
+lines = Array[String](["喂，你有没有看见一个白色机箱？\n两边全是玻璃，传说里的海景房。", "我抱着一箱配件绕了村子一圈，越走越轻。\n我还以为昨天那三个俯卧撑没白做。", "主板昨晚还在卧室拆的。落家里了？不可能。\n帮我把八样找齐，装好带回来呗。"])
 
 [node name="AnimatedSprite2D" parent="." index="1"]
 position = Vector2(0, -52)

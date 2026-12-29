@@ -14,8 +14,7 @@ func _ready() -> void:
 	var host := get_parent()
 	target = host.player if inside else host
 	if inside:
-		var floor_art: Sprite2D = host.get_node("Interior")
-		bounds = Rect2(floor_art.global_position, floor_art.texture.get_size() * floor_art.scale)
+		bounds = Rect2(host.global_position + Vector2(420,-450), Vector2(4560,3120))
 	else:
 		bounds = Rect2(limit_left, limit_top, limit_right - limit_left, limit_bottom - limit_top)
 	position_smoothing_enabled = false

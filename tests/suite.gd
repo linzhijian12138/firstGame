@@ -11,7 +11,7 @@ var save
 var item
 var giver
 var fox
-var save_file="user://save_hill.json"
+var save_file="user://save_arcade.json"
 var mode=""
 var folder=""
 var count=0
@@ -104,7 +104,9 @@ func navigate(target):
 		var tile=queue[n]
 		n+=1
 		var goal=target.home if target==q.lvti else target.global_position
-		if Vector2(tile*16).distance_to(goal)<(66 if target==q.lvti else 86):
+		if target.name.begins_with("Stop_") and target.name!="Stop_shop":
+			goal=main.get_node("Errands").SPOTS[str(target.name).trim_prefix("Stop_")][1]
+		if Vector2(tile*16).distance_to(goal)<(63 if target==q.lvti or target.name.begins_with("Stop_") else 86):
 			dest=tile
 			break
 		for dir in [Vector2i.UP,Vector2i.DOWN,Vector2i.LEFT,Vector2i.RIGHT]:
@@ -194,7 +196,7 @@ func home_nav(target):
 	while n<queue.size():
 		var tile=queue[n]
 		n+=1
-		if Vector2(tile*12).distance_to(target.global_position)<71 and target.can_reach(Vector2(tile*12)):
+		if target.distance_to_surface(Vector2(tile*12))<(38 if target.name=="Switch" else 63) and target.can_reach(Vector2(tile*12)):
 			dest=tile
 			break
 		for dir in [Vector2i.UP,Vector2i.DOWN,Vector2i.LEFT,Vector2i.RIGHT]:
@@ -384,9 +386,9 @@ func test_walk():
 	for a in room.Plan.ROOMS:
 		check(found.has(a[0]),"accessible "+a[0])
 
-	for target in ["门厅","储物间 A","餐厅","卫生间 E","客厅","阳台 B","过道 B","卧室 C","衣帽间 B","卫生间 C","卧室 D","卫生间 D","阳台 C","阳台 D","卧室 B","卫生间 B","卧室 A","阳台 A","过道 A","衣帽间 A","卫生间 A","厨房","过道 C","保姆间","储物间 B","卫生间 F","洗衣房","阳台 E"]:
+	for target in ["玄关","餐厅","卫生间","客厅","阳台","卧室","厨房"]:
 		await visit(target)
-	print("visited ",28," rooms movement ticks ",route_length," checks ",count," failures ",failed)
+	print("visited ",7," rooms movement ticks ",route_length," checks ",count," failures ",failed)
 	quit(1 if failed else 0)
 
 func test_exam():
@@ -421,7 +423,7 @@ func test_exam():
 	var life=main.get_node("Life")
 	var a=room.actions
 	var targets=a.spots.duplicate()
-	for name in ["LightA","LightB","LightC","LightD","Switch","Television","Stove","Exit","SideExit"]:
+	for name in ["LightA","Switch","Television","Stove","Exit"]:
 		targets[name]=room.get_node(name)
 	var best={}
 	var score={}
@@ -436,7 +438,7 @@ func test_exam():
 				score[name]=s
 				best[name]=pt
 	for name in targets:
-		if mode.begins_with("pics") and name not in ["Sofa","BedA","Fridge","TubA","GamingChair","ShowerD"]: continue
+		if mode.begins_with("pics") and name not in ["Sofa","BedA","Fridge","TubA","GamingChair","ShowerC"]: continue
 		if not best.has(name):
 			check(false,"inaccessible "+name)
 			continue
@@ -457,7 +459,7 @@ func test_exam():
 				check(false,"miss "+name+" got "+str(d.speaker))
 				continue
 		check(d.speaker==targets[name],"usable "+name)
-		if name in ["Exit","SideExit"]:continue
+		if name in ["Exit"]:continue
 		var last=p.global_position
 		tap()
 		await frames(21)
@@ -740,8 +742,71 @@ func test_end():
 			if failed>0:
 				quit(1)
 				return
+		var hub=main.get_node("Errands")
 		if id=="ssd":
 			await test_video()
+		elif id=="cpu":
+			await navigate(hub.places.cpu)
+			await press_n(5)
+			check(hub.screen=="phone","phone from road")
+			click(1015-73,224)
+			await frames()
+			check(hub.phone.chosen==13,"open portrait")
+			tap()
+			await frames(80)
+			tap(KEY_ESCAPE)
+			await frames()
+		elif id=="psu":
+			await navigate(hub.places.psu)
+			await press_n(7)
+			check(hub.asked and not paused,"got shopping list")
+			await navigate(hub.places.shop)
+			tap()
+			await frames()
+			tap(KEY_2)
+			tap(KEY_2)
+			tap(KEY_ESCAPE)
+			await frames()
+			check(hub.cash==12 and hub.cells[1]==2,"buy two batteries")
+			await navigate(hub.places.psu)
+			await press_n(3)
+			await frames(155)
+			await press_n(3)
+			check(not paused and hub.cells[1]==0,"test mic")
+		elif id=="board":
+			await navigate(h.get_node("Door"))
+			await through(true)
+			clear.clear()
+			home_survey()
+			await home_nav(h.room.actions.spots.BedA)
+			check(hub.near=="BedA","find bed by walking")
+			tap(KEY_F)
+			await press_n(7)
+			await home_nav(h.room.exit)
+			await through(false)
+			clear.clear()
+			survey()
+		elif id=="gpu":
+			await navigate(hub.places.gpu)
+			await press_n(7)
+			check(hub.screen=="game","arcade from road")
+			tap(KEY_D)
+			tap(KEY_D)
+			tap(KEY_1)
+			tap(KEY_ENTER)
+			await frames()
+			var cab=hub.cabinet
+			check(cab.stage=="battle" and cab.mode==0,"story fight")
+			cab.match_data.rng.seed=331
+			for n in 640:
+				if cab.stage!="battle":break
+				var pair=cab.match_data.people
+				tap(KEY_O if abs(pair[0].x-pair[1].x)<172 else KEY_R)
+				await frames(8)
+			check(cab.stage=="result" and cab.match_data.winner==0,"two rounds won")
+			tap()
+			await press_n(5)
+			await frames()
 		else:
 			await navigate(q.pickups[id])
 			tap()
@@ -823,7 +888,7 @@ func test_time():
 		var room=h.room
 		c.total=1440+1310
 		c.refresh()
-		await step_to(h.ROOM_ORIGIN+Vector2(1560,1600))
+		await step_to(sqm(218,483))
 		await frames(30)
 		await shot("warm")
 		room.get_node("LightA").activated.emit()
@@ -915,7 +980,7 @@ func test_food():
 	var v=l.needs.values
 	if mode=="load":
 		check(bag0.has("juice") and not bag0.has("fried") and not bag0.has("soap"),"cooked saved")
-		check(l.needs.harvested.has("Camp") and l.needs.harvested.has("GardenD"),"harvest saved")
+		check(l.needs.harvested.has("Camp") and l.needs.harvested.has("GardenB1"),"harvest saved")
 		check(v[2]>90 and v[1]>95,"rest saved")
 	else:
 		await walk(KEY_S,25)
@@ -984,7 +1049,7 @@ func test_food():
 		check(not bag0.has("fried") and v[0]>45,"ate")
 		tap(KEY_I)
 		await frames()
-		for id in ["GardenD","TubA","BedA"]:
+		for id in ["GardenB1","TubA","BedA"]:
 			a.begin(id)
 			await frames(16)
 			if id=="BedA":tap(KEY_SPACE)
@@ -1015,7 +1080,7 @@ func test_zooms():
 	await through(true,true)
 	room=h.room
 	check(is_equal_approx(room.camera.zoom.x,0.5),"in default")
-	await go(383,809)
+	await go(251,448)
 	for up in [false,false,true,true,true,true,false,false]:
 		await wheel(up)
 		await frames(18)
@@ -1076,15 +1141,15 @@ func test_resume():
 	if mode=="save":
 		check(p.position==room.entry.global_position,"old home relocated")
 		check(room.computer.frame>1,"old power preserved")
-		await click_at(388,129,"Television")
+		await click_at(384,193,"Television")
 		room.get_node("LightA").activated.emit()
 		room.get_node("Stove").activated.emit()
 		await frames()
 		tap(KEY_ESCAPE)
-		await go(377,828)
+		await go(262,465)
 		check(state().switches.Television and not state().switches.LightA,"switches saved")
 	elif mode=="load":
-		check(room.get_node("Navigation/Plan").location=="卧室 A","position loaded")
+		check(room.get_node("Navigation/Plan").location=="卧室","position loaded")
 		check(room.get_node("Furnishings/LampA/Art").frame==0,"lamp off")
 		check(room.get_node("Furnishings/TV/Art").frame==1,"TV on")
 		check(room.get_node("Furnishings/Kitchen/Art").frame==0,"stove reset")
@@ -1104,13 +1169,13 @@ func test_resume():
 		check(root.get_camera_2d()==p.get_node("Camera2D"),"outdoor camera")
 	elif mode=="partial":
 		check(state().tracked=="gpu" and q.stage==1 and inv.items==["cpu","board"],"tracked parts")
-		await go(424,753)
+		await go(316,420)
 		check(d.speaker!=room.power_switch and room.computer.frame==0,"PC locked")
 		if d.speaker==room.power_switch:tap()
 		await frames()
 		check(not h.computer_on and inv.items==["cpu","board"],"no duplication")
-		await go(1078,265)
-		check(d.speaker==room.get_node("SideExit"),"side exit accessible")
+		await go(766,487)
+		check(d.speaker==room.get_node("Exit"),"entry accessible")
 		await through(false)
 		check(not state().indoors and q.tracked=="gpu","tracking remains")
 	elif mode=="desk":
@@ -1129,6 +1194,21 @@ func main_menu() -> void:
 	current_scene=main
 	await frames(35)
 	await shot("home")
+	tap(KEY_F2)
+	await frames()
+	check(main.machine.stage=="menu","arcade from title")
+	tap(KEY_1)
+	check(main.machine.stage=="menu","no story reward from title")
+	tap(KEY_2)
+	tap(KEY_ENTER)
+	tap(KEY_ENTER)
+	await frames()
+	check(main.machine.stage=="battle" and main.machine.mode==1,"free battle from menu")
+	tap(KEY_ESCAPE)
+	main.machine.menu()
+	tap(KEY_ESCAPE)
+	await frames()
+	check(not main.machine and not FileAccess.file_exists(save_file),"return from arcade without creating progress")
 	check(settings.sounds.size()==6,"sounds")
 	if folder!="":
 		check(settings.music.playing,"BGM")
@@ -1204,6 +1284,9 @@ func main_menu() -> void:
 	check(current_scene.name=="Main" and current_scene.get_node("Player").position.distance_to(Vector2(576,364))<2,"new")
 	var files=DirAccess.get_files_at("user://")
 	check(Array(files).any(func(x):return x.begins_with("backup-")),"backup created")
+	settings._stop_audio()
+	await create_timer(0.35,true).timeout
+	await frames(10)
 	print("Menu checks ",count," failures ",failed)
 	quit(1 if failed else 0)
 
@@ -1216,14 +1299,14 @@ func test_shared():
 	await through(true)
 	room=h.room
 	await frames(48)
-	await step_to(h.ROOM_ORIGIN+Vector2(1932,1667))
+	await step_to(sqm(320,409))
 	var previous=d.speaker
 	check(previous==room.power_switch and d.choices.size()>1,"desk priority")
 	tap(KEY_TAB)
 	await frames(3)
 	check(d.speaker!=previous,"cycle target")
-	await step_to(h.ROOM_ORIGIN+Vector2(1980,1710))
-	await step_to(h.ROOM_ORIGIN+Vector2(1932,1667))
+	await step_to(sqm(311,456))
+	await step_to(sqm(320,409))
 	tap()
 	await frames(3)
 	check(h.computer_on,"power")
@@ -1235,7 +1318,7 @@ func test_shared():
 	await frames(126)
 	check(c.total>before+45 and life.stores.bag.get("milk",0)==1,"desk work")
 	check(life.needs.values[1]<energy,"work energy")
-	for target in ["GardenC","Sink"]:
+	for target in ["GardenA1","Sink"]:
 		room.actions.begin(target)
 		await frames(96)
 		check(not d.locked and p.is_physics_processing(),target)

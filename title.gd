@@ -13,6 +13,8 @@ var index := 0
 var loading := false
 var pointer: Label
 var status: Label
+var machine
+var screen: CanvasLayer
 
 func _ready() -> void:
 	saved = FileAccess.file_exists(Travel.SAVE_PATH)
@@ -36,6 +38,7 @@ func _ready() -> void:
 		buttons.append(btn)
 	pointer = UI.label(self,Rect2(120,248,36,51),"▶",19,UI.GOLD,true)
 	status = UI.label(self,Rect2(73,552,456,42),"↑  ↓  选择      ·      回车确认",18,UI.PAPER,true)
+	UI.button(self,Rect2(765,572,222,54),"街机对战     F2",arcade)
 	UI.label(self,Rect2(1006,590,118,42),"v" + str(ProjectSettings.get_setting("application/config/version")),17,"9dcabb",true)
 
 func _select(i: int) -> void:
@@ -43,7 +46,30 @@ func _select(i: int) -> void:
 		index = i
 		pointer.position.y = 248 + index*61
 
+func arcade() -> void:
+	if loading or is_instance_valid(screen) or is_instance_valid(question) or Settings.visible: return
+	screen=CanvasLayer.new()
+	screen.layer=22
+	add_child(screen)
+	var shade:=UI.fill(screen,Rect2(0,0,1152,648),"151321")
+	shade.mouse_filter=Control.MOUSE_FILTER_STOP
+	machine=preload("res://arcade/cabinet.gd").new()
+	screen.add_child(machine)
+	machine.setup(null)
+	machine.exit_requested.connect(func():
+		screen.queue_free()
+		machine=null
+	)
+
 func _input(event: InputEvent) -> void:
+	if machine:
+		if event is InputEventKey and not event.echo:
+			machine.key(event)
+			get_viewport().set_input_as_handled()
+		return
+	if event is InputEventKey and event.pressed and event.keycode==KEY_F2:
+		arcade()
+		return
 	if Settings.visible or loading or event is not InputEventKey or not event.pressed or event.echo:
 		return
 	if is_instance_valid(question):

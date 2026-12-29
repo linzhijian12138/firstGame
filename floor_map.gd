@@ -9,11 +9,7 @@ const PALETTE := {
 	"deck": Color("b3d6a1"), "oak": Color("ffe5a7"), "wood": Color("f6bf77"),
 	"stone": Color("ffe3ae"), "aqua": Color("9fdfde"), "tile": Color("efdac2"),
 }
-const LABEL_AT := {
-	"卧室 A": Vector2(350, 808), "卧室 B": Vector2(715, 664), "卧室 D": Vector2(721, 461),
-	"阳台 A": Vector2(279, 961), "阳台 E": Vector2(1304, 470), "厨房": Vector2(919, 362),
-	"卫生间 A": Vector2(652, 837), "门厅": Vector2(759, 123),
-}
+const LABEL_AT := {"卧室":Vector2(282,446)}
 
 var location := ""
 var here := Vector2.ZERO
@@ -35,7 +31,7 @@ func update_player(point: Vector2) -> void:
 
 
 func _point(x: float, y: float) -> Vector2:
-	return (Vector2(42, 42) + (Vector2(x, y) - Vector2(100, 76)) * 0.61).round()
+	return (Vector2(67, 94) + Vector2(x-100, y-88)).round()
 
 
 func _text(caption: String, at: Vector2, size_px: int, tint: Color) -> void:
@@ -93,8 +89,8 @@ func _draw() -> void:
 	draw_rect(Rect2(851, 205, 253, 85), GREEN)
 	_text("你在这里", Vector2(977, 227), 16, PAPER)
 	_text(location, Vector2(977, 261), 24, GOLD)
-	_text("出门   ·   门厅 / 厨房", Vector2(977, 355), 19, PAPER)
-	_text("电脑   ·   卧室 A", Vector2(977, 398), 19, PAPER)
+	_text("出门   ·   玄关", Vector2(977, 355), 19, PAPER)
+	_text("电脑   ·   卧室", Vector2(977, 398), 19, PAPER)
 	_text("电视   ·   客厅", Vector2(977, 441), 19, PAPER)
 	_text("墙上的缺口可以通行", Vector2(977, 494), 17, GOLD)
 	_text("滚轮切换远近视野", Vector2(977, 531), 17, GOLD)

@@ -11,12 +11,16 @@ config_version=5
 [application]
 
 config/name="MyFirstGame"
-config/version="1.1.0"
+config/version="1.2.0"
 boot_splash/show_image=false
 boot_splash/bg_color=Color(0.094, 0.219, 0.263, 1)
 run/main_scene="res://title.tscn"
 config/features=PackedStringArray("4.7", "GL Compatibility")
 config/icon="res://assets/player.png"
+
+[audio]
+
+general/text_to_speech=true
 
 [autoload]
 

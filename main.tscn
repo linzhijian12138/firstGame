@@ -1,9 +1,11 @@
 [gd_scene format=3]
 
+[ext_resource type="Script" path="res://errands/hub.gd" id="20_hub"]
+
 [ext_resource type="TileSet" uid="uid://c1a0uof23vfje" path="res://assets/tiles/grass.tres" id="map_grass"]
 [ext_resource type="TileSet" uid="uid://6pt4uu84xguk" path="res://assets/tiles/paths.tres" id="map_paths"]
 [ext_resource type="TileSet" uid="uid://cens2i151m271" path="res://assets/tiles/decorations.tres" id="map_decorations"]
-[ext_resource type="SpriteFrames" uid="uid://cqydk8elxufe4" path="res://assets/player_frames.tres" id="2_frames"]
+[ext_resource type="SpriteFrames" path="res://assets/player_frames.tres" id="2_frames"]
 [ext_resource type="Script" uid="uid://f4u81lnavqns" path="res://player.gd" id="3_player"]
 [ext_resource type="Script" uid="uid://ce8j0srbjbmjt" path="res://decorations.gd" id="4_decorations"]
 [ext_resource type="PackedScene" path="res://npc.tscn" id="5_npc"]
@@ -68,14 +70,6 @@ position = Vector2(352, 312)
 [node name="GlassCase" parent="." instance=ExtResource("8_case")]
 position = Vector2(1536, 332)
 
-[node name="Mainboard" parent="." instance=ExtResource("8_case")]
-position = Vector2(610, 1100)
-item_id = "board"
-
-[node name="Processor" parent="." instance=ExtResource("8_case")]
-position = Vector2(240, -282)
-item_id = "cpu"
-
 [node name="Cooler" parent="." instance=ExtResource("8_case")]
 position = Vector2(-686, 842)
 item_id = "cooler"
@@ -84,20 +78,12 @@ item_id = "cooler"
 position = Vector2(768, 1024)
 item_id = "ram"
 
-[node name="GraphicsCard" parent="." instance=ExtResource("8_case")]
-position = Vector2(-760, 290)
-item_id = "gpu"
-
 [node name="Lvti" parent="." instance=ExtResource("17_door")]
 position = Vector2(-374, 448)
 collision_layer = 5
 script = ExtResource("18_lvti")
 action = "驴踢"
 hint_offset = Vector2(0, -154)
-
-[node name="PowerSupply" parent="." instance=ExtResource("8_case")]
-position = Vector2(1480, 1000)
-item_id = "psu"
 
 [node name="CaseQuest" parent="." node_paths=PackedStringArray("giver", "guide", "inventory") instance=ExtResource("9_quest")]
 giver = NodePath("../Guanshen")
@@ -157,6 +143,11 @@ script = ExtResource("16_clinic")
 layer = 24
 visible = false
 script = ExtResource("19_video")
+
+[node name="Errands" type="CanvasLayer" parent="."]
+layer = 25
+visible = false
+script = ExtResource("20_hub")
 
 [node name="SaveGame" parent="." node_paths=PackedStringArray("player", "quest", "bounds", "house") instance=ExtResource("10_save")]
 player = NodePath("../Player")

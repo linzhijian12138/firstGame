@@ -24,17 +24,23 @@ var actions
 
 func _ready() -> void:
 	$Exit.activated.connect(Travel.through_door)
-	$SideExit.activated.connect(Travel.through_door)
-	exit.room_test = _in_room.bind("门厅")
-	$SideExit.room_test = _in_room.bind("厨房")
+	# 门洞直接来自平面图，外沿另有闭合碰撞，站在脚垫上按 E 出门。
+	for w in Plan.WALLS:
+		var wall := CollisionShape2D.new()
+		var line := SegmentShape2D.new()
+		line.a = Plan.project(Vector2(w[0], w[1]))
+		line.b = Plan.project(Vector2(w[2], w[3]))
+		wall.shape = line
+		$Walls.add_child(wall)
+	exit.room_test = _in_room.bind("玄关")
 	power_switch.activated.connect(power_pressed.emit)
-	power_switch.room_test = _in_room.bind("卧室 A")
+	power_switch.room_test = _in_room.bind("卧室")
 	_setup_switch($Television, $Furnishings/TV/Art, "客厅", "打开", "关闭")
 	$Stove.room_test = _in_room.bind("厨房")
 	$Stove.activated.connect(func(): life.cook($Furnishings/Kitchen/Art))
-	for id in ["A", "B", "C", "D"]:
+	for id in ["A"]:
 		_setup_switch(get_node("Light" + id), get_node("Furnishings/Lamp" + id + "/Art"),
-				"卧室 " + id, "开灯", "关灯")
+				"卧室", "开灯", "关灯")
 	for body: StaticBody2D in $Furnishings.get_children():
 		body.add_to_group(&"home_objects")
 	actions = preload("res://home_actions.gd").new()

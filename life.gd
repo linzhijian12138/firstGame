@@ -121,7 +121,7 @@ func help() -> void:
 	var tips := [
 		["WASD  /  方向键","走动，滚动鼠标滚轮拉远或拉近。"],
 		["E  互动","靠近罐神接委托，靠近家具使用。Tab 切换目标。"],
-		["B  任务背包","内存问干医生，固态找驴踢。装机时按 H 看提示。"],
+		["B  任务背包","选配件按 E 追踪。进屋后用 F 翻找，装机按 H。"],
 		["I  生活物品","点击食物进食。井边和营地的菜篮每天都有补给。"],
 		["按住 J  找人","看村民去向。交谈可以接小委托、送东西。"],
 		["按住 M  户型","进蓝顶屋后找房间。主卧有电脑，阳台能采摘。"],
@@ -230,7 +230,7 @@ func _draw_bag(message := "井边有米和牛奶，西边营地有蛋和番茄�
 	UI.clear(view)
 	UI.fill(view, Rect2(0,0,1152,648),"16162bcc")
 	var page := UI.panel(view, Rect2(114,59,924,530))
-	UI.label(page,Rect2(35,18,275,58),"背包   /   生活物品",26,UI.GOLD)
+	UI.label(page,Rect2(35,18,475,58),"生活物品    ¥%d    南孚五号 ×%d" % [$"../Errands".cash,$"../Errands".cells[1]],23,UI.GOLD)
 	UI.button(page,Rect2(561,24,165,48),"装机清单   B",_parts)
 	UI.button(page,Rect2(739,24,153,48),"关闭    I",close)
 	UI.label(page,Rect2(37,78,835,44),"饱腹  %d / 100       体力  %d / 100       清洁  %d / 100" % needs.values,18,UI.MINT)

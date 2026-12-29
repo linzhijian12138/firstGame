@@ -8,7 +8,7 @@ const Room = preload("res://room.gd")
 const INTERIOR = preload("res://room.tscn")
 # 房间放在村子碰撞范围之外。只有进屋时才实例化，玩家和背包始终是同一份。
 const ROOM_ORIGIN := Vector2(4096, 0)
-const LAYOUT := 2
+const LAYOUT := 3
 
 @export var player: Player
 @export var quest: Quest

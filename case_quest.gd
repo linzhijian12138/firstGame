@@ -71,7 +71,7 @@ func _on_conversation_completed() -> void:
 
 
 func _on_part_found(id: String) -> void:
-	if id == "ssd" or (id == "ram" and clinic_step != BURIED):
+	if id not in ["case","cooler","ram"] or (id == "ram" and clinic_step != BURIED):
 		return
 	_collect(id)
 
@@ -136,6 +136,10 @@ func track(id: String) -> void:
 
 
 func clue_for(id: String) -> String:
+	if id == "psu" and $"../Errands".asked:
+		return "南孚五号，买两节。\n便利店在水井东北边。"
+	if id == "board" and $"../Errands".box_seen:
+		return "盒子是空的，床下有张贴纸。\n靠近床按 F 翻找。"
 	if id == "ssd" and video_watched:
 		return "视频看完了，还差一个赞。\n去西边路牌旁找驴踢。"
 	if id == "ram":
@@ -162,14 +166,23 @@ func _process(_delta: float) -> void:
 		return
 	var target: Node2D = giver
 	if stage == Stage.SEARCH:
-		target = lvti if tracked == "ssd" else pickups[tracked]
+		if tracked in ["board","cpu","psu","gpu"]:
+			target = $"../Errands".target(tracked)
+		else:
+			target = lvti if tracked == "ssd" else pickups[tracked]
 	var at_home := giver.global_position.x > 4000 and stage == Stage.CARRY
-	if indoor_exit and not at_home:
+	if indoor_exit and tracked == "board":
+		objective.text = "靠近家具按 F 翻找"
+		pointer.modulate.a = 0.0
+		$Journal/Icon.show()
+	elif indoor_exit and not at_home:
 		target = indoor_exit
 	elif not indoor_exit and at_home:
 		target = get_node("../House/Door")
 	if stage == Stage.CARRY:
 		objective.text = "进蓝顶屋找罐神" if at_home and not indoor_exit else ("出门找罐神" if indoor_exit and not at_home else "交给罐神  ·  按住 J")
+	if tracked == "psu" and not indoor_exit and $"../Errands".asked:
+		objective.text = "回去给大爷送电池" if $"../Errands".cells[1] >= 2 else "便利店买南孚五号"
 	var aim := target.global_position
 	if tracked == "ram" and not indoor_exit:
 		# 医生只给线索。先引导去井边，进入搜索区后让玩家自己辨认灯和果丛。
@@ -197,7 +210,7 @@ func _update_journal() -> void:
 			objective.text = "寻找配件  " + count
 		else:
 			$Journal/Title.text = Inventory.CATALOG[tracked].name + "  " + count
-			objective.text = "从门厅出门" if indoor_exit else Inventory.CATALOG[tracked].place
+			objective.text = "从玄关出门" if indoor_exit else Inventory.CATALOG[tracked].place
 			if tracked == "ssd" and not indoor_exit and video_watched:
 				objective.text = "回驴踢那儿点赞"
 			if tracked == "ram":
@@ -231,7 +244,7 @@ func restore_progress(saved_stage: Stage, side: int, tracking := "") -> void:
 			objective.text = "还没有接到委托"
 		Stage.SEARCH:
 			giver.lines = ["我把今天去过的地方写在清单上了。\n放你背包里了，按 B 就能看。"]
-			guide.lines = ["他刚才还特意让我捏了捏他的胳膊。\n要找显卡的话，我在西边的帐篷旁见过。"]
+			guide.lines = ["他刚才还特意让我捏了捏他的胳膊。\n找显卡？去西边营地问玛茜。"]
 			if "gpu" in inventory.items:
 				guide.lines = guide_lines
 		Stage.READY:

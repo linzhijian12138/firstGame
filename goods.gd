@@ -16,7 +16,7 @@ const LIST := {
 	"soap": ["香皂", "用品", 0, 0],
 	"flower": ["雏菊", "礼物", 0, 0],
 }
-const INITIAL := {"bag": {"apple": 2, "towel": 1}, "Fridge": {"egg": 4, "milk": 3, "tomato": 3, "rice": 4, "herb": 2}, "CoatsA": {"soap": 2}, "Tools": {"flower": 1}}
+const INITIAL := {"bag": {"apple": 2, "towel": 1}, "Fridge": {"egg": 4, "milk": 3, "tomato": 3, "rice": 4, "herb": 2}, "WardrobeC": {"soap": 2}, "Cartons": {"flower": 1}}
 
 static func valid(stock: Variant) -> bool:
 	if not stock is Dictionary:

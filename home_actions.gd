@@ -57,12 +57,12 @@ func _ready() -> void:
 	var sink := POINT.instantiate()
 	sink.name = "Sink"
 	sink.action = "洗手"
-	sink.position = Vector2(3879,1716)
+	sink.position = Plan.project(Vector2(510,497))
 	sink.room_test = room._in_room.bind("厨房")
 	spots.Sink = sink
 	add_child(sink)
 	sink.activated.connect(begin.bind("Sink"))
-	for id in ["Television", "Stove", "Switch", "LightA", "LightB", "LightC", "LightD"]:
+	for id in ["Television", "Stove", "Switch", "LightA"]:
 		room.get_node(id).activated.connect(pulse.bind(id))
 
 func action_for(id: String) -> String:

@@ -8,7 +8,7 @@ const RATE := 1.5
 const START := 480.0
 const POSTS := [Vector2(248, 472), Vector2(920, 120), Vector2(-250, 420), Vector2(435, 840), Vector2(758, 213),
 	Vector2(1000, 1028), Vector2(806, 1125), Vector2(626, 1215)]
-const WINDOWS := [Vector2(436, 76), Vector2(673, 76), Vector2(240, 529), Vector2(975, 304), Vector2(1274, 238)]
+const WINDOWS := [Vector2(330,140),Vector2(575,100),Vector2(748,88)]
 const SKY := [[0,"495388"], [285,"485386"], [366,"ffc892"], [475,"fff7ea"], [585,"ffffff"], [990,"ffffff"], [1090,"ffbb87"], [1150,"bb8791"], [1230,"566195"], [1320,"465389"], [1440,"495388"]]
 var total := START
 var minute: int:
@@ -152,7 +152,7 @@ func _draw() -> void:
 	for p in WINDOWS:
 		var pos: Vector2 = room.global_position + Vector2(2700, 426) + Vector2(p.x - p.y - 24, (p.x+p.y-176)*0.5)*2.25
 		_halo(pos, 225, darkness*0.34, "95cdff")
-	for id in ["A","B","C","D"]:
+	for id in ["A"]:
 		var art: Sprite2D = room.get_node("Furnishings/Lamp" + id + "/Art")
 		if art.frame == 1:
 			var center: Vector2 = art.get_parent().global_position + Vector2(0, -49)

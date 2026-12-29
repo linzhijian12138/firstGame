@@ -6,7 +6,7 @@
 [ext_resource type="Texture2D" uid="uid://i366nfj2rj00" path="res://assets/save/shortcut.png" id="4_shortcut"]
 [ext_resource type="Texture2D" uid="uid://dp0wugpxsrntn" path="res://assets/save/page.png" id="5_page"]
 [ext_resource type="Texture2D" uid="uid://bucpwsxdfygxn" path="res://assets/case_quest/glass_case.png" id="6_case"]
-[ext_resource type="SpriteFrames" uid="uid://cqydk8elxufe4" path="res://assets/player_frames.tres" id="7_hero"]
+[ext_resource type="SpriteFrames" path="res://assets/player_frames.tres" id="7_hero"]
 
 [sub_resource type="AtlasTexture" id="CaseIcon"]
 atlas = ExtResource("6_case")
