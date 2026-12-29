@@ -1,14 +1,14 @@
-# 松风小筑 · MyFirstGame 1.2.0
+# 松风小筑 · MyFirstGame 1.2.1
 
 一款用 Godot 4.7.2 制作的 45 度等距像素生活游戏。村口的罐神把一箱电脑配件撒了一路。你可以沿路找回它们，亲手组装一台白色海景房主机，也可以先回蓝顶屋做顿饭，等他散步回来。
 
 [下载 Windows 64 位免安装包](https://github.com/linzhijian12138/firstGame/raw/refs/heads/downloads/MyFirstGame-win64.zip) · [操作说明](操作说明.txt) · [更新日志](CHANGELOG.md)
 
-下载后解压到新文件夹，双击 `MyFirstGame.exe`，右下角显示 `v1.2.0`。直接按 **F2** 可以试自由对战或本地双人。要替罐神拿回显卡，请选择新游戏进村找玛茜。
+下载后解压到新文件夹，双击 `MyFirstGame.exe`，右下角显示 `v1.2.1`。直接按 **F2** 可以试自由对战或本地双人。要替罐神拿回显卡，进村找玛茜打剧情赛。
 
 ![七位村民的街机选人画面](docs/screenshots/v12-choose.png)
 
-本版采用独立进度，首次进入请选择「新游戏」。原来的 1.1.0 存档保留在原目录。
+从 1.2.0 更新可以直接选「继续游戏」，聊天历史和已领配件都会保留。从 1.1.0 升级时选「新游戏」，旧进度保留在原目录。
 
 ## 开始第一天
 
@@ -53,7 +53,9 @@
 | 固态硬盘 | 西边路牌 | 看完驴踢的视频再点赞 |
 | 内存条 | 井边诊所 | 完成干医生的委托，拿到线索以后回村翻找 |
 
-照片为 24 张虚构成年模特写真。回复、聊天记录和判定全部在本地，不访问系统相册或网络。相册里点图片可放大，Esc 先退回相册，再关闭聊天。
+相册里有 24 张虚构成年模特的室内写真。点相册或聊天记录里的照片看大图，左右方向键或两侧按钮换图，按 E 发送。按 Esc 返回相册，再按一次关闭聊天。照片、聊天记录和任务判定全部在本地，游戏不访问系统相册或网络。
+
+![相册大图预览](docs/screenshots/v121-large.png)
 
 ![龙师傅聊天和相册](docs/screenshots/v12-album.png)
 
@@ -125,7 +127,7 @@
 
 ## 存档和版本
 
-Windows 存档目录为 `%APPDATA%\Godot\app_userdata\MyFirstGame\`。本版使用独立进度 `save_arcade.json`（格式 4），第一次玩请选择「新游戏」。旧版 `save_hill.json` 和 `save.json` 保留在原处。音量和窗口偏好写入 `preferences.cfg`。开始新游戏和重置时会备份当前进度，文件名以 `backup-` 开头。检测到损坏或未知版本时会暂停自动保存。
+Windows 存档目录为 `%APPDATA%\Godot\app_userdata\MyFirstGame\`。1.2 系列使用 `save_arcade.json`（格式 4）。旧版 `save_hill.json` 和 `save.json` 保留在原处。音量和窗口偏好写入 `preferences.cfg`。开始新游戏和重置时会备份当前进度，文件名以 `backup-` 开头。检测到损坏或未知版本时会暂停自动保存。
 
 ## 从源码学习
 
@@ -150,9 +152,9 @@ Windows 存档目录为 `%APPDATA%\Godot\app_userdata\MyFirstGame\`。本版使�
 
 ```powershell
 $Godot = 'D:\Program Files\Godot\Godot_v4.7.2-stable_win64_console.exe'
-New-Item -ItemType Directory -Path 'dist/MyFirstGame-v1.2.0-win64' -Force | Out-Null
+New-Item -ItemType Directory -Path 'dist/MyFirstGame-v1.2.1-win64' -Force | Out-Null
 & $Godot --headless --path . --import
-& $Godot --headless --path . --export-release 'Windows Desktop' 'dist/MyFirstGame-v1.2.0-win64/MyFirstGame.exe'
+& $Godot --headless --path . --export-release 'Windows Desktop' 'dist/MyFirstGame-v1.2.1-win64/MyFirstGame.exe'
 ```
 
 发行版把游戏数据嵌入可执行文件。分发时请附上 [Godot 及第三方许可](GODOT-LICENSE.txt)。Windows 构建未进行代码签名。

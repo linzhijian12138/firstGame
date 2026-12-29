@@ -29,6 +29,53 @@ func tap(code):
 		k.physical_keycode=code
 		Input.parse_input_event(k)
 		Input.flush_buffered_events()
+func click_photo(x,y):
+	var pointer=InputEventMouseMotion.new()
+	pointer.position=Vector2(x,y)
+	pointer.global_position=pointer.position
+	root.push_input(pointer,true)
+	for press in [true,false]:
+		var btn=InputEventMouseButton.new()
+		btn.button_index=MOUSE_BUTTON_LEFT
+		btn.position=pointer.position
+		btn.global_position=btn.position
+		btn.pressed=press
+		root.push_input(btn,true)
+
+func check_gallery(phone):
+	check(phone.photos.size()==24,"six sheets loaded")
+	var seen={}
+	for id in phone.ORDER:
+		var tex=phone.photos[id]
+		var key=[tex.atlas.resource_path,tex.region.position]
+		check(not seen.has(key) and tex.get_size()==Vector2(756,504) and
+			Rect2(Vector2.ZERO,tex.atlas.get_size()).encloses(tex.region),"unique 3:2 tile "+str(id))
+		seen[key]=true
+	await shot("gallery")
+	click_photo(597,122)
+	await frames()
+	check(phone.chosen==phone.ORDER[0],"thumbnail opens large photo")
+	await shot("first")
+	tap(KEY_LEFT)
+	check(phone.chosen==phone.ORDER.back(),"first wraps to last")
+	tap(KEY_RIGHT)
+	check(phone.chosen==phone.ORDER[0],"last wraps to first")
+	click_photo(1010,286)
+	await frames()
+	check(phone.chosen==phone.ORDER[1],"next by mouse")
+	click_photo(145,290)
+	await frames()
+	check(phone.chosen==phone.ORDER[0],"previous by mouse")
+	tap(KEY_ESCAPE)
+	await frames()
+	click_photo(592,465)
+	await frames()
+	check(phone.chosen==12 and phone.reply(phone.ORDER[0])!="原图","album order preserved")
+	await shot("large")
+	tap(KEY_ESCAPE)
+	await frames()
+	check(phone.chosen==-1 and hub.screen=="phone" and hub.history.is_empty(),"preview never sends")
+
 func run():
 	if not ProjectSettings.globalize_path("user://").contains("/check/save-"):
 		quit(3)
@@ -68,6 +115,7 @@ func run():
 	hub.open_phone()
 	var phone=hub.phone
 	check(phone.AGES.size()==24 and phone.ORDER.size()==24,"24 cards")
+	await check_gallery(phone)
 	for id in 24:
 		var ans=phone.reply(id)
 		check(ans in ["太小","太老","小了","原图"],"known response")
@@ -75,10 +123,18 @@ func run():
 		phone.preview(id)
 		if id==13: await shot("preview")
 		phone.send()
+		tap(KEY_RIGHT)
+		check(phone.chosen==id and phone.typing,"ignore navigation in flight")
 		await frames(82)
 		check(not phone.typing and hub.history.back()==id,"sent "+str(id))
 		check(quest.inventory.items.has("cpu")== (id==13),"photo gate")
 	await shot("album")
+	click_photo(405,442)
+	await frames()
+	check(phone.chosen==13,"view sent image in chat")
+	tap(KEY_ESCAPE)
+	await frames()
+	check(hub.history==[0,4,8,13] and phone.chosen==-1,"history intact")
 	tap(KEY_ESCAPE)
 	await frames()
 	hub.visit("psu")
