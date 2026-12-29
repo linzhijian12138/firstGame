@@ -46,6 +46,10 @@ func _physics_process(_delta: float) -> void:
 
 
 func _distance_squared(target: StaticBody2D) -> float:
+	if target is UsePoint and target.name == "Switch":
+		# 显示器比椅背更靠后。站在桌旁时优先触及开关，坐椅前方仍然能坐下。
+		var offset := global_position - target.global_position
+		return offset.length_squared() * (0.36 if offset.y < 50.0 else 1.0)
 	if target is UsePoint and not target.edge.is_empty():
 		var distance: float = target.distance_to_surface(global_position) + 32.0
 		return distance * distance

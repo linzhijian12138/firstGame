@@ -3,6 +3,7 @@ extends Node
 signal changed
 signal activity(kind: String)
 const UI = preload("res://ui.gd")
+const Art = preload("res://kitchen_art.gd")
 const Goods = preload("res://goods.gd")
 var stores: Dictionary = Goods.INITIAL.duplicate(true)
 var storage := ""
@@ -11,6 +12,8 @@ var hud := CanvasLayer.new()
 var toast: Control
 var note: Label
 var remaining := 0.0
+var needs := preload("res://wellbeing.gd").new()
+var kitchen := CanvasLayer.new()
 var clock := preload("res://day_cycle.gd").new()
 
 func _ready() -> void:
@@ -25,14 +28,21 @@ func _ready() -> void:
 	view.hide()
 	add_child(clock)
 	activity.connect(_on_activity)
+	needs.setup(self)
+	kitchen.layer = 18
+	add_child(kitchen)
 
 func _on_activity(action: String) -> void:
 	if action == "睡觉":
 		clock.sleep()
+	else:
+		needs.apply(action)
 
 func _process(delta: float) -> void:
+	hud.visible = not get_tree().paused
 	if get_tree().paused:
 		return
+	needs.visible = not $"../Player/TalkRange/DialogueBox".visible and not Input.is_action_pressed("floor_map")
 	remaining -= delta
 	toast.visible = remaining > 0 and not $"../Player/TalkRange/DialogueBox".visible
 
@@ -42,10 +52,10 @@ func say(message: String, duration := 2.0) -> void:
 	toast.show()
 
 func snapshot() -> Dictionary:
-	return {"minutes": clock.total, "stores": stores.duplicate(true)}
+	return {"needs": needs.values.duplicate(), "harvest": needs.harvested.duplicate(), "minutes": clock.total, "stores": stores.duplicate(true)}
 
 func valid(data: Variant) -> bool:
-	if not data is Dictionary:
+	if not data is Dictionary or not needs.valid(data):
 		return false
 	var minutes: Variant = data.get("minutes", clock.START)
 	if typeof(minutes) not in [TYPE_INT, TYPE_FLOAT] or not is_finite(minutes) or minutes < 0 or minutes > 1e10:
@@ -60,13 +70,28 @@ func valid(data: Variant) -> bool:
 
 func restore(data: Dictionary) -> void:
 	remaining = 0
+	needs.values = data.get("needs", needs.DEFAULT).duplicate()
+	needs.harvested = data.get("harvest", {}).duplicate()
+	needs.adjust(0,0,0)
 	clock.total = data.get("minutes", clock.START)
 	clock.refresh()
 	toast.hide()
 	stores = data.get("stores", Goods.INITIAL).duplicate(true)
 
 func _input(event: InputEvent) -> void:
-	if view.visible and (event.is_action_pressed("ui_cancel") or event.is_action_pressed("interact") or event.is_action_pressed("backpack")):
+	if event is InputEventKey and event.pressed and not event.echo and event.keycode == KEY_I:
+		if not view.visible and get_tree().paused:
+			return
+		if view.visible:
+			close()
+		elif not get_tree().paused and not $"../Player/TalkRange/DialogueBox".visible and not $"../Player/TalkRange".locked:
+			open_bag()
+		get_viewport().set_input_as_handled()
+		return
+	if view.visible and event.is_action_pressed("backpack") and storage.is_empty():
+		get_viewport().set_input_as_handled()
+		_parts()
+	elif view.visible and (event.is_action_pressed("ui_cancel") or event.is_action_pressed("interact") or event.is_action_pressed("backpack")):
 		get_viewport().set_input_as_handled()
 		close()
 
@@ -104,7 +129,9 @@ func _draw_storage() -> void:
 			if not source.has(id):
 				continue
 			var rect := Rect2(x + 10 + (n % 2) * 191, 119 + floori(n / 2.0) * 45, 185, 41)
-			UI.button(page, rect, "%s  × %d" % [Goods.LIST[id][0], source[id]], transfer.bind(id, side))
+			var key := UI.button(page, rect, "     %s  × %d" % [Goods.LIST[id][0], source[id]], transfer.bind(id, side))
+			key.add_theme_font_size_override("font_size", 16)
+			Art.show_icon(key,id,3,3,34)
 			n += 1
 		if n == 0:
 			UI.label(page, Rect2(x, 182, 396, 80), "空空的", 20, "82b29f", true)
@@ -125,3 +152,58 @@ func transfer(id: String, side: int) -> void:
 	Goods.change(dst, id, count)
 	changed.emit()
 	_draw_storage()
+
+func cook(stove: Sprite2D) -> void:
+	var game := preload("res://cooking.gd").new()
+	kitchen.add_child(game)
+	game.start(self,stove)
+
+func open_bag() -> void:
+	get_tree().paused = true
+	view.show()
+	_draw_bag()
+
+func _draw_bag(message := "井边有米和牛奶，西边营地有蛋和番茄。每天都能领。") -> void:
+	UI.clear(view)
+	UI.fill(view, Rect2(0,0,1152,648),"16162bcc")
+	var page := UI.panel(view, Rect2(114,59,924,530))
+	UI.label(page,Rect2(35,18,275,58),"背包   /   生活物品",26,UI.GOLD)
+	UI.button(page,Rect2(561,24,165,48),"装机清单   B",_parts)
+	UI.button(page,Rect2(739,24,153,48),"关闭    I",close)
+	UI.label(page,Rect2(37,78,835,44),"饱腹  %d / 100       体力  %d / 100       清洁  %d / 100" % needs.values,18,UI.MINT)
+	var n := 0
+	for id in Goods.LIST:
+		if not stores.bag.has(id):
+			continue
+		var info: Array = Goods.LIST[id]
+		var block := UI.button(page, Rect2(31+(n%4)*216,132+floori(n/4.0)*77,210,71),"",consume.bind(id))
+		Art.show_icon(block,id,6,5,56)
+		UI.label(block,Rect2(64,3,144,32),"%s ×%d" % [info[0],stores.bag[id]],16)
+		var how: String = "食用   +%d 饱腹" % info[2] if info[2]>0 else {"towel":"擦干   +8 清洁","soap":"去洗手台用","flower":"送给朋友"}.get(id,"带去厨房")
+		UI.label(block,Rect2(64,33,145,30),how,14,UI.MINT)
+		n += 1
+	UI.label(page,Rect2(30,454,865,50),message,18,UI.PAPER,true)
+
+func _parts() -> void:
+	close()
+	$"../Backpack"._open()
+
+func consume(id: String) -> void:
+	if not stores.bag.has(id):
+		return
+	var info: Array = Goods.LIST[id]
+	var msg := "这份食材可以拿去厨房。"
+	if info[2] > 0:
+		needs.adjust(info[2], info[3], 0)
+		Goods.change(stores.bag,id,-1)
+		msg = "吃了%s。肚子舒服多了。" % info[0]
+	elif id == "towel":
+		needs.adjust(0,0,8)
+		Goods.change(stores.bag,id,-1)
+		msg = "用毛巾擦了擦汗。"
+	elif id == "flower":
+		msg = "一朵带着露水的小雏菊。"
+	elif id == "soap":
+		msg = "带着香皂去洗手台，洗得更干净。"
+	changed.emit()
+	_draw_bag(msg)

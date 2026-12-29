@@ -30,7 +30,8 @@ func _ready() -> void:
 	power_switch.activated.connect(power_pressed.emit)
 	power_switch.room_test = _in_room.bind("卧室 A")
 	_setup_switch($Television, $Furnishings/TV/Art, "客厅", "打开", "关闭")
-	_setup_switch($Stove, $Furnishings/Kitchen/Art, "厨房", "开火", "关火")
+	$Stove.room_test = _in_room.bind("厨房")
+	$Stove.activated.connect(func(): life.cook($Furnishings/Kitchen/Art))
 	for id in ["A", "B", "C", "D"]:
 		_setup_switch(get_node("Light" + id), get_node("Furnishings/Lamp" + id + "/Art"),
 				"卧室 " + id, "开灯", "关灯")
@@ -45,17 +46,16 @@ func _ready() -> void:
 
 func _setup_switch(point: UsePoint, art: Sprite2D, room: String, turn_on: String, turn_off: String) -> void:
 	var id := str(point.name)
-	# 电视和床头灯跟着存档走。离开房间时灶台自动熄火。
-	if point != $Stove and switches.has(id):
+	# 电视和床头灯跟着存档走，灶台由烹饪界面负责关火。
+	if switches.has(id):
 		art.frame = int(switches[id])
 	point.room_test = _in_room.bind(room)
 	point.action = turn_on if art.frame == 0 else turn_off
 	point.activated.connect(func():
 		art.frame = 1 - art.frame
 		point.action = turn_on if art.frame == 0 else turn_off
-		if point != $Stove:
-			switches[id] = art.frame == 1
-			switch_changed.emit()
+		switches[id] = art.frame == 1
+		switch_changed.emit()
 	)
 
 

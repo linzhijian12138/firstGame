@@ -117,7 +117,7 @@ func begin(id: String) -> void:
 	else:
 		anchor = room.to_local(sprite.global_position)
 	if resting:
-		life.say("空格  睡觉     ·     E  起床" if kind == "躺下" else "E  起身     ·     方向键也能站起来", 86400)
+		life.say("空格  电脑工作     ·     E  起身" if using == "GamingChair" and room.powered else "空格  睡觉     ·     E  起床" if kind == "躺下" else "E  起身     ·     方向键也能站起来", 86400)
 	else:
 		life.say(kind + "中     ·     Esc  取消", end_time)
 
@@ -125,7 +125,13 @@ func _input(event: InputEvent) -> void:
 	if using == "" or get_tree().paused:
 		return
 	if event is InputEventKey and event.pressed and not event.echo:
-		if kind == "躺下" and event.keycode == KEY_SPACE and not sleeping:
+		if using == "GamingChair" and room.powered and event.keycode == KEY_SPACE and resting:
+			resting = false
+			kind = "工作"
+			elapsed = 0
+			end_time = 2.0
+			life.say("正在整理文件……")
+		elif kind == "躺下" and event.keycode == KEY_SPACE and not sleeping:
 			sleeping = true
 			end_time = elapsed + 1.65
 			life.say("睡着了……")
@@ -145,6 +151,14 @@ func finish(completed: bool) -> void:
 	life.remaining = 0
 	if completed:
 		life.say("早上好，睡得真香。" if sleeping else MESSAGES.get(kind, "休息好了。"))
+		if kind == "采摘":
+			life.needs.pick(using)
+		elif kind == "工作":
+			life.clock.total += 45
+			life.clock.advanced.emit(45.0,false)
+			life.clock.refresh()
+			life.Goods.change(life.stores.bag,"milk",1)
+			life.say("整理了 45 分钟文件，领到一盒牛奶。")
 		life.activity.emit("睡觉" if sleeping else kind)
 	sleeping = false
 	using = ""

@@ -26,6 +26,7 @@ var toast_time := 0.0
 
 
 func _ready() -> void:
+	preload("res://ui.gd").button(page, Rect2(519,29,208,54), "生活物品    I", _open_items, true)
 	$Shortcut/Icon.texture = Inventory.icon("bag")
 	$Overlay/Page/Bag.texture = $Shortcut/Icon.texture
 	$Shortcut.pressed.connect(_open)
@@ -69,6 +70,10 @@ func _on_collected(id: String) -> void:
 func _unhandled_input(event: InputEvent) -> void:
 	if assembly.visible:
 		return
+	if overlay.visible and event is InputEventKey and event.pressed and event.keycode == KEY_I:
+		get_viewport().set_input_as_handled()
+		_open_items()
+		return
 	if overlay.visible:
 		if event.is_action_pressed("ui_cancel") or event.is_action_pressed("backpack"):
 			_close()
@@ -87,6 +92,10 @@ func _unhandled_input(event: InputEvent) -> void:
 		get_viewport().set_input_as_handled()
 		_open()
 
+
+func _open_items() -> void:
+	_close()
+	get_node("../Life").open_bag()
 
 func _open() -> void:
 	if get_tree().paused or dialogue.visible:
@@ -141,7 +150,7 @@ func _act() -> void:
 
 func _refresh() -> void:
 	var checklist := quest.stage in [Quest.Stage.SEARCH, Quest.Stage.READY]
-	$Overlay/Page/Heading.text = "装机清单" if checklist else "随身物品"
+	$Overlay/Page/Heading.text = "装机清单" if checklist else "任务物品"
 	$Overlay/Page/Counter.text = "%d / %d" % [inventory.items.size(), Inventory.CAPACITY]
 	$Overlay/Page/Hint.text = "方向键或点击选择配件     ·     B 关闭背包" if checklist else "按 B 或 Esc 返回地图"
 	for i in Inventory.CAPACITY:
@@ -167,7 +176,7 @@ func _refresh() -> void:
 func _update_detail() -> void:
 	match quest.stage:
 		Quest.Stage.OFFER, Quest.Stage.CASE_RETURNED:
-			_detail("bag", "背包是空的", "去路口找悲伤的罐神，\n他好像丢了什么东西。", "返回地图")
+			_detail("bag", "还没接到委托", "去路口找悲伤的罐神，\n他好像丢了什么东西。", "返回地图")
 		Quest.Stage.SEARCH:
 			var id: String = Inventory.PARTS[selected]
 			var part: Dictionary = Inventory.CATALOG[id]
