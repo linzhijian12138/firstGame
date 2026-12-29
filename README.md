@@ -1,9 +1,13 @@
-# 松风小筑 1.1.0
+# 松风小筑 1.2.0
 
-[下载 Windows 64 位免安装包（46.5 MB）](https://github.com/linzhijian12138/firstGame/raw/refs/heads/downloads/MyFirstGame-v1.1.0-win64.zip)
+**[下载 Windows 64 位免安装包 · 47.3 MiB](https://github.com/linzhijian12138/firstGame/raw/refs/heads/downloads/MyFirstGame-win64.zip)**　[下载 SHA-256 校验文件](https://github.com/linzhijian12138/firstGame/raw/refs/heads/downloads/MyFirstGame-win64.zip.sha256)
 
-将 ZIP 完整解压到新文件夹，双击 `MyFirstGame.exe` 即可游玩，无需安装 Godot。主菜单右下角会显示 `v1.1.0`。
+将压缩包完整解压到新文件夹，双击 `MyFirstGame.exe`。主菜单右下角应显示 `v1.2.0`。这个下载地址会持续指向最新版。
 
-这次可以去诊所找干医生接《问个路》，也可以去西边路牌旁找驴踢看视频。
+- 想先打一局，主菜单按 **F2**。可以选七位村民，单人打电脑或本地双人。按 **H** 查看操作。
+- 想玩主线，选「新游戏」，在蓝顶屋前找罐神。按 **B** 选配件，**E** 追踪。回家翻找用 **F**。要拿显卡，到西边营地找玛茜打剧情赛。
+- 本版独立保存进度，不读取或覆盖 1.1.0 的存档。包内有中文操作说明，游戏无需联网。
 
-[游戏说明和对应源码](https://github.com/linzhijian12138/firstGame/tree/efa42e81ee7d2db01b5273547e0f7c7d20de99b6) · [SHA-256 校验文件](./MyFirstGame-v1.1.0-win64.zip.sha256)
+[操作说明](https://github.com/linzhijian12138/firstGame/blob/undefined/操作说明.txt) · [实机截图与测试记录](https://github.com/linzhijian12138/firstGame/blob/undefined/docs/TESTING.md) · [本版源码](https://github.com/linzhijian12138/firstGame/tree/undefined)
+
+Windows 程序未签名。下载文件的 SHA-256 为 `8a14b881905e7ddfa556c72ba08698889e4afd333e12bdd6a655c1b2a9aa02d3`。
