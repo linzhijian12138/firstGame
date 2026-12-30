@@ -1,13 +1,18 @@
-# 罐头历险记 1.4.1 · 良心企业
+# 罐头历险记 1.4.2 · 发个原图
 
-[下载 Windows 64 位免安装版 · 49.88 MiB](https://github.com/linzhijian12138/firstGame/raw/refs/heads/downloads/MyFirstGame-win64.zip)　·　[SHA-256 校验文件](https://github.com/linzhijian12138/firstGame/raw/refs/heads/downloads/MyFirstGame-win64.zip.sha256)
+[下载 Windows 64 位免安装版 · 61.50 MiB](https://github.com/linzhijian12138/firstGame/raw/refs/heads/downloads/MyFirstGame-win64.zip)　·　[SHA-256 校验文件](https://github.com/linzhijian12138/firstGame/raw/refs/heads/downloads/MyFirstGame-win64.zip.sha256)
 
-下载 **MyFirstGame-win64.zip**，完整解压到新文件夹，双击 **MyFirstGame.exe**。主菜单右下角应为 **v1.4.1**。无需安装 Godot。
+把 **MyFirstGame-win64.zip** 完整解压到新文件夹，双击 **MyFirstGame.exe**。主菜单右下角应为 **v1.4.2**，无需安装 Godot。
 
-**已通关 1.4.0** 的玩家可以选「继续游戏」，去流影传媒 07 号工位按 **E**，读完主管的消息就能重看片尾。等 END 出现后按 E 或单击继续逛镇子。按 Esc 可提前收起。
+本版改了镇上几条支线、阿橘和小栗的日常对话、背包线索和装机提示。手机里的照片和视频去掉了像素滤镜。
 
-第一次玩从入职前夜开始。按 E 翻消息，按住 M 看地图，出门找流影传媒。到工位后按 B 追踪配件，找齐八件东西再回来装机。H 能查提示和接线手册。
+- 在北边蜂箱旁找龙师傅。点开照片后再点一下，或按 **F** 放大。左右键换图，**E** 发送。
+- 到西边路牌旁找驴踢。按 **E** 播放或暂停，**M** 静音，**F** 放大。放大时按 **Esc** 回到聊天窗口，视频会保留播放位置。播完才能点赞。
 
-[片尾实机录像 · 14 秒，含剧透](https://github.com/linzhijian12138/firstGame/raw/2e47b5847a287b4c3d215d4ab6d666a6ecf14b26/docs/screenshots/v141-ending.mp4)　·　[源代码](https://github.com/linzhijian12138/firstGame/tree/2e47b5847a287b4c3d215d4ab6d666a6ecf14b26)　·　[操作说明](https://github.com/linzhijian12138/firstGame/blob/2e47b5847a287b4c3d215d4ab6d666a6ecf14b26/操作说明.txt)　·　[验收记录](https://github.com/linzhijian12138/firstGame/blob/2e47b5847a287b4c3d215d4ab6d666a6ecf14b26/docs/TESTING.md)
+玩过 1.4.0 或 1.4.1 的玩家可以选「继续游戏」。已经领过配件也能回去看照片和重播视频。通关后回公司 07 号工位按 **E** 可以重看片尾。
 
-压缩包大小为 52,303,222 字节，SHA-256 为 `d0dbee5c5f45323f3ab4ad32c4541ca24f6bb6a7158a12e582920bb31355bc17`。
+第一次玩，按 **E** 翻看入职前夜的消息。出门按住 **M** 看地图，去流影传媒报到。看过工位后按 **B** 追踪配件，找齐八件再回来装机。
+
+[源代码](https://github.com/linzhijian12138/firstGame/tree/fa6808a14341abd1f8f8953e4ea86da596332277)　·　[操作说明](https://github.com/linzhijian12138/firstGame/blob/fa6808a14341abd1f8f8953e4ea86da596332277/操作说明.txt)　·　[验收记录](https://github.com/linzhijian12138/firstGame/blob/fa6808a14341abd1f8f8953e4ea86da596332277/docs/TESTING.md)　·　[片尾实机录像，含剧透](https://github.com/linzhijian12138/firstGame/raw/fa6808a14341abd1f8f8953e4ea86da596332277/docs/screenshots/v141-ending.mp4)
+
+压缩包大小为 64,488,421 字节，SHA-256 为 `4b3296ad20f8d970c0112a746193b1748ce9539eee09727a423c40f6e8144aa2`。
