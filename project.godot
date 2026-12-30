@@ -11,7 +11,7 @@ config_version=5
 [application]
 
 config/name="MyFirstGame"
-config/version="1.4.5"
+config/version="1.4.6"
 boot_splash/show_image=false
 boot_splash/bg_color=Color(0.094, 0.219, 0.263, 1)
 run/main_scene="res://title.tscn"

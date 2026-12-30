@@ -133,8 +133,8 @@ func clue_for(id: String) -> String:
 			return "回红顶诊所找干医生，\n接着抬箱子去后山。"
 	if id=="gpu":
 		var hub=$"../Errands"
-		if hub.yuzu_step==hub.YuzuStep.CHASE:return "便利店南边的路口，找柚子。\n追上他，按空格出拳。"
-		if hub.yuzu_step==hub.YuzuStep.REPORT:return "柚子服了。\n回西边营地找玛茜拿显卡。"
+		if hub.yuzu_step==hub.YuzuStep.CHASE:return "便利店南边的路口，找柚子。\n空格出拳，他还手就往边上躲。"
+		if hub.yuzu_step==hub.YuzuStep.REPORT:return "柚子让玛茜别走。\n回西边营地找玛茜拿显卡。"
 	return Inventory.CATALOG[id].clue
 
 

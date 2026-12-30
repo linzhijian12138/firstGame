@@ -1342,6 +1342,7 @@ func test_yuzu_save():
 # 用实际移动、空格和鼠标事件追人，不改位置和命中数。
 func chase_yuzu():
 	var shown:=false
+	var replied:=false
 	var actions=[KEY_A,KEY_D,KEY_W,KEY_S]
 	for i in 1200:
 		if hub.screen!="scuffle":break
@@ -1350,6 +1351,11 @@ func chase_yuzu():
 			for code in actions:key(code,false)
 			await check_knockdown(chase)
 			break
+		if chase.counter>=0 and not replied:
+			for code in actions:key(code,false)
+			replied=true
+			await check_counter(chase,mode=="yuzu_chase")
+			continue
 		var delta=chase.yuzu.position-chase.runner.position
 		var directions=[delta.x< -52,delta.x>52,delta.y< -26,delta.y>26]
 		for k in 4:
@@ -1366,7 +1372,28 @@ func chase_yuzu():
 				await shot("punch")
 		await physics_frame
 	for code in actions:key(code,false)
-	check(hub.yuzu_step==2 and hub.screen=="dialog","caught Yuzu four times")
+	check(replied and hub.yuzu_step==2 and hub.screen=="dialog","caught Yuzu four times")
+	check(("抡我嘴上" in hub.lines[1][1])==(mode!="yuzu_chase"),"react to hit or dodge")
+
+# 主线站在拳路上挨一下，独立读档用例往路边躲。两条路线都要能接上第四拳。
+func check_counter(chase,dodge:bool):
+	check(chase.hits==2 and chase.counter<chase.WINDUP,"Yuzu turns after second punch")
+	var original:Vector2=chase.runner.position
+	var sidestep=KEY_W if original.y>chase.STREET.get_center().y else KEY_S
+	var aimed:Vector2=chase.counter_dir
+	tap(KEY_SPACE)
+	check(chase.hits==2 and not chase.counter_hit,"no extra punch during windup")
+	if dodge:key(sidestep)
+	await shot("counter-ready")
+	check(chase.cue.text=="躲开！" and chase.counter_dir==aimed,"marked direction stays locked")
+	while chase.counter<chase.CONTACT and chase.counter>=0:await physics_frame
+	if dodge:key(sidestep,false)
+	await shot("counter")
+	check(chase.counter_hit!=dodge and chase.hits==2,"counter can hit or miss but never resets progress")
+	if not dodge:
+		check((chase.runner.position-original).dot(aimed)>10,"knockback away from Yuzu")
+	while chase.counter>=0:await physics_frame
+	check(chase.hits==2 and hub.yuzu_step==1,"counter yields to chase without ending it")
 
 func check_knockdown(chase):
 	var finish=chase.ending
@@ -1540,6 +1567,9 @@ func journey():
 	await press_n(3)
 	check(hub.screen=="dialog" and hub.lines[hub.current][0]=="玛茜","Masi asks for help")
 	await shot("masi")
+	await press_n(2)
+	check("我就想揍他" in hub.lines[hub.current][1],"Masi has no backstory for it")
+	await shot("reason")
 	tap(KEY_ESCAPE)
 	await frames()
 	check(hub.yuzu_step==0 and "gpu" not in inv.items,"can leave before accepting")
@@ -1560,6 +1590,9 @@ func journey():
 	await reach(hub.places.yuzu)
 	tap()
 	await shot("yuzu")
+	await press_n(4)
+	check(hub.screen=="dialog" and hub.lines[hub.current][0]=="柚子" and "揍他" in hub.lines[hub.current][1],"Yuzu talks back")
+	await shot("retort")
 	await convo()
 	check(hub.screen=="scuffle","chase started")
 	if failed:return
