@@ -84,7 +84,7 @@ func _draw() -> void:
 	draw_circle(mark, 9, PAPER)
 	draw_circle(mark, 7, INK)
 	draw_circle(mark, 5, Color("e94438"))
-	_text("罐头的家", Vector2(979, 99), 31, GOLD)
+	_text(Plan.HOME_NAME, Vector2(979, 99), 28, GOLD)
 	_text("北 ↑", Vector2(977, 153), 18, PAPER)
 	draw_rect(Rect2(851, 205, 253, 85), GREEN)
 	_text("你在这里", Vector2(977, 227), 16, PAPER)

@@ -6,7 +6,7 @@ var card
 var office:=false
 var marker
 const People = preload("res://story/people.gd")
-const FACES={"龙师傅":4,"大爷":5,"玛茜":6,"驴踢":3,"诊所":2,"前台":7}
+const FACES={"龙师傅":4,"大老吴":5,"柚子":9,"玛茜":6,"驴踢":3,"诊所":2,"前台":7}
 const ROOMS={"hr":"前台","desk":"工位 07","file":"器材架","box":"返修箱","out":"电梯"}
 var last_target
 
@@ -40,8 +40,8 @@ func draw_map():
 		if office:
 			for key in ROOMS:tag(ROOMS[key],job.places[key])
 		else:
-			for key in ["cpu","psu","gpu","shop"]:tag({"cpu":"龙师傅","psu":"大爷","gpu":"玛茜","shop":"便利店"}[key],job.hub.places[key])
-			for row in [["蓝顶屋",job.house.doorstep],["流影传媒",job.places.door],["驴踢",job.q.lvti],["诊所",job.q.clinic_door],["锦鲤池",job.q.pickups.case],["回收箱",job.q.pickups.cooler]]:
+			for key in ["cpu","psu","gpu","shop","yuzu"]:tag({"cpu":"龙师傅","psu":"大老吴","yuzu":"柚子","gpu":"玛茜","shop":"便利店"}[key],job.hub.places[key])
+			for row in [[job.house.HOME_NAME,job.house.doorstep],["流影传媒",job.places.door],["驴踢",job.q.lvti],["诊所",job.q.clinic_door],["锦鲤池",job.q.pickups.case],["回收箱",job.q.pickups.cooler]]:
 				tag(row[0],row[1])
 		marker=UI.fill(card,Rect2(0,0,18,18),"291d3b")
 		UI.fill(marker,Rect2(3,3,12,12),"ff7136")
@@ -54,12 +54,15 @@ func tag(caption:String,spot:Node2D):
 	var active=spot==last_target
 	var w=caption.length()*18+18+(30 if face!=-1 else 0)
 	var pos=pt-Vector2(w*.5,39)
+	if caption=="回收箱":pos.x+=14
 	UI.fill(card,Rect2(pt-Vector2(3,10),Vector2(6,12)),UI.GOLD)
 	UI.fill(card,Rect2(pos-Vector2(2,2),Vector2(w+4,34)),"5f412b" if active else "102638")
 	var plate=UI.fill(card,Rect2(pos,Vector2(w,30)),UI.GOLD if active else "1c3048")
 	if face!=-1:
 		var picture=TextureRect.new()
 		picture.texture=People.face(face)
+		picture.expand_mode=TextureRect.EXPAND_IGNORE_SIZE
 		UI.attach(picture,plate,Rect2(3,0,28,28))
+		if face==People.YUZU:picture.texture_filter=CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
 	var inset=27 if face!=-1 else 0
 	UI.label(plate,Rect2(inset,0,w-inset,29),caption,16,"4d2530" if active else UI.PAPER,true)

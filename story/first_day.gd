@@ -212,9 +212,8 @@ func destination():
 		if shift<2:return places.hr
 		if shift==2 or q.stage==q.Stage.READY:return places.desk
 		if id=="board":return places.box if hub.box_seen else places.file
-		if id=="gpu" and not receipt:return places.desk
 		return places.out
-	if q.stage in [q.Stage.READY,q.Stage.OFFER] or id=="board" or (id=="gpu" and not receipt): return places.door
+	if q.stage in [q.Stage.READY,q.Stage.OFFER] or id=="board": return places.door
 	if id in ["cpu","gpu","psu"]:return hub.target(id)
 	if id=="ram" and q.clinic_step!=q.BURIED:return q.clinic_door
 	if id=="ssd":return q.lvti
@@ -231,7 +230,7 @@ func _process(dt):
 	var goal=destination()
 	hover.visible=goal!=null and not show_map and not house.room and q.stage!=q.Stage.DONE and not (q.tracked=="ram" and q.clinic_step==q.BURIED and not inside)
 	if hover.visible:
-		hover.global_position=goal.global_position+Vector2(0,-174+roundf(6*sin(phase*5)))
+		hover.global_position=goal.global_position+Vector2(0,-191+roundf(6*sin(phase*5)))
 		hover.visible=hero.global_position.distance_to(goal.global_position)<680 and hub.talk.speaker!=goal
 
 func travel(entering:bool):
@@ -293,7 +292,7 @@ func use(id):
 				if hub.missing("board"):
 					tips.append(["小乔","主板昨儿才修好寄回来。你翻翻器材架上的单子。"])
 				if hub.missing("gpu"):
-					tips.append(["小乔","显卡我在二手平台刷到了。桌上有编号，你去对一下，我找客服。"])
+					tips.append(["小乔","玛茜在群里问谁丢了张显卡。你去西边营地问问他。"])
 				if tips.is_empty():
 					tips.append(["小乔","主管刚问你去哪儿了。"])
 					tips.append(["罐头","领电脑啊。"])
@@ -308,7 +307,7 @@ func use(id):
 		"box":
 			if not hub.missing("board"):hub.say([["罐头","这俩鼠标线谁给编了个辫子？"]])
 			elif not hub.box_seen:hub.say([["罐头","仨箱子都没写名。左边架子上有张单子，先看看。"]])
-			else:hub.evidence("board")
+			else:hub.evidence()
 		"desk":
 			if shift<2:hub.say([["小乔","哎，先过来拿工牌！"]])
 			elif shift==2:hub.say(DESK,theft)
@@ -317,7 +316,7 @@ func use(id):
 			else:
 				receipt=true
 				q.progress_changed.emit()
-				hub.say([["资产标签","07 号工位　/　显卡 LY-07-426\n编号拍下来了。按 B 翻看。"],["罐头","这儿倒是有根网线。剪这个他要吗？"]])
+				hub.say([["资产标签","07 号工位　/　显卡 LY-07-426\n标签还在，卡没了。"],["罐头","这儿倒是有根网线。剪这个他要吗？"]])
 
 
 func _home():

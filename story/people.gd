@@ -1,7 +1,9 @@
 extends Node2D
 
 const SHEET = preload("res://assets/town/crew.png")
-const NAMES := ["罐头","阿橘","干医生","驴踢","龙师傅","大爷","玛茜","小乔","小栗"]
+const YUZU := 9
+const AVATAR := preload("res://assets/town/yuzu.png")
+const NAMES := ["罐头","阿橘","干医生","驴踢","龙师傅","大老吴","玛茜","小乔","小栗","柚子"]
 var who := 0
 var direction := Vector2.DOWN
 var walking := false
@@ -16,6 +18,14 @@ static func frame(person:int, facing:int, tick:int) -> AtlasTexture:
 	return cut
 
 static func face(person:int) -> AtlasTexture:
+	if person==YUZU:
+		# 原图是相片查看器截图。只显示正方形头像，不显示上面的工具栏。
+		var photo:=AtlasTexture.new()
+		photo.atlas=AVATAR
+		var width:=minf(AVATAR.get_width(),AVATAR.get_height()-42)
+		photo.region=Rect2((AVATAR.get_width()-width)/2,AVATAR.get_height()-width,width,width)
+		photo.filter_clip=true
+		return photo
 	var cut:=frame(person,1,0)
 	cut.region=Rect2(2,person*180+36,28,28)
 	return cut

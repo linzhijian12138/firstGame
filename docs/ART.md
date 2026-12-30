@@ -15,7 +15,9 @@
 
 每个人物占 `assets/town/crew.png` 的五行，每帧 32 × 36。每行前四列为待机表情，后八列为步态。正面、斜前、正侧、斜后和背面结合水平翻转组成八个方向。人物行顺序对应 `story/people.gd` 中的 NAMES。玩家动画使用 `assets/player_frames.tres`，头像、地图标签和其余角色共用同一套图。
 
-龙师傅、玛茜和大爷沿用玩家提供的头像作为设计参考。下方保留相册和街边道具的早期制作记录。从 1.4.2 起，手机外框、头像和按钮保留像素风。照片和视频单独显示原有颜色和细节，按 F 切换到等高大图。
+柚子穿着虎斑连帽衫。头像 assets/town/yuzu.png 由玩家提供，story/people.gd 只取照片区域。对话和地图缩略图使用多级纹理过滤。大老吴的坐姿、鱼竿、鱼漂、钓凳和收音机由 errands/fishing.gd 按像素绘制。
+
+龙师傅、玛茜和大老吴沿用玩家提供的头像作为设计参考。下方保留相册和街边道具的早期制作记录。从 1.4.2 起，手机外框、头像和按钮保留像素风。照片和视频单独显示原有颜色和细节，按 F 切换到等高大图。
 
 ## 龙师傅的相册
 
@@ -115,8 +117,8 @@
 >
 > 右下：五官秀丽而英气，浓眉，漂亮的深色眼眸，鼻尖有颗痣，内扣的栗子色长发，淡紫色丝质细肩带裙。在灯光昏暗的家中厨房前，手里捏着一只橘子，回头时绽开笑颜，眼睛弯弯。
 
-## 便利店与话筒
+## 便利店与早期街边道具
 
-原图集为 `assets/town/stops.png`，当前只取便利店与音响两格。使用 `errands/signs.gdshader` 配合地图像素网格显示。生成提示词如下。
+原图集为 `assets/town/stops.png`，当前只取便利店一格。使用 `errands/signs.gdshader` 配合地图像素网格显示。生成提示词如下。
 
 > Use case: stylized-concept. A single transparent PNG sprite atlas for an original cozy 2:1 isometric pixel art life sim, wide horizontal 3:1 sheet, 3 equally spaced, separate objects centered in three equal square cells across one row. Exactly one object in each cell, completely isolated with real transparent background. Each item fills 86% of the height of its own cell, no part crosses cells. Retro 16-bit chunky clean pixel clusters, stepped outlines in dark eggplant, warm sunlit colors with bold shading and glints. Left cell: charming tiny village convenience store exterior seen at 45 degrees with a sea-green tiled roof, red, cream and orange striped canvas awning, wood trim, large blue reflective windows filled with colorful tiny goods, one glass door, a potted plant, cute hanging shopping basket pictogram sign. Middle cell: charming street karaoke rig with a standing microphone on a tripod beside a tall chunky indigo boombox with two speakers and a small orange open songbook. Right cell: beautiful teal and red two-player retro joystick arcade cabinet with cyan lit screen and a fighting game with two tiny pixel fighters, yellow star symbol on top, colorful side stripes. No characters outside screen. No typography, no lettering, no logos, no opaque floor or background. True transparent cutout. Exact even separation, 3 objects.

@@ -7,6 +7,7 @@ const Quest = preload("res://case_quest.gd")
 const Room = preload("res://room.gd")
 const INTERIOR = preload("res://room.tscn")
 # 房间放在村子碰撞范围之外。只有进屋时才实例化，玩家和背包始终是同一份。
+const HOME_NAME := preload("res://floor_plan.gd").HOME_NAME
 const ROOM_ORIGIN := Vector2(4096, 0)
 const LAYOUT := 3
 
@@ -21,6 +22,11 @@ var switches := {}
 
 func _ready() -> void:
 	$Door.activated.connect(Travel.through_door)
+	var sign=preload("res://ui.gd").label($Door,Rect2(-106,-273,212,36),HOME_NAME,21,"fff2c5",true)
+	sign.add_theme_color_override("font_outline_color",Color("281e37"))
+	sign.add_theme_constant_override("outline_size",8)
+	sign.z_index=3
+	preload("res://ui.gd").prompt(sign)
 	Travel.location_changed.connect(_on_location_changed)
 
 

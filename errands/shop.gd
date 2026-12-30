@@ -66,7 +66,7 @@ func buy(i:int) -> void:
 		hub.life.Goods.change(hub.life.stores.bag,item[2],1)
 	hub.cash-=item[1]
 	message.text="买了%s  ×1" % item[0]
-	if i==1 and hub.cells[1]>=2 and hub.asked: message.text="两节南孚五号，齐了。去井东边找唱歌的大爷。"
+	if i==1 and hub.cells[1]>=2 and hub.asked: message.text="两节南孚五号，齐了。回锦鲤池东岸找大老吴。"
 	refresh()
 	hub.q.progress_changed.emit()
 	Settings.fx("item")

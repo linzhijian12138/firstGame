@@ -117,6 +117,8 @@ func _valid_inventory(data: Dictionary) -> bool:
 	if not data.get("items") is Array or not data.get("tracked") is String:
 		return false
 	var items: Array = data.items
+	if data.get("errands",{}).get("yuzu",0)!=0 and (data.case_stage!="SEARCH" or "gpu" in items):
+		return false
 	if data.case_stage == "OFFER" and clinic != 0:
 		return false
 	if (data.case_stage in ["READY", "DONE"] or "ram" in items) and clinic != CaseQuest.BURIED:

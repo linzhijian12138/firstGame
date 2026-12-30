@@ -12,7 +12,8 @@ const SHADES=[
 	["62779c","addeeb","fffbef","324065","f7e9cf","fffff7"],
 	["9b493f","e08756","ffc484","5f3147","9a4c63","ffd671"],
 	["423146","795772","c48a86","134b59","2b9488","b3ecb8"],
-	["80412e","c07136","ffbc61","9c4d2a","ed9d36","ffe577"]]
+	["80412e","c07136","ffbc61","9c4d2a","ed9d36","ffe577"],
+	["7e5041","b87b4c","f4cf8f","947566","fff4dc","fffef7"]]
 func paint():
 	begin(12*32,SHADES.size()*5*36)
 	for who in SHADES.size():
@@ -30,6 +31,7 @@ func person(who,d,f):
 	var walking=f>=4
 	var tick=(f+4)%8
 	var lift=[0,1,2,1,0,1,2,1][tick] if walking else int(f==1)
+	if who==9: lift=mini(lift,1)
 	var lean=int(walking and d>0 and d<4)
 	var flank=d==2
 	var back=d>=3
@@ -112,6 +114,9 @@ func person(who,d,f):
 		r(arm-1,z,3,3,"e68c72")
 		r(arm-1,z,3,2,FACE)
 		r(arm-1,z-1,3,1,light)
+	if who==9:
+		tabby_hood(d,f)
+		return
 	# 三层发束，耳侧留一点反光和腮红。
 	oval(0,-22,11,9,INK)
 	oval(0,-23,10,8,h0)
@@ -210,3 +215,53 @@ func person(who,d,f):
 		r(-10,-26,20,2,"d96438")
 		r(-10,-24,22,2,"ffdc79")
 		l(0,-31,3,-34,"22856d",2)
+
+# 柚子的连帽衫，按正面、斜前、侧面、斜后和背面分别画出虎斑与白鼻梁。
+func tabby_hood(d,f):
+	var tab="945c40"
+	var fur="cd925b"
+	var ear="ef9984"
+	var cx=[0,3,6,3,0][d]
+	var side=d==2
+	for j in [-1,1]:
+		var x=j*(7 if side else 9)
+		poly([x-5*j,-26,x+j,-33,x+3*j,-22],INK)
+		poly([x-4*j,-26,x+j,-32,x+2*j,-23],tab)
+		if d<3:
+			poly([x-3*j,-26,x,-31,x+j,-25],ear)
+	oval(0,-22,11,9,INK)
+	oval(0,-22,10,8,tab)
+	oval(0,-24,10,6,fur)
+	for j in [-6,-2,3,7]:
+		l(j-1,-29+absi(j)/3,j+1,-26+absi(j)/3,tab,2)
+	for j in [-1,1]:
+		l(10*j,-23,7*j,-21,"6b4541",2)
+		l(9*j,-19,7*j,-18,"6b4541")
+	if d>=3:
+		r(-7,-16,15,2,WHITE)
+		if d==3:r(7,-22,3,6,WHITE)
+		return
+	var mid=mini(cx,4)
+	oval(mid,-19,6 if side else 8,5,"c78c71")
+	oval(mid,-19,5 if side else 7,5,WHITE)
+	oval(mid,-18,4 if side else 6,4,FACE)
+	poly([cx-2,-23,cx,-30,cx+3,-23],WHITE)
+	r(cx-2,-24,5,2,WHITE)
+	r(cx-1,-23,3,2,"ad5556")
+	p(cx,-23,"ffb39a")
+	for j in [-1,1]:
+		if side and j==1:continue
+		var e=7 if side else cx+j*3
+		if f==2:
+			r(e-1,-18,3,1,INK)
+		else:
+			r(e-1,-20,3,4,INK)
+			p(e,-19,"ffffff")
+			p(e,-17,tab)
+		r(e-1,-16,2,1,ear)
+	var mouth=mini(cx,6)
+	r(mouth-1,-15,2,1,"ac5544")
+	r(mid-4,-13,9,2,"e47037")
+	r(mid,-12,2,3,"ffc74c")
+	p(mid,-12,"fff6bd")
+	r(mid-2,-9,5,1,"debf97")

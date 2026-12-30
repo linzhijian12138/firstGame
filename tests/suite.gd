@@ -349,6 +349,7 @@ func run():
 	print("room ",t.indoors," power ",h.computer_on)
 
 	match mode:
+		"yuzu_accept","yuzu_chase","yuzu_report":await test_yuzu_save()
 		"walk": await test_walk()
 		"exam": await test_exam()
 		"shared": await test_shared()
@@ -1306,6 +1307,61 @@ func story():
 		await create_timer(.45,true).timeout
 		await frames(10)
 	quit(1 if failed else 0)
+# 三个独立进程复用一个测试存档，最后一件配件留给玛茜发。
+func test_yuzu_save():
+	hub=main.get_node("Errands")
+	job=main.get_node("FirstDay")
+	check(not save.unreadable and hub.faces.psu.powered,"load fishing radio")
+	if mode=="yuzu_accept":
+		await step_to(hub.places.gpu.global_position+Vector2(0,58))
+		tap()
+		await convo()
+		check(hub.yuzu_step==1 and state().errands.yuzu==1,"accepted")
+	elif mode=="yuzu_chase":
+		check(hub.yuzu_step==1 and job.destination()==hub.places.yuzu,"restore chase")
+		await step_to(hub.places.yuzu.global_position+Vector2(0,58))
+		tap()
+		await convo()
+		await chase_yuzu()
+		check(state().errands.yuzu==2 and inv.items.size()==7,"won but no GPU yet")
+	else:
+		check(hub.yuzu_step==2 and job.destination()==hub.places.gpu,"restore handover")
+		await step_to(hub.places.gpu.global_position+Vector2(0,58))
+		tap()
+		await convo()
+		await frames(5)
+		check(hub.screen=="chapter" and inv.has_all_parts() and save._valid(state()),"GPU last unlocks assembly")
+		var invalid=state()
+		invalid.errands.yuzu=2
+		check(not save._valid(invalid),"cannot have card and pending handover")
+	print("Yuzu ",mode," checks ",count," failures ",failed)
+	quit(1 if failed else 0)
+
+# 用实际移动、空格和鼠标事件追人，不改位置和命中数。
+func chase_yuzu():
+	var shown:=false
+	var actions=[KEY_A,KEY_D,KEY_W,KEY_S]
+	for i in 1200:
+		if hub.screen!="scuffle":break
+		var chase=hub.scuffle
+		var delta=chase.yuzu.position-chase.runner.position
+		var directions=[delta.x< -52,delta.x>52,delta.y< -26,delta.y>26]
+		for k in 4:
+			var down=directions[k] and not chase.near()
+			if Input.is_key_pressed(actions[k])!=down:key(actions[k],down)
+		if chase.near() and chase.swing<=0 and chase.flinch<=0 and chase.dash<=0:
+			if chase.hits==0:click(850,578)
+			else:tap(KEY_SPACE)
+			if not shown:
+				shown=true
+				check(chase.hits==1,"close punch via click")
+				tap(KEY_SPACE)
+				check(chase.hits==1,"no duplicate during hit")
+				await shot("punch")
+		await physics_frame
+	for code in actions:key(code,false)
+	check(hub.yuzu_step==2 and hub.screen=="dialog","caught Yuzu four times")
+
 func journey():
 	check(h.room and hub.screen=="messages","opening")
 	await press_n(5)
@@ -1314,6 +1370,9 @@ func journey():
 	await frames()
 	await shot("morning")
 	check(job.shift==1 and not paused,"new job")
+	await map_shot("home-plan")
+	key(KEY_M,false)
+	await frames()
 	if mode=="scene":await step_to(h.room.entry.global_position)
 	else:
 		home_survey()
@@ -1384,6 +1443,8 @@ func journey():
 		check(id in inv.items,"pickup "+id)
 	if failed:return
 	await reach(hub.places.psu)
+	await shot("fishing")
+	check(not hub.faces.psu.powered and hub.places.psu.global_position==hub.SPOTS.psu[1],"Wu fishing on bank")
 	tap()
 	await convo()
 	check(hub.asked and "两节" in q.clue_for("psu"),"heard battery request")
@@ -1393,16 +1454,20 @@ func journey():
 	tap(KEY_2)
 	check("还差一节" in q.clue_for("psu"),"battery clue counts partial purchase")
 	tap(KEY_2)
-	check("大爷" in q.clue_for("psu"),"battery clue directs back after shopping")
+	check("大老吴" in q.clue_for("psu") and job.destination()==hub.places.psu,"battery clue directs back after shopping")
 	tap(KEY_ESCAPE)
 	await frames()
 	check(hub.cells[1]==2 and hub.cash==12,"paid")
 	await reach(hub.places.psu)
 	tap()
 	await convo()
-	await frames(155)
+	await frames(12)
+	await shot("radio")
+	check("psu" in inv.items and hub.cells[1]==0 and hub.faces.psu.powered,"radio trade")
+	await reach(hub.places.yuzu)
+	tap()
 	await convo()
-	check("psu" in inv.items and hub.cells[1]==0,"trade")
+	check(hub.screen=="" and hub.yuzu_step==0 and "gpu" not in inv.items,"early visit to Yuzu")
 	if failed:return
 	await reach(hub.places.cpu)
 	tap()
@@ -1440,14 +1505,65 @@ func journey():
 	check(inv.items.has("cpu"),"CPU after accepted frame")
 	await reach(hub.places.gpu)
 	tap()
+	await press_n(3)
+	check(hub.screen=="dialog" and hub.lines[hub.current][0]=="玛茜","Masi asks for help")
+	await shot("masi")
+	tap(KEY_ESCAPE)
+	await frames()
+	check(hub.yuzu_step==0 and "gpu" not in inv.items,"can leave before accepting")
+	tap()
 	await convo()
-	await shot("receipt")
-	tap(KEY_2)
+	check(state().errands.yuzu==1 and q.tracked=="gpu" and save._valid(state()),"save chase")
+	check(job.destination()==hub.places.yuzu and "柚子" in q.clue_for("gpu"),"chase tracker")
+	var invalid_chase=state()
+	invalid_chase.errands.yuzu=1.5
+	check(not save._valid(invalid_chase),"reject invalid Yuzu step")
+	await map_shot("yuzu-map")
+	check(job.directory.last_target==hub.places.yuzu,"Yuzu on map")
+	key(KEY_M,false)
+	await frames()
+	tap()
 	await convo()
-	check("gpu" not in inv.items,"wrong receipt")
-	tap(KEY_3)
+	check("gpu" not in inv.items and hub.yuzu_step==1,"no premature reward")
+	await reach(hub.places.yuzu)
+	tap()
+	await shot("yuzu")
 	await convo()
-	check("gpu" in inv.items,"returned card")
+	check(hub.screen=="scuffle","chase started")
+	if failed:return
+	tap(KEY_SPACE)
+	await frames(3)
+	check(hub.scuffle.hits==0,"punch out of reach")
+	tap(KEY_ESCAPE)
+	await frames()
+	check(p.sprite.visible and hub.places.yuzu.visible and p.get_node("Camera2D").zoom.x==0.75 and not paused,"restore street after cancel")
+	check(hub.yuzu_step==1 and "gpu" not in inv.items,"cancel gives nothing")
+	tap()
+	await convo()
+	await chase_yuzu()
+	if failed:return
+	check(hub.screen=="dialog" and state().errands.yuzu==2 and save._valid(state()),"persist report before dialogue ends")
+	tap(KEY_ESCAPE)
+	await frames()
+	check("gpu" not in inv.items and job.destination()==hub.places.gpu and "营地" in q.clue_for("gpu"),"return to Masi")
+	tap()
+	await convo()
+	check(not paused and hub.yuzu_step==2,"no repeat chase")
+	await reach(hub.places.gpu)
+	tap()
+	await frames()
+	tap(KEY_ESCAPE)
+	await frames()
+	check(hub.yuzu_step==2 and "gpu" not in inv.items,"can resume interrupted handover")
+	tap()
+	await convo()
+	check("gpu" in inv.items and state().errands.yuzu==0,"received GPU at camp")
+	tap()
+	await frames(2)
+	check(hub.screen=="dialog" and hub.lines[0][0]=="玛茜","follow-up after handover")
+	var early_followup=hub.lines.duplicate(true)
+	await convo()
+	check(hub.screen=="" and inv.items.count("gpu")==1,"no repeated handover")
 	if failed:return
 	if mode=="scene":
 		q.mark_clinic(4)
@@ -1467,6 +1583,14 @@ func journey():
 	check(hub.screen=="chapter" and inv.has_all_parts(),"all eight")
 	tap()
 	await frames()
+	# 驴踢会在路牌前散步，离开时按他停下来的位置重新测碰撞。
+	if mode!="scene":survey()
+	await reach(hub.places.gpu)
+	tap()
+	await frames(2)
+	check(hub.screen=="dialog" and hub.lines!=early_followup and hub.lines[0][0]=="罐头","Masi follow-up after all eight")
+	await convo()
+	check(inv.has_all_parts() and inv.items.size()==8 and not paused,"follow-up keeps all parts")
 	tap(KEY_B)
 	tap()
 	await frames()

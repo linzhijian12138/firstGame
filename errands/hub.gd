@@ -1,13 +1,21 @@
 extends CanvasLayer
-# 只把已成交的结果写入存档。打开界面、预览或选错单号都不会发配件。
+# 交谈只推进委托。实际交付时才把对应配件放进背包。
 const UI = preload("res://ui.gd")
 const Finale = preload("res://story/finale.gd")
 const Cast = preload("res://story/people.gd")
 const Point = preload("res://use_point.tscn")
 const Phone = preload("res://errands/phone.gd")
+const Fishing = preload("res://errands/fishing.gd")
+const Scuffle = preload("res://errands/scuffle.gd")
 const Shop = preload("res://errands/shop.gd")
 const SIGNS := preload("res://assets/town/stops.png")
-const SPOTS := {"cpu":[4,Vector2(240,-282)],"psu":[5,Vector2(1480,1000)],"gpu":[6,Vector2(-760,290)]}
+const SPOTS := {
+	"cpu":[4,Vector2(240,-282)],
+	"psu":[5,Vector2(1956,464)],
+	"gpu":[6,Vector2(-760,290)],
+	"yuzu":[Cast.YUZU,Vector2(1480,997)]
+}
+enum YuzuStep { UNASKED, CHASE, REPORT }
 @onready var q = $"../CaseQuest"
 @onready var hero = $"../Player"
 @onready var house = $"../House"
@@ -33,23 +41,23 @@ var t := 0.0
 var phone
 var shop
 var chat_index:=0
-var trial:=""
+var yuzu_step:=YuzuStep.UNASKED
+var scuffle: Scuffle
 var ending: Finale
 var restore_shortcut := false
 @onready var job=$"../FirstDay"
-var mic_delay := -1.0
 
 func _ready() -> void:
 	process_mode = PROCESS_MODE_ALWAYS
 	var world = $"../Map"
-	for id in ["cpu","psu","gpu","shop"]:
+	for id in SPOTS.keys()+["shop"]:
 		var spot = Point.instantiate()
 		var market:bool = id=="shop"
 		spot.scale=Vector2.ONE/world.scale
 		spot.name = "Stop_" + id
 		spot.action = "进店" if market else "交谈"
 		spot.position = world.to_local(Vector2(1220,740) if market else SPOTS[id][1])
-		spot.hint_offset = Vector2(0,-211 if market else -165)
+		spot.hint_offset = Vector2(0,-211 if market else -193)
 		spot.activated.connect(visit.bind(id))
 		world.add_child(spot)
 		places[id]=spot
@@ -67,13 +75,12 @@ func _ready() -> void:
 			spot.add_child(wall)
 			continue
 
-		if id=="psu": display(spot.global_position+Vector2(96,-18),1,109)
-		var art:=Cast.new()
+		var art = Fishing.new() if id=="psu" else Cast.new()
 		art.who=SPOTS[id][0]
 		art.scale=Vector2(4,4)
 		spot.add_child(art)
 		faces[id]=art
-		var tag:=UI.label(spot,Rect2(-66,-135,132,28),Cast.NAMES[art.who],19,"fff1af",true)
+		var tag:=UI.label(spot,Rect2(-66,-155,132,28),Cast.NAMES[art.who],19,"fff1af",true)
 		tag.add_theme_color_override("font_outline_color",Color("24182d"))
 		tag.add_theme_constant_override("outline_size",7)
 		tag.z_index=3
@@ -101,7 +108,7 @@ func display(pt:Vector2,slot:int,height:float) -> void:
 	displays.append(art)
 
 func snapshot() -> Dictionary:
-	return {"cash":cash,"cells":cells.duplicate(),"asked":asked,"photos":history.duplicate(),"cpu_photo":cpu_photo,"box":box_seen}
+	return {"cash":cash,"cells":cells.duplicate(),"asked":asked,"photos":history.duplicate(),"cpu_photo":cpu_photo,"box":box_seen,"yuzu":yuzu_step}
 
 func valid(data:Variant) -> bool:
 	if not data is Dictionary: return false
@@ -109,8 +116,10 @@ func valid(data:Variant) -> bool:
 	if not data.get("asked") is bool or not data.get("box") is bool: return false
 	if not data.get("cells") is Array or data.cells.size()!=4 or not data.get("photos") is Array: return false
 	if data.photos.size()>120: return false
-	for n in data.cells+[data.get("cash")]+data.photos:
+	var stage = data.get("yuzu",0)
+	for n in data.cells+[data.get("cash"),stage]+data.photos:
 		if typeof(n) not in [TYPE_INT,TYPE_FLOAT] or not is_finite(n) or n!=int(n) or n<0 or n>9999: return false
+	if stage>YuzuStep.REPORT:return false
 	for n in data.photos:
 		if n>=24: return false
 	var receipt = data.get("cpu_photo", -1)
@@ -129,7 +138,7 @@ func restore(data:Dictionary) -> void:
 	cpu_photo=int(data.cpu_photo) if data.has("cpu_photo") else history.find_custom(Phone.likes)
 	asked=data.get("asked",false)
 	box_seen=data.get("box",false)
-	mic_delay=-1
+	yuzu_step=int(data.get("yuzu",0)) as YuzuStep
 
 func record_photo(id:int) -> bool:
 	history.append(id)
@@ -145,6 +154,7 @@ func record_photo(id:int) -> bool:
 	return false
 
 func target(id:String) -> Node2D:
+	if id=="gpu" and yuzu_step==YuzuStep.CHASE: return places.yuzu
 	if id=="board": return job.places.door
 	if id=="psu" and asked and cells[1]<2: return places.shop
 	return places[id]
@@ -165,11 +175,20 @@ func _process(dt:float) -> void:
 		var who=faces[id]
 		var spot=places[id]
 		var offset:Vector2=hero.global_position-spot.global_position
+		var prompt=spot.get_node("Hint")
+		if prompt.visible:
+			# 近景时头顶可能钻进时钟下方，把交谈键让到名字旁边。
+			var screen_pos=spot.get_global_transform_with_canvas().origin
+			var zoom=get_viewport().get_camera_2d().zoom.x
+			prompt.position=Vector2(126,-112) if screen_pos.y-193*zoom<137 else spot.hint_offset
 		var phase:float=t*0.62+who.who*2.7
 		# 小范围绕圈，靠近玩家后停下并按八方向转身。
 		var local_dir:Vector2=offset
 		who.walking=false
-		if offset.length()>146:
+		if id=="psu":
+			who.powered="psu" in q.inventory.items or q.stage==q.Stage.DONE
+			local_dir=Vector2.LEFT
+		elif offset.length()>146:
 			var reach:Vector2=SPOTS[id][1]+Vector2(cos(phase)*19,sin(phase)*13)
 			local_dir=reach-spot.global_position
 			spot.global_position=spot.global_position.move_toward(reach,dt*32)
@@ -180,29 +199,18 @@ func _process(dt:float) -> void:
 		who.blink=fmod(who.step,18)<0.42
 		who.queue_redraw()
 		who.modulate.a=move_toward(who.modulate.a,0.4 if offset.y<0 and offset.y> -51 and absf(offset.x)<36 else 1.0,dt*5)
-	if mic_delay>=0 and not talk.box.visible and not talk.locked:
-		mic_delay-=dt
-		if mic_delay<0 and not house.room and not job.inside and hero.global_position.distance_to(places.psu.global_position)<200:
-			say([["大爷","喂！"],["罐头","咋了？"],["大爷","没叫你，试麦呢。喂，喂。"]])
 
 func visit(id:String) -> void:
 	if get_tree().paused: return
 	if id=="shop":
 		show_shop()
 	elif q.stage==q.Stage.OFFER:
-		var greeting={"cpu":"昨天撤的啥","gpu":"你们公司几点打卡来着？","psu":"小伙子，往边上让让，挡着歌词了。"}
+		var greeting={"cpu":"昨天撤的啥","gpu":"哎，你不是今天报到吗？","psu":"哎，小伙子，抬下脚。踩着线了。","yuzu":"你昨晚几点睡的？我四点醒了还看你在线。"}
 		say([[Cast.NAMES[faces[id].who],greeting[id]]])
 	elif id=="gpu":
-		if missing(id):
-			say([
-				["罐头","你新买的显卡背面，是不是贴了个 07？"],
-				["玛茜","你咋知道？我刚撕下来。"],
-				["罐头","……我公司前天丢的。"],
-				["玛茜","扯吧。卖家说他考上研了，没空打游戏。"],
-				["罐头","订单翻出来看看呗，我拍了编号。"],
-				["玛茜","你等会儿，我昨晚问了三家，得翻一下。"]
-			],evidence.bind("gpu"))
-		else:say([["玛茜","那人又上了一张。"],["罐头","又考上了？"],["玛茜","这回要结婚。"]])
+		_visit_masi()
+	elif id=="yuzu":
+		_visit_yuzu()
 	elif id=="cpu":
 		if history.is_empty():
 			say([
@@ -213,22 +221,106 @@ func visit(id:String) -> void:
 			],open_phone)
 		else:
 			open_phone()
-	elif not missing("psu"):
-		say([["大爷","小伙子，刚那页飘哪儿去了？"]])
+	else:
+		_visit_wu()
+
+func _visit_wu():
+	if not missing("psu"):
+		say([["罐头","吴叔，几条了？"],["大老吴","嘘。"],["罐头","还没开张啊。"],["大老吴","啧。"]])
 	elif not asked:
 		asked=true
-		q.tracked="psu"
-		q._update_journal()
-		q.progress_changed.emit()
-		say([["罐头","大爷，您拿电源压歌本啊？"],["大爷","风大。"],["罐头","那您换块砖呗，这个给我。"],["大爷","成。话筒没电了，帮我买两节电池去。"],["罐头","几号？"],["大爷","五号。南孚的啊。"]])
+		_track("psu")
+		say([
+			["大老吴","哎哎，别踩我线。"],
+			["罐头","吴叔，您凳子底下那电源哪儿来的？"],
+			["大老吴","就在这草里捡的。你的啊？"],
+			["罐头","嗯，我找半天了。"],
+			["大老吴","那正好。你帮我跑趟便利店呗，我这收音机没电了。"],
+			["罐头","几号的？"],
+			["大老吴","南孚五号，来两节。回来你把电源拿走。"]
+		])
 	elif cells[1]>=2:
 		cells[1]-=2
+		Settings.fx("item",1.18)
 		q._collect("psu")
-		say([["大爷","拿走吧。哎，先帮我按住……"],["罐头","大爷，您歌本飞了。"]],func(): mic_delay=2.4; close())
-	elif cells[1]==1: say([["大爷","一节？我搁里头再塞根手指头啊？"]])
-	elif cells[2]>0: say([["大爷","我让你买几号的？"],["罐头","五号。"],["大爷","那你看看你买的几号。"]])
-	elif cells[0]+cells[3]>0: say([["大爷","我要南孚的。你走出去老远我还喊了一嗓子呢。"]])
-	else: say([["大爷","从井那儿往右上走就有家便利店。南孚五号啊，两节。"]])
+		say([["大老吴","行，响了。电源你拿走吧。"],["罐头","哎，漂动了！"],["大老吴","你先把脚抬起来。"]])
+	elif cells[1]==1: say([["大老吴","就一节啊？你看，这边还空着呢。"]])
+	elif cells[2]>0: say([["大老吴","我让你买几号的？"],["罐头","五号。"],["大老吴","那你看看你买的几号。"]])
+	elif cells[0]+cells[3]>0: say([["大老吴","南孚的。你走出去老远我还喊了一嗓子呢。"]])
+	else: say([["大老吴","就井那头的便利店。南孚五号啊，两节。"]])
+
+func _track(id:String):
+	q.tracked=id
+	q._update_journal()
+	q.progress_changed.emit()
+
+func _visit_masi():
+	if not missing("gpu"):
+		if q.stage==q.Stage.SEARCH:
+			say([["玛茜","你咋还没删？"],["罐头","我删了啊。"],["玛茜","你那是从你自己手机上删了。"]])
+		else:
+			say([["罐头","晚上还打不？"],["玛茜","打。"],["罐头","上语音啊。"],["玛茜","滚。"]])
+		return
+	match yuzu_step:
+		YuzuStep.UNASKED:
+			say([
+				["罐头","你早上捡那张显卡，背面是不是贴了个 07？"],
+				["玛茜","嗯。你咋知道？"],
+				["罐头","我工位上丢的啊。给我呗。"],
+				["玛茜","行啊。你先帮我把柚子揍一顿。"],
+				["罐头","他又咋了？"],
+				["玛茜","昨晚我妈催我睡觉，我麦忘关了。"],
+				["玛茜","我就说了句“妈妈我再打一把嘛”，他给我截下来发群里了。"],
+				["罐头","我靠，那是你啊？"],
+				["玛茜","你少装。就你跟着发了三遍。"],
+				["玛茜","他在便利店南边那个路口。你揍完了回来拿卡。"]
+			],_accept_chase)
+		YuzuStep.CHASE:
+			say([["玛茜","人还在便利店南边晃呢。"],["罐头","那你咋不自己去？"],["玛茜","他一看见我就跑。"]])
+		YuzuStep.REPORT:
+			say([["玛茜","他删了没？"],["罐头","原声删了。群里那条过点了，撤不回去。"],["玛茜","……给，显卡。"],["玛茜","哎，你手机里那份也给我删了。"]],_give_gpu)
+
+func _accept_chase():
+	yuzu_step=YuzuStep.CHASE
+	_track("gpu")
+	close()
+
+func _visit_yuzu():
+	if not missing("gpu") or yuzu_step==YuzuStep.REPORT:
+		say([["柚子","你跟他说了没？"],["罐头","说啥？"],["柚子","头一个转发的是你。"]])
+	elif yuzu_step==YuzuStep.UNASKED:
+		say([["柚子","昨晚那条语音你存了没？"],["罐头","干嘛？"],["柚子","想拿它当闹铃。"]])
+	else:
+		say([
+			["柚子","咋了？你也要原声啊？"],
+			["罐头","玛茜让我来揍你。"],
+			["柚子","不是，昨晚就你转得最欢啊？"],
+			["罐头","没办法，显卡在他手里。"]
+		],_start_chase)
+
+func _start_chase():
+	start("scuffle")
+	panel.get_child(0).color=Color("10152c22")
+	scuffle=Scuffle.new()
+	UI.attach(scuffle,panel,Rect2(0,0,1152,648))
+	scuffle.setup(self)
+
+func finish_chase(won:bool):
+	if screen!="scuffle":return
+	scuffle=null
+	if not won:
+		close()
+		return
+	# 先存下“已打完”，跳过求饶对白或退出游戏也不用重打。
+	yuzu_step=YuzuStep.REPORT
+	_track("gpu")
+	say([["柚子","行行行！我删！"],["罐头","群里那条呢？"],["柚子","大哥，都一晚上了。你教我怎么撤。"]])
+
+func _give_gpu():
+	if yuzu_step==YuzuStep.REPORT and missing("gpu"):
+		yuzu_step=YuzuStep.UNASKED
+		q._collect("gpu")
+	close()
 
 func start(mode:String) -> void:
 	UI.clear(panel)
@@ -284,6 +376,7 @@ func _card(speaker:String) -> Control:
 	pic.expand_mode=TextureRect.EXPAND_IGNORE_SIZE
 	pic.stretch_mode=TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 	UI.attach(pic,card,Rect2(23,23,144,144))
+	if index==Cast.YUZU:pic.texture_filter=CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
 	UI.label(card,Rect2(195,22,450,40),speaker,23,UI.GOLD)
 	return card
 
@@ -376,27 +469,24 @@ func badge():
 	UI.label(b,Rect2(21,254,464,44),"打卡时间　"+life.clock.date_text(),18,UI.MINT,true)
 	UI.button(b,Rect2(117,324,272,58),"确认领牌　 E",job.signed,true)
 
-func evidence(id):
+func evidence():
 	start("evidence")
-	trial=id
 	var b=UI.panel(panel,Rect2(152,129,848,384),"17374b")
-	var gpu=id=="gpu"
-	UI.label(b,Rect2(28,22,791,54),"同城二手　/　核对成交订单" if gpu else "器材区　/　翻找返修件",25,UI.GOLD,true)
-	UI.label(b,Rect2(22,82,805,60),"工位上记的是 LY-07-426。哪笔订单对得上？" if gpu else "07 号工位。单子上说，箱号得把这俩数倒过来。",20,UI.PAPER,true)
+	UI.label(b,Rect2(28,22,791,54),"器材区　/　翻找返修件",25,UI.GOLD,true)
+	UI.label(b,Rect2(22,82,805,60),"07 号工位。单子上说，箱号得把这俩数倒过来。",20,UI.PAPER,true)
 	for i in 3:
-		var text=["LY-70-426","LY-07-462","LY-07-426"][i] if gpu else ["07","70","17"][i]+"  号箱"
+		var text=["07","70","17"][i]+"  号箱"
 		var key=UI.button(b,Rect2(37+i*263,164,245,102)," %d    %s"%[i+1,text],answer.bind(i))
 		key.add_theme_font_size_override("font_size",20)
 	UI.label(b,Rect2(15,298,818,40),"点击选择或按 1 / 2 / 3   ·   Esc 返回",18,UI.MINT,true)
 
 func answer(i:int):
-	if (trial=="gpu" and i!=2) or (trial=="board" and i!=1):
-		say([["玛茜","你把俩数看反了吧？"] if trial=="gpu" else ["罐头","又是一箱转接头。"]],evidence.bind(trial))
+	if screen!="evidence" or not missing("board"):return
+	if i!=1:
+		say([["罐头","又是一箱转接头。"]],evidence)
 		return
-	if not missing(trial):close();return
-	q._collect(trial)
-	if trial=="board":say([["罐头","找着了。谁把俩鼠标压上头了？"]])
-	else:say([["玛茜","我刚发了句「这卡报过案」，钱就退回来了。"],["罐头","那我拔了啊。"],["玛茜","先关机啊！"]])
+	q._collect("board")
+	say([["罐头","找着了。谁把俩鼠标压上头了？"]])
 
 func _input(event:InputEvent):
 	if screen=="ending":
@@ -415,7 +505,10 @@ func _input(event:InputEvent):
 	if event.echo or not event.pressed:return
 	var key=event.keycode
 	var ok=key in [KEY_ENTER,KEY_SPACE,KEY_E]
-	if screen=="phone":phone.key(key)
+	if screen=="scuffle":
+		if key==KEY_ESCAPE:scuffle.leave()
+		elif ok:scuffle.punch()
+	elif screen=="phone":phone.key(key)
 	elif screen=="messages":
 		if ok:next_message()
 		elif key==KEY_ESCAPE:job.intro_done()

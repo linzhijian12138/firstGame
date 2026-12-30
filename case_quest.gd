@@ -120,8 +120,8 @@ func track(id: String) -> void:
 func clue_for(id: String) -> String:
 	if id == "psu" and $"../Errands".asked:
 		var count:int = $"../Errands".cells[1]
-		if count>=2: return "两节南孚五号都买好了。\n回井东边找唱歌的大爷。"
-		return ("还差一节南孚五号。" if count==1 else "大爷要两节南孚五号。")+"\n便利店在井的东北边。"
+		if count>=2: return "两节南孚五号都买好了。\n回锦鲤池东岸找大老吴。"
+		return ("还差一节南孚五号。" if count==1 else "大老吴的收音机缺两节南孚五号。")+"\n便利店在井的东北边。"
 	if id == "board" and $"../Errands".box_seen:
 		return "器材架旁边那三个箱子。\n把 07 倒过来写就是箱号。"
 	if id == "ssd" and video_watched:
@@ -132,7 +132,9 @@ func clue_for(id: String) -> String:
 		if clinic_step > 0:
 			return "回红顶诊所找干医生，\n接着抬箱子去后山。"
 	if id=="gpu":
-		return "去西边营地，找玛茜对订单。\n显卡编号　LY-07-426"
+		var hub=$"../Errands"
+		if hub.yuzu_step==hub.YuzuStep.CHASE:return "便利店南边的路口，找柚子。\n追上他，按空格出拳。"
+		if hub.yuzu_step==hub.YuzuStep.REPORT:return "柚子服了。\n回西边营地找玛茜拿显卡。"
 	return Inventory.CATALOG[id].clue
 
 
@@ -171,7 +173,10 @@ func _process(_dt:float):
 			objective.text="第二盏灯右侧果丛" if searching else "回井边找内存条"
 		else:objective.text="南边 · 红顶诊所"
 	elif tracked=="psu" and $"../Errands".asked:
-		objective.text="回去给大爷送电池" if $"../Errands".cells[1]>=2 else "便利店买南孚五号"
+		objective.text="给大老吴送电池" if $"../Errands".cells[1]>=2 else "便利店买南孚五号"
+	elif tracked=="gpu":
+		var hub=$"../Errands"
+		objective.text=["营地找玛茜","便利店南找柚子","回营地找玛茜"][hub.yuzu_step]
 	elif tracked!="":objective.text=Inventory.CATALOG[tracked].place
 	pointer.modulate.a=0 if searching else 1
 	$Journal/Icon.visible=searching
