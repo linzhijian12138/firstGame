@@ -3,6 +3,7 @@ extends Control
 # 追打只占用便利店南边这段街。原地图暂停，走路和出拳都用当前视口坐标，
 # 不移动世界中的交互点，不把追逐中的坐标写入存档。
 const Cast = preload("res://story/people.gd")
+const Knockdown = preload("res://errands/knockdown.gd")
 const UI = preload("res://ui.gd")
 const STREET := Rect2(176,353,745,124)
 const ROUTE := [Vector2(867,451),Vector2(530,378),Vector2(208,455),Vector2(494,456),Vector2(823,367),Vector2(275,372)]
@@ -16,7 +17,10 @@ var marks := []
 var button: Button
 var cue: Label
 var effects := Node2D.new()
-var elapsed := 0.0
+var ending: Knockdown
+var replies: Control
+var ribbon: Control
+var bar: Control
 var route := 0
 var rest := 0.48
 var hits := 0
@@ -47,12 +51,12 @@ func setup(owner_hub):
 		actor.scale=Vector2(5,5)
 	effects.draw.connect(_draw_effects)
 	add_child(effects)
-	var ribbon=UI.panel(self,Rect2(400,25,352,66),"183448")
+	ribbon=UI.panel(self,Rect2(400,25,352,66),"183448")
 	UI.label(ribbon,Rect2(23,8,135,50),"追上柚子",23,UI.GOLD,true)
 	for i in GOAL:
 		var frame=UI.fill(ribbon,Rect2(162+42*i,21,35,24),"0c1f33")
 		marks.append(UI.fill(frame,Rect2(4,4,27,16),"497174"))
-	var bar=UI.panel(self,Rect2(194,539,764,80),"163849")
+	bar=UI.panel(self,Rect2(194,539,764,80),"163849")
 	UI.label(bar,Rect2(18,12,540,56),"WASD 移动　·　靠近了按空格出拳　·　Esc 先走",19,UI.PAPER,true)
 	button=UI.button(bar,Rect2(565,15,181,50),"出拳　空格",punch,true)
 	cue=UI.label(self,Rect2(0,0,236,42),"",21,UI.MINT,true)
@@ -70,15 +74,15 @@ func _exit_tree():
 		camera.follow(0.0)
 
 func leave():
-	if finished:return
+	if finished or ending:return
 	finished=true
-	hub.finish_chase(hits==GOAL)
+	hub.finish_chase(false)
 
 func near() -> bool:
 	return ((yuzu.position-runner.position)*Vector2(1,1.7)).length()<=138
 
 func punch():
-	if finished or swing>0 or flinch>0 or dash>0:return
+	if finished or ending or swing>0 or flinch>0 or dash>0:return
 	swing=0.34
 	fist=runner.position.direction_to(yuzu.position)
 	if fist.is_zero_approx():fist=Vector2.RIGHT
@@ -88,28 +92,42 @@ func punch():
 		return
 	hits+=1
 	marks[hits-1].color=Color(UI.GOLD)
-	flinch=0.66 if hits==GOAL else 0.41
+	flinch=0.41
 	impact=yuzu.position-fist*34-Vector2(0,57)
+	Settings.fx("door",1.8+hits*0.08,-3)
+	if hits==GOAL:
+		# 收拳、击倒和吐痰一气呵成，防止连按跳过落地或重复交任务。
+		for node in [yuzu,cue,bar,ribbon]:node.hide()
+		ending=Knockdown.new()
+		add_child(ending)
+		runner.z_index=0
+		ending.z_index=1
+		effects.z_index=2
+		ending.begin(runner,yuzu.position)
+		return
 	# 往空的一边退，让柚子有机会跑开，避免把他堵在画面边缘连按。
 	route=2 if yuzu.position.x>550 else 0
 	dash=0.46
 	rest=0.0
-	Settings.fx("door",1.8+hits*0.08,-3)
-	if hits==GOAL:Settings.fx("item")
 
 func _physics_process(dt:float):
 	if finished or not hub:return
-	elapsed+=dt
 	swing=maxf(0,swing-dt)
-	flinch=maxf(0,flinch-dt)
-	if hits==GOAL and flinch<=0:
-		leave()
+	if ending:
+		effects.queue_redraw()
+		if ending.tick(dt):
+			finished=true
+			replies=Control.new()
+			UI.attach(replies,self,Rect2(0,0,1152,648))
+			replies.z_index=4
+			hub.finish_chase(true)
 		return
+	flinch=maxf(0,flinch-dt)
 	var move:=Input.get_vector("move_left","move_right","move_up","move_down")
-	if swing>0.14 or hits==GOAL:move=Vector2.ZERO
+	if swing>0.14:move=Vector2.ZERO
 	var walk:=Vector2.ZERO
 	if flinch>0:
-		if flinch>0.29 and hits<GOAL:walk=fist*250
+		if flinch>0.29:walk=fist*250
 	elif dash>0:
 		dash=maxf(0,dash-dt)
 		walk=yuzu.position.direction_to(ROUTE[route])*585
@@ -150,7 +168,7 @@ func _pose(actor,velocity:Vector2,facing:Vector2,dt:float):
 func _feedback():
 	cue.position=yuzu.position.round()-Vector2(118,209)
 	cue.text="柚子"
-	if flinch>0:cue.text=["哎！","有你这么打的吗！","我删，我删！","服了！"][hits-1]
+	if flinch>0:cue.text=["哎！","有你这么打的吗！","我删，我删！"][hits-1]
 	elif dash>0:cue.text="快追！"
 	elif swing>0 and not hit:cue.text="够不着！"
 	elif near():cue.text="现在打！"

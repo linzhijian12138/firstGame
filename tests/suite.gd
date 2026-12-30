@@ -1103,7 +1103,7 @@ func main_menu() -> void:
 	current_scene=main
 	await frames(35)
 	await shot("home")
-	check(settings.sounds.size()==6,"sounds")
+	check(settings.sounds.has_all(["theme","village","step","door","ui","item","tumble","spit","splat"]),"sounds")
 	if folder!="":
 		check(settings.music.playing,"BGM")
 	check(not main.saved,"fresh")
@@ -1324,6 +1324,8 @@ func test_yuzu_save():
 		await convo()
 		await chase_yuzu()
 		check(state().errands.yuzu==2 and inv.items.size()==7,"won but no GPU yet")
+		await convo()
+		check(hub.scuffle==null and not paused and p.sprite.visible and hub.places.yuzu.visible,"close final dialogue with E")
 	else:
 		check(hub.yuzu_step==2 and job.destination()==hub.places.gpu,"restore handover")
 		await step_to(hub.places.gpu.global_position+Vector2(0,58))
@@ -1344,6 +1346,10 @@ func chase_yuzu():
 	for i in 1200:
 		if hub.screen!="scuffle":break
 		var chase=hub.scuffle
+		if chase.ending:
+			for code in actions:key(code,false)
+			await check_knockdown(chase)
+			break
 		var delta=chase.yuzu.position-chase.runner.position
 		var directions=[delta.x< -52,delta.x>52,delta.y< -26,delta.y>26]
 		for k in 4:
@@ -1361,6 +1367,32 @@ func chase_yuzu():
 		await physics_frame
 	for code in actions:key(code,false)
 	check(hub.yuzu_step==2 and hub.screen=="dialog","caught Yuzu four times")
+
+func check_knockdown(chase):
+	var finish=chase.ending
+	check(chase.hits==4 and not chase.yuzu.visible and not chase.bar.visible,"last hit hides running pose and controls")
+	for sound in ["tumble","spit","splat"]:
+		check(root.get_node("Settings").sounds.has(sound),"loaded "+sound)
+	tap(KEY_SPACE)
+	tap(KEY_ESCAPE)
+	check(hub.screen=="scuffle" and chase.hits==4,"no skipping or extra hits")
+	if failed:return
+	while finish.time<finish.LAND:await physics_frame
+	await shot("down")
+	check(finish.caption.text=="咚！" and finish.mouth==Vector2.ZERO,"landing precedes spit")
+	check(hub.yuzu_step==1 and "gpu" not in inv.items,"no early handover")
+	while finish.time<finish.SPIT+0.06:await physics_frame
+	await shot("spit")
+	check(finish.caption.text=="呸！" and finish.mouth.y<finish.spot.y and finish.time<finish.SPLASH,"spit in flight")
+	check((finish.spot.x-finish.mouth.x)*finish.side>0,"spit travels toward fallen Yuzu")
+	tap(KEY_E)
+	check(hub.screen=="scuffle" and not chase.finished,"cannot skip splash")
+	while finish.time<finish.SPLASH:await physics_frame
+	await shot("splash")
+	check(finish.spot.y>finish.ground.y and chase.runner.position==finish.stand,"ground splash after step")
+	await frames(40)
+	check(hub.screen=="dialog" and chase.finished and hub.current==0,"resting pose stays for dialogue")
+	await shot("fallen")
 
 func journey():
 	check(h.room and hub.screen=="messages","opening")
@@ -1545,6 +1577,7 @@ func journey():
 	check(hub.screen=="dialog" and state().errands.yuzu==2 and save._valid(state()),"persist report before dialogue ends")
 	tap(KEY_ESCAPE)
 	await frames()
+	check(hub.scuffle==null and p.sprite.visible and hub.places.yuzu.visible and q.journal.visible and not paused,"restore map from knockout dialogue")
 	check("gpu" not in inv.items and job.destination()==hub.places.gpu and "营地" in q.clue_for("gpu"),"return to Masi")
 	tap()
 	await convo()

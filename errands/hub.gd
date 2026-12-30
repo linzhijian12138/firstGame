@@ -307,14 +307,14 @@ func _start_chase():
 
 func finish_chase(won:bool):
 	if screen!="scuffle":return
-	scuffle=null
 	if not won:
 		close()
 		return
-	# 先存下“已打完”，跳过求饶对白或退出游戏也不用重打。
+	# 收尾动作播完后先存档，跳过对白或退出游戏也不用重打。
 	yuzu_step=YuzuStep.REPORT
 	_track("gpu")
-	say([["柚子","行行行！我删！"],["罐头","群里那条呢？"],["柚子","大哥，都一晚上了。你教我怎么撤。"]])
+	q.journal.hide()
+	say([["柚子","我都躺下了，你他妈还吐痰？"],["罐头","语音删了没？"],["柚子","我手机里那条早删了。群里那条都一宿了，你让我咋撤啊？"]])
 
 func _give_gpu():
 	if yuzu_step==YuzuStep.REPORT and missing("gpu"):
@@ -336,6 +336,7 @@ func close() -> void:
 		$"../SaveGame/Menu/Shortcut".show()
 		restore_shortcut=false
 	ending=null
+	scuffle=null
 	screen=""
 	hide()
 	UI.clear(panel)
@@ -354,17 +355,24 @@ func _page() -> void:
 		if run.is_valid(): run.call()
 		else: close()
 		return
-	start("dialog")
+	# 打完后的对白放在画面上边，只翻对话框，柚子继续躺在街上。
+	var stage: Control
+	if scuffle and scuffle.finished:
+		screen="dialog"
+		stage=scuffle.replies
+		UI.clear(stage)
+	else:
+		start("dialog")
 	var data:Array=lines[current]
-	var card=_card(data[0])
+	var card=_card(data[0],stage)
 	var words=UI.label(card,Rect2(195,58,719,72),data[1],22)
 	words.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
 	UI.label(card,Rect2(195,127,280,38),"%d / %d" % [current+1,lines.size()],16,UI.MINT)
 	UI.button(card,Rect2(746,122,162,46),"继续    E",advance,true)
 	Settings.fx("ui")
 
-func _card(speaker:String) -> Control:
-	var card:=UI.panel(panel,Rect2(105,426,942,190),"153748")
+func _card(speaker:String,stage:Control=null) -> Control:
+	var card:=UI.panel(stage if stage else panel,Rect2(105,16 if stage else 426,942,190),"153748")
 	var index=Cast.NAMES.find(speaker)
 	var pic:=TextureRect.new()
 	if index>=0:
