@@ -342,7 +342,7 @@ func chat():
 	start("messages")
 	var group=chat_index>=3
 	var card=UI.panel(panel,Rect2(267,54,618,538),"152e41")
-	UI.label(card,Rect2(28,21,562,45),"昨晚  21:17　 /　 打工互助群 (219)" if group else "昨晚  21:14　 /　 流影传媒 · 人事",21,UI.GOLD)
+	UI.label(card,Rect2(28,21,562,45),"昨晚  21:17　 /　 高手街霸交流群 (219)" if group else "昨晚  21:14　 /　 流影传媒 · 人事",21,UI.GOLD)
 	UI.fill(card,Rect2(25,75,568,3),"365763")
 	for i in range(3 if group else 0,chat_index+1):
 		var msg=job.STAFF[i]
