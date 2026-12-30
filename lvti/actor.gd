@@ -1,8 +1,7 @@
 extends "res://use_point.gd"
 
 const UI = preload("res://ui.gd")
-const SHEET := preload("res://assets/lvti/lvti.png")
-const TILE := Vector2(36,32)
+const People = preload("res://story/people.gd")
 const WALK := [Vector2(-34,17),Vector2(24,-12)]
 @onready var hero := get_node("../Player") as Node2D
 @onready var quest := get_node("../CaseQuest")
@@ -16,10 +15,7 @@ var direction := 1
 var stride := 0.0
 
 static func art(facing: int, step: int) -> AtlasTexture:
-	var tex := AtlasTexture.new()
-	tex.atlas = SHEET
-	tex.region = Rect2(Vector2(step,facing)*TILE,TILE)
-	return tex
+	return People.frame(3,facing,step)
 
 func _ready() -> void:
 	super()
@@ -29,7 +25,7 @@ func _ready() -> void:
 			frames.add_frame("default",art(i,j))
 	sprite.sprite_frames = frames
 	sprite.scale = Vector2(4,4)
-	sprite.position = Vector2(0,-56)
+	sprite.position = Vector2(0,-64)
 	sprite.add_to_group(&"occluding_sprites")
 	add_child(sprite)
 	add_child(badge)
@@ -82,6 +78,7 @@ func _process(delta: float) -> void:
 		if position.is_equal_approx(next):
 			stop = 4.5
 			destination = 1-destination
+	sprite.flip_h = direction>4
 	sprite.frame = direction*12+step
 	badge.position.y = -153 + roundf(5*sin(idle*3.5))
 	badge.visible = not $Hint.visible and quest.stage==quest.Stage.SEARCH and not quest.video_liked()

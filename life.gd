@@ -43,7 +43,7 @@ func _ready() -> void:
 	guide.hide()
 	help_key = UI.button(hud,Rect2(755,23,51,43),"F1",help)
 	if not FileAccess.file_exists(Travel.SAVE_PATH) and not get_tree().paused:
-		say("WASD 移动   ·   靠近左边的罐神按 E   ·   F1 帮助",8.0)
+		say("WASD 移动  ·  按住 M 看地图  ·  E 互动",8.0)
 
 func _on_activity(action: String) -> void:
 	Settings.fx("item" if action in ["下厨","工作","采摘"] else "ui",0.9)
@@ -116,15 +116,15 @@ func help() -> void:
 	var shade := UI.fill(guide,Rect2(0,0,1152,648),"150e25c4")
 	shade.mouse_filter = Control.MOUSE_FILTER_STOP
 	var card := UI.panel(guide,Rect2(190,68,772,512))
-	UI.label(card,Rect2(35,21,472,58),"住进小村的第一天",27,UI.GOLD)
+	UI.label(card,Rect2(35,21,472,58),"罐头历险记　/　操作",27,UI.GOLD)
 	UI.button(card,Rect2(592,27,145,47),"返回   F1",help)
 	var tips := [
 		["WASD  /  方向键","走动，滚动鼠标滚轮拉远或拉近。"],
-		["E  互动","靠近罐神接委托，靠近家具使用。Tab 切换目标。"],
-		["B  任务背包","选配件按 E 追踪。进屋后用 F 翻找，装机按 H。"],
+		["E  互动","进公司先找前台，用 E 交谈。Tab 切换目标。"],
+		["B  任务背包","选配件按 E 追踪。回剪辑工位装机。"],
 		["I  生活物品","点击食物进食。井边和营地的菜篮每天都有补给。"],
 		["按住 J  找人","看村民去向。交谈可以接小委托、送东西。"],
-		["按住 M  户型","进蓝顶屋后找房间。主卧有电脑，阳台能采摘。"],
+		["按住 M  地图","查看镇上地标、公司工位和自家户型。"],
 		["空格  操作","躺下后睡到七点。做饭时等指针到绿格再按。"],
 		["Esc  存档","自动保存。暂停后能调音量、改窗口、回主菜单。"]
 	]

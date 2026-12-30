@@ -123,7 +123,7 @@ func refresh() -> void:
 		if minute > SKY[i][0]:
 			continue
 		var tone := Color(SKY[i-1][1]).lerp(Color(SKY[i][1]), smoothstep(SKY[i-1][0], SKY[i][0], minute))
-		ambient.color = tone.lerp(Color("fff2dd"), 0.5) if house.room else tone
+		ambient.color = tone.lerp(Color("fff2dd"), 0.5) if house.room or (house.is_node_ready() and house.player.global_position.x < -3000) else tone
 		# 暗处留一点轮廓光，避免小人在树荫下看不清。
 		var rim := 0.0 if house.room else darkness
 		house.player.sprite.modulate = Color(1.0 + rim * 0.96, 1.0 + rim * 0.78, 1.0 + rim * 0.35)

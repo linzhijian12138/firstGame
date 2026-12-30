@@ -77,7 +77,7 @@ func restore(data: Array) -> void:
 		people[i].show_prompt(false)
 
 func _quest_updated() -> void:
-	# 室内交任务时也立即把电脑摆上桌。
+	# 办公室点亮后，家里的备用机也可以使用。
 	if house.room and quest.stage == quest.Stage.DONE:
 		house.room.update_desk(true,house.computer_on)
 
@@ -228,27 +228,22 @@ func _prepare(i: int) -> void:
 	task = ""
 	offered_day = life.clock.day
 	var npc = people[i]
-	# 接取和交付装机任务的原始对白与确认按钮始终优先。
-	if i == 0 and quest.stage in [quest.Stage.OFFER,quest.Stage.CARRY]:
-		return
 	npc.last_action = "再见"
 	var words: Array[String] = []
 	var goal: String = agenda[i].goal
 	if i == 0:
-		if quest.stage == quest.Stage.SEARCH:
-			if "board" in quest.inventory.items:
-				words.append("床底下？那就是它自己滑进去的。\n我就说我没放那。")
-			else:
-				words.append("昨晚在家拆的主板，拿在手里看了半天。")
-				words.append("落家里了？不可能。我又不傻。")
+		if quest.stage == quest.Stage.OFFER:
+			words.append("工牌拿了吗？哦对，你今天才去领。\n过了斑马线，门头有个场记板。")
+		elif quest.stage == quest.Stage.SEARCH:
+			words.append("你昨晚吹了半宿的海景房，就剩根线？\n我给你那条消息截了个图。")
 		elif quest.stage == quest.Stage.READY:
-			words.append("都找回来了？按 B 装吧。\n说明书？呃……我垫桌脚了。")
+			words.append("都捡齐了？去公司装啊，别占我饭桌。")
 		else:
 			words.append({"电脑":"嘘……就差最后一关。\n这次我真记得存档了。","起居室":"遥控器呢？……哦，我坐着了。","睡觉":"……几点了？有事明早说行不行。","吃饭":"给你留了把椅子。汤还热着呢。","河边":"左边这条锦鲤，是不是比昨天胖了？","水井":"打桶水歇会儿。真重，快赶上那台主机了。"}.get(goal, "早啊。昨晚光顾着看风扇转了。" if life.clock.minute<720 else "刚去池边绕了一圈，鞋都湿了。"))
 	else:
 		if quest.stage == quest.Stage.SEARCH and "gpu" not in quest.inventory.items:
 			words.append("显卡？去西边营地找玛茜，他刚把卡插上。")
-		words.append({"蜂箱":"别往前凑，我上回鼻尖挨了一下。","河边":"这俩都叫泡泡！省得我喊两声。","营地":"刚烤的苹果。烫，先放会儿。","帐篷":"呼……帮我把帐篷拉链带上。","松林":"闻见没？下过雨，松针都是香的。"}.get(goal, "早。你帽子上那棵苗又长高了吧？" if life.clock.minute < 720 else "换班啦，待会儿去营地吃饭。"))
+		words.append({"蜂箱":"别往前凑，我上回鼻尖挨了一下。","河边":"这俩都叫泡泡！省得我喊两声。","营地":"刚烤的苹果。烫，先放会儿。","帐篷":"呼……帮我把帐篷拉链带上。","松林":"闻见没？下过雨，松针都是香的。"}.get(goal, "早。第一天上班，记得打卡。" if life.clock.minute < 720 else "换班啦，待会儿去营地吃饭。"))
 	if goal not in ["睡觉","帐篷"] and (i==1 or quest.stage==quest.Stage.DONE):
 		var day: int = life.clock.day
 		var id := want(i)
@@ -303,7 +298,7 @@ func show_friends() -> void:
 		UI.label(row,Rect2(128,42,345,34),("" if agenda[i].arrived else "正走向 ") + WHERE[destination(i)],18)
 		var line := "聊聊天吧。"
 		if i == 0 and quest.stage != quest.Stage.DONE:
-			line = "罐神的海景房  ·  "+quest.objective.text
+			line = "罐头的工位  ·  "+quest.objective.text
 		elif f.done==life.clock.day:
 			line = "今天的忙已经帮过了。"
 		elif f.favor==life.clock.day:

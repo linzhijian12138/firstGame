@@ -7,7 +7,8 @@ const Inventory = preload("res://inventory.gd")
 const ComputerBuild = preload("res://computer_build.gd")
 const House = preload("res://house.gd")
 const SAVE_PATH := preload("res://travel.gd").SAVE_PATH
-const VERSION := 4
+const VERSION := 5
+@onready var job=$"../FirstDay"
 const SAVE_INTERVAL := 1.0
 
 @export var player: Player
@@ -53,6 +54,8 @@ func _ready() -> void:
 func _snapshot() -> Dictionary:
 	return {
 		"version": VERSION,
+		"job":job.snapshot(),
+		"bench":quest.inventory.build.snapshot(),
 		"life": life.snapshot(),
 		"errands": $"../Errands".snapshot(),
 		"indoors": Travel.indoors,
@@ -87,6 +90,7 @@ func _valid(data: Variant) -> bool:
 		return false
 	if not data.get("indoors", false) is bool or not data.get("computer_on", false) is bool:
 		return false
+	if not job.valid(data.get("job"),data.case_stage,data.get("indoors",false)):return false
 	if data.get("computer_on", false) and data.case_stage != "DONE":
 		return false
 	var switches: Variant = data.get("switches", {})
@@ -115,10 +119,10 @@ func _valid_inventory(data: Dictionary) -> bool:
 	var items: Array = data.items
 	if data.case_stage == "OFFER" and clinic != 0:
 		return false
-	if (data.case_stage in ["READY", "CARRY", "DONE"] or "ram" in items) and clinic != CaseQuest.BURIED:
+	if (data.case_stage in ["READY", "DONE"] or "ram" in items) and clinic != CaseQuest.BURIED:
 		return false
 	var build := ComputerBuild.new()
-	if not build.load_partial(data.get("installed", [])):
+	if not build.load_partial(data.get("installed", []),data.get("bench",{})):
 		return false
 	if data.case_stage != "READY" and not build.installed.is_empty():
 		return false
@@ -127,8 +131,6 @@ func _valid_inventory(data: Dictionary) -> bool:
 	if data.tracked != "":
 		if data.case_stage != "SEARCH" or data.tracked not in Inventory.PARTS or data.tracked in items:
 			return false
-	if data.case_stage == "CARRY":
-		return items == [Inventory.COMPUTER]
 	if data.case_stage not in ["SEARCH", "READY"]:
 		return items.is_empty()
 	for id in items:
@@ -142,7 +144,8 @@ func _restore(data: Dictionary) -> void:
 	life.restore(data.get("life", {}))
 	$"../Errands".restore(data.get("errands", {}))
 	quest.inventory.items.assign(data.items)
-	quest.inventory.build.load_partial(data.get("installed", []))
+	quest.inventory.build=ComputerBuild.new()
+	quest.inventory.build.load_partial(data.get("installed", []),data.get("bench",{}))
 	quest.clinic_step = int(data.clinic)
 	quest.video_watched = data.get("video_watched", false)
 	quest.restore_progress(CaseQuest.Stage[data.case_stage], int(data.case_side), data.tracked)
@@ -150,9 +153,12 @@ func _restore(data: Dictionary) -> void:
 	house.computer_on = data.get("computer_on", false)
 	house.switches = data.get("switches", {}).duplicate()
 	house.set_room(data.get("indoors", false))
+	job.restore(data.job)
 	if Travel.indoors and data.get("home_layout", 1) != House.LAYOUT:
 		point = house.room.entry.global_position
-	if not Travel.indoors:
+	if job.inside:
+		point=job.safe(point)
+	elif not Travel.indoors:
 		if not point.is_finite() or not Geometry2D.is_point_in_polygon(bounds.to_local(point), bounds.polygon):
 			point = Vector2(starting_state.x, starting_state.y)
 	point = house.safe_position(point)
@@ -234,6 +240,7 @@ func _on_reset_requested() -> void:
 	_restore(starting_state)
 	menu.resume_game()
 	menu.notify_player("已重置")
+	job.begin.call_deferred()
 
 
 func _notification(what: int) -> void:

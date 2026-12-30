@@ -55,7 +55,7 @@ offset_right = 302.0
 offset_bottom = 40.0
 theme_override_colors/font_color = Color(1, 0.8588, 0.5059, 1)
 theme_override_font_sizes/font_size = 21
-text = "罐神的海景房"
+text = "第一章  良心企业"
 vertical_alignment = 1
 
 [node name="Objective" type="Label" parent="Journal"]

@@ -57,7 +57,7 @@ func _process(delta: float) -> void:
 
 func _on_accepted() -> void:
 	$Toast/Icon.texture = Inventory.icon("bag")
-	$Toast/Text.text = "干医生好像见过内存条"
+	$Toast/Text.text = "按 B 可以换一条线索"
 	toast_time = 3.0
 
 
@@ -143,7 +143,14 @@ func _act() -> void:
 				return
 			quest.track(id)
 			_close()
-		Quest.Stage.READY, Quest.Stage.CARRY, Quest.Stage.DONE:
+		Quest.Stage.READY:
+			var job=get_node("../FirstDay")
+			if not job.inside or job.places.desk.global_position.distance_to(job.hero.global_position)>140:
+				_close()
+				get_node("../Life").say("回公司，靠近 07 号工位按 E。",4)
+				return
+			work()
+		Quest.Stage.DONE:
 			page.hide()
 			assembly.start(quest, quest.stage != Quest.Stage.READY)
 		_:
@@ -178,7 +185,7 @@ func _refresh() -> void:
 func _update_detail() -> void:
 	match quest.stage:
 		Quest.Stage.OFFER:
-			_detail("bag", "还没接到委托", "去路口找悲伤的罐神，\n他好像丢了什么东西。", "返回地图")
+			_detail("bag", "新员工报到", "去流影传媒领工牌，\n再看看靠窗的工位。", "返回地图")
 		Quest.Stage.SEARCH:
 			var id: String = Inventory.PARTS[selected]
 			var part: Dictionary = Inventory.CATALOG[id]
@@ -191,16 +198,23 @@ func _update_detail() -> void:
 			if selected < 0:
 				var count := inventory.build.installed.size()
 				if count > 0:
-					_detail("case", "已安装 %d / 7" % count, "上次装好的配件都在。\n接着往机箱里装吧。", "继续装机")
+					_detail("case", "已安装 %d / 7" % count, "上次装好的配件都在。\n去 07 号工位接着装。", "继续装机")
 				else:
-					_detail("case", "配件已集齐", "打开机箱侧板，\n把七件配件装到对应位置。", "开始装机")
+					_detail("case", "配件已集齐", "去公司找 07 号工位，\n靠近空桌按 E 装机。", "开始装机")
 			else:
 				var id: String = Inventory.PARTS[selected]
 				_detail(id, Inventory.CATALOG[id].name, Inventory.CATALOG[id].info, "组装电脑")
-		Quest.Stage.CARRY:
-			_detail(Inventory.COMPUTER, "海景房主机", Inventory.CATALOG.computer.info, "装机练习")
 		Quest.Stage.DONE:
-			_detail("bag", "委托已完成", "主机已经交给罐神了。\n可以再练一次，不影响任务。", "装机练习")
+			_detail("computer", "海景房已点亮", "招聘片的素材到了。\n再练一次不会影响工位。", "装机练习")
+
+
+func work():
+	if quest.stage!=Quest.Stage.READY:return
+	get_tree().paused=true
+	selected=-1
+	overlay.show()
+	page.hide()
+	assembly.start(quest,false)
 
 
 func _detail(id: String, title: String, description: String, caption: String) -> void:

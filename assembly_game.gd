@@ -28,6 +28,7 @@ const TIPS := {
 
 var quest: Quest
 var practice := false
+var service=preload("res://story/bench.gd").new()
 var focus := 0
 var cursor := Vector2.ZERO
 var press_at := Vector2.ZERO
@@ -41,6 +42,7 @@ var icons: Dictionary = {}
 
 
 func _ready() -> void:
+	service.init(self)
 	for id in Build.PARTS:
 		icons[id] = Inventory.icon(id)
 
@@ -55,6 +57,7 @@ func start(task: Quest, rehearsal: bool) -> void:
 	focus = _next_part()
 	_describe()
 	show()
+	service.opened()
 
 
 func _next_part() -> int:
@@ -92,6 +95,14 @@ func _process(delta: float) -> void:
 func _input(event: InputEvent) -> void:
 	if not is_visible_in_tree():
 		return
+	if service.visible:
+		if event is InputEventKey:
+			get_viewport().set_input_as_handled()
+			if event.pressed and not event.echo:
+				if service.mode=="wire" and (event.keycode==KEY_H or (event.keycode==KEY_ESCAPE and service.guide)):service.book()
+				elif event.keycode==KEY_ESCAPE:service.leave()
+				elif event.keycode in [KEY_E,KEY_ENTER] and service.mode=="desktop":service.finish()
+		return
 	if event is InputEventMouse:
 		# 按控件的本地坐标判定，窗口缩放、黑边和全屏都用同一套插槽。
 		var point: Vector2 = make_input_local(event).position / Board.SCALE
@@ -116,7 +127,7 @@ func _key_pressed(event: InputEventKey) -> void:
 			_exit_game(false)
 	elif event.is_action_pressed("interact") or event.is_action_pressed("ui_accept"):
 		if board.build.complete():
-			_exit_game(not practice)
+			service.show_view("wire")
 		elif board.holding != "":
 			_drop()
 		elif focus == 7:
@@ -171,7 +182,7 @@ func _mouse_button(event: InputEventMouseButton, point: Vector2) -> void:
 		return
 	if board.build.complete():
 		if FINISH.has_point(point):
-			_exit_game(not practice)
+			service.show_view("wire")
 		return
 	var index := _tile_at(point)
 	if index == 7:
@@ -191,6 +202,7 @@ func _take(index: int, point: Vector2, using_keys: bool) -> void:
 		board.hint = ""
 	_describe()
 	if id in board.build.installed:
+		if id in ["board","cpu","cooler","ssd","ram"]:service.show_view(id)
 		return
 	board.holding = id
 	press_at = point
@@ -222,8 +234,10 @@ func _drop() -> void:
 		return
 	_clear_piece()
 	board.snap(id)
+	if id in ["board","cpu","cooler","ssd","ram"]:service.show_view(id)
+	elif board.build.complete():service.show_view("wire")
 	if board.build.complete():
-		_feedback("通电成功，风扇转起来了！", "")
+		_feedback("装好啦，去接电源和前面板。", "")
 	else:
 		focus = _next_part()
 		_feedback(Inventory.CATALOG[id].name + "已装好", "还差 %d 件。可以接着装%s。" % [7 - board.build.installed.size(), Inventory.CATALOG[Build.PARTS[focus]].name])
@@ -319,7 +333,7 @@ func _draw() -> void:
 	_text(title, Rect2(204, 137, 143, 14), 24, title_color)
 	if board.build.complete():
 		draw_texture_rect_region(BUTTONS, _scale_rect(FINISH), Rect2(0, 0, 78, 22))
-		_text("E    返回背包" if practice else "E    带走主机", Rect2(236, 163, 78, 19), 22, Color("fff6da"))
+		_text("E    前往接线", Rect2(236, 163, 78, 19), 22, Color("fff6da"))
 	else:
 		_text(message, Rect2(204, 151, 143, 15), 20, Color("fffae1"))
 		var help := "方向键移动    E 放下    Esc 取消" if keyboard else "H 提示    ·    Esc 返回背包"

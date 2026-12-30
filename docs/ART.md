@@ -1,6 +1,21 @@
-# 松风小筑 1.2.1 美术素材记录
+# 罐头历险记 · 美术记录
 
-龙师傅、玛茜和大爷的头像由玩家提供，分别放在 `assets/town/long.png`、`assets/town/masi.jpg` 和 `assets/town/uncle.jpg`。八方向角色与对战动作由 `arcade/cast.gd` 绘制。
+## 角色与城镇
+
+标题画面 `assets/town/first_day.png` 为这版游戏生成的像素风插画。罐头戴着青绿色监听耳机，有一头蓝紫色短发。游戏里的短外套、工牌和橘色挎包延续了主菜单的配色。
+
+`tools/dots.gd` 提供像素绘图方法。`portraits.gd` 绘制角色，`scenery.gd` 绘制镇上道路、树篱、花草和建筑，`office_art.gd` 绘制流影传媒的内部与办公道具。图集已经随源码提交。需要调整美术时，在工程根目录运行下面的命令。第一条会重写这些脚本生成的 PNG 文件，第二条重新导入。
+
+```powershell
+& $Godot --headless --path . --script res://tools/bake.gd
+& $Godot --headless --path . --import
+```
+
+`$Godot` 指向 Godot 4.7.2 控制台程序。脚本按固定种子作画。主菜单插画、原有住宅家具和手机素材不在这套生成脚本里。
+
+每个人物占 `assets/town/crew.png` 的五行，每帧 32 × 36。每行前四列为待机表情，后八列为步态。正面、斜前、正侧、斜后和背面结合水平翻转组成八个方向。人物行顺序对应 `story/people.gd` 中的 NAMES。玩家动画使用 `assets/player_frames.tres`，头像、地图标签和其余角色共用同一套图。
+
+龙师傅、玛茜和大爷沿用玩家提供的头像作为设计参考。下方保留相册和街边道具的早期制作记录。游戏通过 `story/mosaic.gdshader` 以像素网格显示相册和视频。
 
 ## 龙师傅的相册
 
@@ -100,8 +115,8 @@
 >
 > 右下：五官秀丽而英气，浓眉，漂亮的深色眼眸，鼻尖有颗痣，内扣的栗子色长发，淡紫色丝质细肩带裙。在灯光昏暗的家中厨房前，手里捏着一只橘子，回头时绽开笑颜，眼睛弯弯。
 
-## 便利店、话筒与街机
+## 便利店与话筒
 
-文件为 `assets/town/stops.png`，使用 `errands/signs.gdshader` 配合地图像素网格显示。生成提示词如下。
+原图集为 `assets/town/stops.png`，当前只取便利店与音响两格。使用 `errands/signs.gdshader` 配合地图像素网格显示。生成提示词如下。
 
 > Use case: stylized-concept. A single transparent PNG sprite atlas for an original cozy 2:1 isometric pixel art life sim, wide horizontal 3:1 sheet, 3 equally spaced, separate objects centered in three equal square cells across one row. Exactly one object in each cell, completely isolated with real transparent background. Each item fills 86% of the height of its own cell, no part crosses cells. Retro 16-bit chunky clean pixel clusters, stepped outlines in dark eggplant, warm sunlit colors with bold shading and glints. Left cell: charming tiny village convenience store exterior seen at 45 degrees with a sea-green tiled roof, red, cream and orange striped canvas awning, wood trim, large blue reflective windows filled with colorful tiny goods, one glass door, a potted plant, cute hanging shopping basket pictogram sign. Middle cell: charming street karaoke rig with a standing microphone on a tripod beside a tall chunky indigo boombox with two speakers and a small orange open songbook. Right cell: beautiful teal and red two-player retro joystick arcade cabinet with cyan lit screen and a fighting game with two tiny pixel fighters, yellow star symbol on top, colorful side stripes. No characters outside screen. No typography, no lettering, no logos, no opaque floor or background. True transparent cutout. Exact even separation, 3 objects.

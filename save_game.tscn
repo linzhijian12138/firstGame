@@ -88,7 +88,7 @@ expand_mode = 1
 
 [node name="Hero" type="AnimatedSprite2D" parent="Menu/Overlay/Page"]
 position = Vector2(417, 81)
-scale = Vector2(3, 3)
+scale = Vector2(2, 2)
 sprite_frames = ExtResource("7_hero")
 animation = &"idle_down"
 autoplay = "idle_down"
@@ -131,7 +131,7 @@ offset_top = 160.0
 offset_right = 480.0
 offset_bottom = 201.0
 theme_override_font_sizes/font_size = 24
-text = "罐神的海景房"
+text = "工位 07 · 海景房"
 vertical_alignment = 1
 
 [node name="Detail" type="Label" parent="Menu/Overlay/Page"]

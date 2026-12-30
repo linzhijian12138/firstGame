@@ -94,7 +94,7 @@ func show_progress(status: String, objective: String) -> void:
 	page.get_node("Title").text = "游戏暂停"
 	page.get_node("Status").text = status
 	page.get_node("Icon").texture = case_icon
-	page.get_node("Quest").text = "罐神的海景房"
+	page.get_node("Quest").text = "罐头历险记"
 	page.get_node("Detail").text = objective
 	_set_button(left_button, "继续游戏", Style.GREEN)
 	_set_button(right_button, "重置存档", Style.GOLD)
@@ -119,7 +119,7 @@ func _on_right_pressed() -> void:
 	page.get_node("Title").text = "重置存档？"
 	page.get_node("Status").text = "重置前会备份旧存档"
 	page.get_node("Icon").texture = WARNING_ICON
-	page.get_node("Quest").text = "回到最初的路口"
+	page.get_node("Quest").text = "回到入职前夜"
 	page.get_node("Detail").text = "背包、位置和任务进度都会重置。"
 	_set_button(left_button, "确认重置", Style.RED)
 	_set_button(right_button, "取消", Style.GREEN)

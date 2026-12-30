@@ -4,7 +4,7 @@ const Route = preload("res://clinic/route.gd")
 const CLINIC := preload("res://assets/clinic/clinic.png")
 const RIDGE := preload("res://assets/clinic/ridge.png")
 const CASE := preload("res://assets/clinic/luggage.png")
-const DOCTOR := preload("res://assets/clinic/doctor.png")
+const People = preload("res://story/people.gd")
 const HERO := preload("res://assets/player_frames.tres")
 const INK := Color("291e37")
 const GOLD := Color("ffcd60")
@@ -43,13 +43,14 @@ func _player(at: Vector2, facing: int, step: int) -> void:
 	var action: String = ("walk_" if step >= 0 else "idle_") + FACE[facing]
 	var tex: Texture2D = HERO.get_frame_texture(action, maxi(0,step) % HERO.get_frame_count(action))
 	draw_set_transform(at.round(), 0, Vector2(-1 if facing>=5 else 1, 1))
-	draw_texture(tex, Vector2(-12,-23))
+	draw_texture(tex, Vector2(-16,-34))
 	draw_set_transform(Vector2.ZERO)
 
 func _doctor(at: Vector2, facing: int, frame: int, jump := 0.0) -> void:
 	_shadow(at)
-	var offset := (at - Vector2(20,29+jump)).round()
-	draw_texture_rect_region(DOCTOR,Rect2(offset,Vector2(40,32)),Rect2(40*frame,32*facing,40,32))
+	draw_set_transform((at-Vector2(0,jump)).round(),0,Vector2(-1 if facing>4 else 1,1))
+	draw_texture(People.frame(2,facing,frame),Vector2(-16,-34))
+	draw_set_transform(Vector2.ZERO)
 
 func _sweat(pos: Vector2, t: float) -> void:
 	for i in 4:

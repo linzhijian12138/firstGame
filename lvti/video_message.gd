@@ -51,7 +51,10 @@ func _picture(parent: Control, rect: Rect2, tex: Texture2D) -> TextureRect:
 func _build_phone() -> void:
 	UI.panel(panel,Rect2(19,14,340,582),"201d30")
 	UI.attach(movie,panel,SCREEN)
-	movie.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
+	movie.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	var ink:=ShaderMaterial.new()
+	ink.shader=preload("res://story/mosaic.gdshader")
+	movie.material=ink
 	movie.expand = true
 	movie.loop = false
 	# 无声的自动化环境不初始化声轨，避免音频时钟拖慢固定帧率测试。
@@ -149,7 +152,7 @@ func _open() -> void:
 	if get_tree().paused or Travel.busy or Travel.indoors:
 		return
 	if quest.stage==Quest.Stage.OFFER:
-		$"../Life".say("驴踢正低着头刷视频。先去找罐神吧。")
+		$"../Life".say("驴踢正低着头刷视频。先去公司报到。")
 		return
 	get_tree().paused = true
 	elapsed = 0

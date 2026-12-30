@@ -1,6 +1,6 @@
 extends Node2D
 const UI = preload("res://ui.gd")
-const Cast = preload("res://arcade/cast.gd")
+const Cast = preload("res://story/people.gd")
 const PRODUCTS := [["普通五号",1],["南孚五号",3],["南孚七号",3],["充电电池",15],["鲜牛奶",4,"milk"],["红苹果",2,"apple"]]
 const COLORS := ["7cd6ab","feb429","d6904b","b8abf2","b9ecf4","f65e51"]
 var hub
@@ -28,7 +28,7 @@ func setup(owner_node:Node) -> void:
 	UI.button(page,Rect2(36,464,338,57),"帮忙理货    + ¥6",work)
 	UI.button(page,Rect2(394,464,242,57),"出门     Esc",hub.close,true)
 	clerk=Cast.new()
-	clerk.who=3
+	clerk.who=8
 	clerk.mirror=true
 	clerk.position=Vector2(242,399)
 	clerk.scale=Vector2(7,7)

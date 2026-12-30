@@ -16,7 +16,7 @@ var meal: Texture2D
 @export var last_action := "结束"
 ## 每一项是一页对话，按 E 依次阅读。
 @export_multiline var lines: Array[String] = [
-	"咦，一棵会走路的小树苗！\n啊，原来是你的帽子呀。我叫小栗，在这儿巡林。",
+	"又去上班啊？我今天巡林。",
 	"顺着路牌往东走，池塘里有两条锦鲤。\n一条叫泡泡。你猜另一条叫什么？",
 	"也叫泡泡！这样我喊一声，两条都会游过来。\n走累了就去西边的松林吧，橙色帐篷旁有篝火。",
 ]
@@ -28,6 +28,11 @@ var meal: Texture2D
 
 
 func _ready() -> void:
+	var person:=1 if name=="Roommate" else 8
+	preload("res://story/people.gd").set_npc(sprite,person)
+	portrait=preload("res://story/people.gd").face(person)
+	sprite.position=Vector2(0,-64)
+	sprite_offset_x=0
 	preload("res://ui.gd").prompt(hint)
 	preload("res://ui.gd").prompt($Bubble)
 
@@ -59,7 +64,7 @@ func _process(_delta: float) -> void:
 		return
 	hint.position.y = minf(-146, relative.y - 128) if absf(relative.x) < 110 else -146.0
 	if absf(relative.x) > 14.0 and not walking and pose == "":
-		sprite.flip_h = relative.x > 0
+		sprite.flip_h = relative.x < 0
 		# 不同角色的脚底中心不同，翻转时让双脚留在原地。
 		sprite.position.x = -sprite_offset_x if sprite.flip_h else sprite_offset_x
 
@@ -68,25 +73,27 @@ var turn_time := 0.0
 
 func stride(target: Vector2, delta: float) -> void:
 	walking = true
+	sprite.play("walk")
 	var offset := target - position
 	# 小幅横向绕障不立即翻身，持续换向时再转头。
-	if absf(offset.x) > 0.5 and (offset.x > 0) != sprite.flip_h:
+	if absf(offset.x) > 0.5 and (offset.x < 0) != sprite.flip_h:
 		turn_time += delta
 		if turn_time > 0.09:
-			sprite.flip_h = offset.x > 0
+			sprite.flip_h = offset.x < 0
 			sprite.position.x = -sprite_offset_x if sprite.flip_h else sprite_offset_x
 			turn_time = 0
 	elif absf(offset.x) > 0.5:
 		turn_time = 0
 	position = position.move_toward(target,delta*117.0)
 	walk_time += delta
-	sprite.position.y = -52 - absf(roundf(6*sin(walk_time*13)))
+	sprite.position.y = -64 - absf(roundf(6*sin(walk_time*13)))
 	sprite.rotation = 0.035 * sin(walk_time*13)
 
 func stop_pose() -> void:
 	pose = ""
 	walking = false
-	sprite.position = Vector2(-sprite_offset_x if sprite.flip_h else sprite_offset_x,-52)
+	sprite.play("idle")
+	sprite.position = Vector2(-sprite_offset_x if sprite.flip_h else sprite_offset_x,-64)
 	sprite.rotation = 0
 	sprite.scale = Vector2(4,4)
 	sprite.z_index = 0
@@ -101,7 +108,7 @@ func rest(action: String, at: Vector2) -> void:
 	pose = action
 	var indoor := action not in ["营地","帐篷"]
 	sprite.z_index = 3 if indoor else 0
-	sprite.position = at-global_position + Vector2(0,-69 if indoor else -52)
+	sprite.position = at-global_position + Vector2(0,-69 if indoor else -64)
 	if action in ["睡觉","帐篷"]:
 		sprite.rotation = -1.107 if indoor else -1.4
 		sprite.position += Vector2(-23,-13) if indoor else Vector2(0,24)

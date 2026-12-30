@@ -1,7 +1,9 @@
 [gd_resource type="TileSet" format=3 uid="uid://cens2i151m271"]
 
-[ext_resource type="Texture2D" uid="uid://c1jli0gtgsi7c" path="res://assets/tiles/decorations.png" id="1_decorations"]
+[ext_resource type="Texture2D" path="res://assets/town/park.png" id="1_decorations"]
 [ext_resource type="Texture2D" uid="uid://bkg4hvx8siw3e" path="res://assets/tiles/woodland.png" id="2_woodland"]
+
+[ext_resource type="Texture2D" path="res://assets/town/blossom.png" id="3_park"]
 
 [sub_resource type="TileSetAtlasSource" id="Atlas_decorations"]
 resource_name = "林间装饰"
@@ -41,6 +43,20 @@ texture_region_size = Vector2i(48, 64)
 3:2/0 = 0
 3:2/0/texture_origin = Vector2i(0, 20)
 3:2/0/physics_layer_0/polygon_0/points = PackedVector2Array(-11, -2, -7, -5, 5, -5, 11, -2, 11, 1, 7, 3, -6, 3, -11, 1)
+
+[sub_resource type="TileSetAtlasSource" id="Atlas_park"]
+resource_name = "林地与地标"
+texture = ExtResource("3_park")
+texture_region_size = Vector2i(48, 64)
+0:0/0 = 0
+0:0/0/texture_origin = Vector2i(0, 20)
+0:0/0/physics_layer_0/polygon_0/points = PackedVector2Array(-7, -1, -4, -4, 4, -4, 7, -1, 7, 1, 4, 3, -4, 3, -7, 1)
+1:0/0 = 0
+1:0/0/texture_origin = Vector2i(0, 20)
+1:0/0/physics_layer_0/polygon_0/points = PackedVector2Array(-7, -1, -4, -4, 4, -4, 7, -1, 7, 1, 4, 3, -4, 3, -7, 1)
+2:0/0 = 0
+2:0/0/texture_origin = Vector2i(0, 20)
+2:0/0/physics_layer_0/polygon_0/points = PackedVector2Array(-7, -1, -4, -4, 4, -4, 7, -1, 7, 1, 4, 3, -4, 3, -7, 1)
 
 [sub_resource type="TileSetAtlasSource" id="Atlas_woodland"]
 resource_name = "林地与地标"
@@ -88,3 +104,4 @@ physics_layer_0/collision_layer = 1
 physics_layer_0/collision_mask = 2
 sources/0 = SubResource("Atlas_decorations")
 sources/1 = SubResource("Atlas_woodland")
+sources/2 = SubResource("Atlas_park")

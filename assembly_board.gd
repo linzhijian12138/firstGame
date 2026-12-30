@@ -69,7 +69,7 @@ func _draw() -> void:
 				tint = Color("61ffd0") if holding == id else Color("ff7d64")
 				draw_rect(target, Color(tint, 0.27))
 			_outline(target, tint)
-	if build.complete():
+	if build.launched:
 		_spin_fans()
 	if flash > 0:
 		_draw_sparks()

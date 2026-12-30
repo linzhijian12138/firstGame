@@ -58,7 +58,12 @@ func picture(base:Node,tex:Texture2D,r:Rect2) -> void:
 	pic.expand_mode=TextureRect.EXPAND_IGNORE_SIZE
 	UI.attach(pic,base,r)
 	pic.stretch_mode=TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-	pic.texture_filter=CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
+	pic.texture_filter=CanvasItem.TEXTURE_FILTER_NEAREST
+	if tex in photos:
+		var ink:=ShaderMaterial.new()
+		ink.shader=preload("res://story/mosaic.gdshader")
+		ink.set_shader_parameter("grid",Vector2(256,168))
+		pic.material=ink
 
 func thumbnail(parent_node:Node, id:int, rect:Rect2) -> Button:
 	var key_btn := UI.button(parent_node, rect, "", preview.bind(id))

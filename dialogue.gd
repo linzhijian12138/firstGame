@@ -122,7 +122,7 @@ func clear_target() -> void:
 func _show_page() -> void:
 	var count: int = speaker.lines.size()
 	panel.get_node("Text").text = speaker.lines[page]
-	var who := 0 if speaker.name == "Guanshen" else 1
+	var who := 0 if speaker.name == "Roommate" else 1
 	var social = get_node("../../Life").neighbours
 	panel.get_node("Page").text = "%d / %d    好感 %d" % [page + 1, count, social.friends[who].bond]
 	Settings.fx("ui",1.0 + page * 0.06)

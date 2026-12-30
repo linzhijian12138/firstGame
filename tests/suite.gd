@@ -11,7 +11,7 @@ var save
 var item
 var giver
 var fox
-var save_file="user://save_arcade.json"
+var save_file="user://save_can.json"
 var mode=""
 var folder=""
 var count=0
@@ -81,7 +81,8 @@ const ORDER=["ssd","gpu","cooler","board","psu","case","ram","cpu"]
 
 var clear={}
 var route_length=0
-func survey():
+func survey(office=false):
+	clear.clear()
 	var query=PhysicsShapeQueryParameters2D.new()
 	var foot=p.get_node("CollisionShape2D")
 	query.shape=foot.shape.duplicate()
@@ -89,8 +90,8 @@ func survey():
 	query.shape.radius=16
 	query.collision_mask=1
 	var space=p.get_world_2d().direct_space_state
-	for x in range(-67,140):
-		for y in range(-32,79):
+	for x in (range(-425,-325) if office else range(-67,140)):
+		for y in (range(-18,32) if office else range(-32,79)):
 			var tile=Vector2i(x,y)
 			query.transform=Transform2D(foot.rotation,Vector2(tile*16))
 			if space.intersect_shape(query,1).is_empty():clear[tile]=true
@@ -106,7 +107,7 @@ func navigate(target):
 		var goal=target.home if target==q.lvti else target.global_position
 		if target.name.begins_with("Stop_") and target.name!="Stop_shop":
 			goal=main.get_node("Errands").SPOTS[str(target.name).trim_prefix("Stop_")][1]
-		if Vector2(tile*16).distance_to(goal)<(63 if target==q.lvti or target.name.begins_with("Stop_") else 86):
+		if (not target.get("front_only") or tile.y*16>=goal.y-25) and Vector2(tile*16).distance_to(goal)<(63 if target==q.lvti or target.name.begins_with("Stop_") else 86):
 			dest=tile
 			break
 		for dir in [Vector2i.UP,Vector2i.DOWN,Vector2i.LEFT,Vector2i.RIGHT]:
@@ -329,11 +330,11 @@ func run():
 	m=main.get_node("SaveGame/Menu")
 	save=main.get_node("SaveGame")
 	item=main.get_node("GlassCase")
-	giver=main.get_node("Guanshen")
+	giver=main.get_node("Roommate")
 	fox=main.get_node("ForestGuide")
 	await frames(10)
 	print(mode, " entered ",p.position," stage ",q.stage," hud ",q.journal.visible," item ",item.visible," camera ",p.get_node("Camera2D").get_screen_center_position())
-	check(not paused and not d.box.visible,"no stale modals")
+	check((not paused or main.get_node("Errands").screen=="messages") and not d.box.visible,"no stale modals")
 	bag=main.get_node("Backpack")
 	inv=p.get_node("Inventory")
 	print("items ",inv.items," tracking ",q.tracked)
@@ -346,14 +347,14 @@ func run():
 		"walk": await test_walk()
 		"exam": await test_exam()
 		"shared": await test_shared()
-		"end": await test_end()
+		"end","bench","scene","reload","final": await story()
 		"video_save","video_like","video_load": await test_video_save()
 		"ridge_save","ridge_load","ridge_search": await test_clinic_save()
 		"time": await test_time()
 		"people": await test_people()
 		"food": await test_food()
 		"zooms": await test_zooms()
-		"badclinic","badram","carry","done","badjson","badneeds","badfriend","badfuture","badparts": await test_save_guard()
+		"badclinic","badram","done","badjson","badneeds","badfriend","badfuture","badparts": await test_save_guard()
 		"save","load","desk","partial": await test_resume()
 		_: quit(2)
 
@@ -524,7 +525,7 @@ func clinic_talk(c,decline):
 		tap(KEY_2)
 	check(c.mode==c.Mode.REPLY and clinic_has_line(c,"干医生","嗯。" if decline else "我知道啊。"),"doctor acknowledges the selected answer")
 	await press_n(1)
-	check(c.mode==c.Mode.QUESTION and clinic_has_line(c,"你","啥情况啊？"),"player follows up")
+	check(c.mode==c.Mode.QUESTION and clinic_has_line(c,"罐头","啥情况啊？"),"player follows up")
 	await press_n(1)
 	check(c.mode==c.Mode.ASK and clinic_has_line(c,"干医生","他来拔牙，被我不小心给拔死了。赶紧的吧。"),"doctor explains before choice")
 	if decline:
@@ -608,6 +609,7 @@ func test_clinic():
 func test_clinic_save():
 	var c=main.get_node("Clinic")
 	if mode=="ridge_save":
+		main.get_node("FirstDay").shift=3
 		q.restore_progress(q.Stage.SEARCH,-1,"ram")
 		await step_to(Vector2(475,1134))
 		q.mark_clinic(3)
@@ -683,7 +685,7 @@ func test_video():
 	check(not q.like_video() and inv.items.count("ssd")==1,"cannot duplicate")
 	tap(KEY_ESCAPE)
 	await frames(5)
-	check(not paused and not v.visible and q.stage==q.Stage.READY,"last part can unlock assembly")
+	check(main.get_node("Errands").screen=="chapter" and not v.visible and q.stage==q.Stage.READY,"last part can unlock assembly")
 
 func test_video_save():
 	var v=main.get_node("VideoMessage")
@@ -692,6 +694,7 @@ func test_video_save():
 		tap()
 		await frames(4)
 		check(not paused and not v.visible,"no reward before quest")
+		main.get_node("FirstDay").shift=3
 		q.restore_progress(q.Stage.SEARCH,-1,"ram")
 		tap()
 		await frames(2)
@@ -726,136 +729,6 @@ func test_video_save():
 		await frames(6)
 		check(not q.video_watched and not q.video_liked() and inv.items.is_empty(),"reset clears video")
 	print("Video ",mode," checks ",count," failures ",failed)
-	quit(1 if failed else 0)
-
-func test_end():
-
-	survey()
-	await navigate(giver)
-	await press_n(4)
-	check(q.stage==1,"accepted")
-	clear.clear()
-	survey()
-	for id in ["cpu","ram","case","psu","board","cooler","gpu","ssd"]:
-		if id=="ram":
-			await test_clinic()
-			if failed>0:
-				quit(1)
-				return
-		var hub=main.get_node("Errands")
-		if id=="ssd":
-			await test_video()
-		elif id=="cpu":
-			await navigate(hub.places.cpu)
-			await press_n(5)
-			check(hub.screen=="phone","phone from road")
-			click(1015-73,224)
-			await frames()
-			check(hub.phone.chosen==13,"open portrait")
-			tap()
-			await frames(80)
-			tap(KEY_ESCAPE)
-			await frames()
-		elif id=="psu":
-			await navigate(hub.places.psu)
-			await press_n(7)
-			check(hub.asked and not paused,"got shopping list")
-			await navigate(hub.places.shop)
-			tap()
-			await frames()
-			tap(KEY_2)
-			tap(KEY_2)
-			tap(KEY_ESCAPE)
-			await frames()
-			check(hub.cash==12 and hub.cells[1]==2,"buy two batteries")
-			await navigate(hub.places.psu)
-			await press_n(3)
-			await frames(155)
-			await press_n(3)
-			check(not paused and hub.cells[1]==0,"test mic")
-		elif id=="board":
-			await navigate(h.get_node("Door"))
-			await through(true)
-			clear.clear()
-			home_survey()
-			await home_nav(h.room.actions.spots.BedA)
-			check(hub.near=="BedA","find bed by walking")
-			tap(KEY_F)
-			await press_n(7)
-			await home_nav(h.room.exit)
-			await through(false)
-			clear.clear()
-			survey()
-		elif id=="gpu":
-			await navigate(hub.places.gpu)
-			await press_n(7)
-			check(hub.screen=="game","arcade from road")
-			tap(KEY_D)
-			tap(KEY_D)
-			tap(KEY_1)
-			tap(KEY_ENTER)
-			await frames()
-			var cab=hub.cabinet
-			check(cab.stage=="battle" and cab.mode==0,"story fight")
-			cab.match_data.rng.seed=331
-			for n in 640:
-				if cab.stage!="battle":break
-				var pair=cab.match_data.people
-				# 远处发波，近处重腿，有必杀资源才贴近打爆发。
-				var distance=abs(pair[0].x-pair[1].x)
-				if pair[0].meter>=100 and distance<245: tap(KEY_SPACE)
-				else: tap(KEY_O if distance<172 else KEY_R)
-				await frames(8)
-			check(cab.stage=="result" and cab.match_data.winner==0,"two rounds won")
-			tap()
-			await press_n(5)
-			await frames()
-		else:
-			await navigate(q.pickups[id])
-			tap()
-			await frames(5)
-		if id not in inv.items:
-			check(false,"pickup "+id)
-			quit(1)
-			return
-		check(state().items==inv.items,"saved "+id)
-	check(q.stage==2,"ready")
-	click(315,39)
-	await frames()
-	click(860,490)
-	await frames(5)
-	var game=bag.get_node("Overlay/AssemblyGame")
-	var board=game.get_node("Board")
-	var ids=["board","cpu","ram","cooler","ssd","gpu","psu"]
-	check(game.visible and inv.items.size()==8,"bench only")
-	for id in ["psu","board","ssd","ram","cpu","gpu","cooler"]:
-		var source=game.global_position+game._tile(ids.find(id)).get_center()*3
-		var target=game.global_position+board.SLOTS[id].get_center()*3
-		click(source.x,source.y)
-		click(target.x,target.y)
-		await frames(2)
-		check(id in board.build.installed,"mounted "+id)
-	await frames(15)
-	check(q.stage==3 and inv.items==["computer"],"mouse assembly")
-	tap()
-	await frames()
-	check(not paused,"mouse close")
-	# 驴踢在路边踱步，回程按交谈后的位置重新检查通路。
-	clear.clear()
-	survey()
-	await navigate(giver)
-	await press_n(3)
-	check(q.stage==4 and inv.items.is_empty() and not item.visible,"delivered after walking")
-	await navigate(h.get_node("Door"))
-	await through(true)
-	check(h.room.computer.visible and h.room.computer.frame==1,"delivered computer now in the room")
-	clear.clear()
-	home_survey()
-	await home_nav(h.room.power_switch)
-	tap()
-	await frames()
-	check(state().computer_on and h.room.computer.frame>1 and q.stage==4,"computer powers on")
-	print("End to end ",route_length," movement ticks ",count," checks ",failed," failures")
 	quit(1 if failed else 0)
 
 func test_time():
@@ -1082,7 +955,7 @@ func test_zooms():
 	await step_to(Vector2(475,213))
 	await through(true,true)
 	room=h.room
-	check(is_equal_approx(room.camera.zoom.x,0.5),"in default")
+	check(is_equal_approx(room.camera.zoom.x,2.0/3.0),"in default")
 	await go(251,448)
 	for up in [false,false,true,true,true,true,false,false]:
 		await wheel(up)
@@ -1109,9 +982,9 @@ func test_save_guard():
 		check(not save.unreadable,"readable")
 		check(save._save(),"save")
 		var raw=FileAccess.get_file_as_string(save_file)
-		check(state().version==4 and state().clinic==4 and state().life.stores.bag.apple==2,"valid state")
-		if mode=="carry":check(q.stage==3 and inv.items==["computer"],"carry PC")
-		if mode=="done":check(q.stage==4,"delivered")
+		check(state().version==5 and state().clinic==4 and state().life.stores.bag.apple==2,"valid state")
+
+		if mode=="done":check(q.stage==3,"lit")
 		l.needs.pick("Market")
 		l.clock.total=2381
 		l.neighbours.friends[0].bond=26
@@ -1121,7 +994,7 @@ func test_save_guard():
 		await frames()
 		m.left_button.pressed.emit()
 		await frames(8)
-		check(q.stage==0 and p.global_position==Vector2(576,364) and not paused,"reset")
+		check(q.stage==0 and t.indoors and paused,"reset")
 		check(not l.stores.bag.has("rice") and l.clock.day==0 and l.neighbours.friends[0].bond==0,"life reset")
 		check(state().items.is_empty() and state().life.harvest.is_empty() and state().clinic==0,"reset data")
 		var files=Array(DirAccess.get_files_at("user://")).filter(func(x):return x.begins_with("backup-"))
@@ -1168,8 +1041,8 @@ func test_resume():
 		await frames(4)
 		m.left_button.pressed.emit()
 		await frames(12)
-		check(not paused and h.room==null and q.stage==0 and h.switches.is_empty() and state().switches=={},"reset clears room")
-		check(root.get_camera_2d()==p.get_node("Camera2D"),"outdoor camera")
+		check(paused and h.room!=null and q.stage==0 and h.switches.is_empty() and state().switches=={},"reset starts morning")
+		check(root.get_camera_2d()==h.room.camera,"wake camera")
 	elif mode=="partial":
 		check(state().tracked=="gpu" and q.stage==1 and inv.items==["cpu","board"],"tracked parts")
 		await go(316,420)
@@ -1184,8 +1057,7 @@ func test_resume():
 	elif mode=="desk":
 		check(h.room.computer.frame==0 and inv.items.size()==8 and inv.build.installed.size()==3,"empty desk with 3/7")
 		tap(KEY_B);await frames();tap();await frames()
-		check(bag.assembly.visible and bag.assembly.get_node("Board").build.installed.size()==3,"assembly continues")
-		tap(KEY_B);await frames()
+		check(not bag.assembly.visible and not paused,"only assemble at work")
 		check(not paused and state().installed.size()==3,"assembly kept")
 	print("done ",mode," tests ",count," failed ",failed)
 	quit(1 if failed else 0)
@@ -1197,21 +1069,6 @@ func main_menu() -> void:
 	current_scene=main
 	await frames(35)
 	await shot("home")
-	tap(KEY_F2)
-	await frames()
-	check(main.machine.stage=="menu","arcade from title")
-	tap(KEY_1)
-	check(main.machine.stage=="menu","no story reward from title")
-	tap(KEY_2)
-	tap(KEY_ENTER)
-	tap(KEY_ENTER)
-	await frames()
-	check(main.machine.stage=="battle" and main.machine.mode==1,"free battle from menu")
-	tap(KEY_ESCAPE)
-	main.machine.menu()
-	tap(KEY_ESCAPE)
-	await frames()
-	check(not main.machine and not FileAccess.file_exists(save_file),"return from arcade without creating progress")
 	check(settings.sounds.size()==6,"sounds")
 	if folder!="":
 		check(settings.music.playing,"BGM")
@@ -1240,6 +1097,8 @@ func main_menu() -> void:
 	q=main.get_node("CaseQuest")
 	var l=main.get_node("Life")
 	await shot("spawn")
+	tap(KEY_ESCAPE)
+	await frames()
 	tap(KEY_F1)
 	await frames()
 	check(l.guide.visible and paused,"guide")
@@ -1284,7 +1143,7 @@ func main_menu() -> void:
 	await frames(5)
 	click(704,396)
 	await frames(25)
-	check(current_scene.name=="Main" and current_scene.get_node("Player").position.distance_to(Vector2(576,364))<2,"new")
+	check(current_scene.name=="Main" and current_scene.get_node("Errands").screen=="messages","new")
 	var files=DirAccess.get_files_at("user://")
 	check(Array(files).any(func(x):return x.begins_with("backup-")),"backup created")
 	settings._stop_audio()
@@ -1341,3 +1200,342 @@ func test_shared():
 	check(giver.pose=="起居室","resumes")
 	print("Furniture checks ",count," failures ",failed)
 	quit(1 if failed else 0)
+
+var job
+var hub
+var a
+var bench
+
+func reach(target):
+	if mode=="scene":
+		await step_to(target.global_position+Vector2(0,49))
+		if not d.speaker==target:check(false,"preview "+target.name)
+	else:
+		await navigate(target)
+	if failed:print("At ",p.position," wanted ",target.name," has ",d.speaker)
+func door(id):
+	await reach(job.places[id])
+	tap()
+	await frames(36)
+	check(job.inside==(id=="door") and not paused,"cross "+id)
+	if mode!="scene":survey(job.inside)
+func convo():
+	await frames(2)
+	for i in 24:
+		if hub.screen!="dialog":break
+		tap()
+		await frames(2)
+func story():
+	job=main.get_node("FirstDay")
+	hub=main.get_node("Errands")
+	a=bag.assembly
+	bench=a.service
+	if mode in ["final","reload"]:
+		check(not save.unreadable and job.inside and not h.room,"load office")
+		check(p.global_position.distance_to(job.places.desk.global_position)<115,"back at desk")
+		if mode=="final":
+			check(q.stage==q.Stage.DONE and inv.items.is_empty() and job.desk.sprite_frames.get_frame_texture("default",0)==job.BOOT,"lit forever")
+			tap()
+			await frames()
+			check(hub.screen=="dialog","epilogue")
+			tap(KEY_ESCAPE)
+			await frames()
+		else:
+			check(q.stage==q.Stage.READY and inv.build.complete() and inv.build.screws==15 and inv.build.attempts==1,"wire progress")
+			tap()
+			await frames()
+			check(paused and bench.mode=="wire","resume after PWR")
+			await wiring()
+	elif mode=="bench":
+		tap(KEY_ESCAPE)
+		await frames()
+		h.set_room(false)
+		job.shift=3
+		job.receipt=true
+		q.clinic_step=4
+		inv.items.assign(PARTS)
+		q.restore_progress(q.Stage.READY,-1)
+		await job.travel(true)
+		await step_to(job.places.desk.global_position+Vector2(0,38))
+		await assembly()
+	else:
+		await journey()
+	print("Story ",mode," ticks ",route_length," checks ",count," failures ",failed)
+	paused=false
+	if main:
+		main.queue_free()
+		await frames(2)
+		root.get_node("Settings")._stop_audio()
+		await create_timer(.45,true).timeout
+		await frames(10)
+	quit(1 if failed else 0)
+func journey():
+	check(h.room and hub.screen=="messages","opening")
+	await press_n(5)
+	await shot("group")
+	tap()
+	await frames()
+	await shot("morning")
+	check(job.shift==1 and not paused,"new job")
+	if mode=="scene":await step_to(h.room.entry.global_position)
+	else:
+		home_survey()
+		await home_nav(h.room.exit)
+	await through(false)
+	await frames(30)
+	if failed:return
+	if mode!="scene":survey()
+	await shot("town")
+	key(KEY_M)
+	await shot("map")
+	check(job.directory.visible and job.directory.last_target==job.places.door,"map target")
+	key(KEY_M,false)
+	await door("door")
+	if failed:return
+	await shot("office")
+	check(job.inside and p.get_node("Camera2D").level==0,"overview")
+	key(KEY_M)
+	await shot("officemap")
+	check(job.directory.visible and job.directory.last_target==job.places.hr,"office map")
+	key(KEY_M,false)
+	await frames()
+	await reach(job.places.hr)
+	tap()
+	await convo()
+	await shot("badge")
+	check(hub.screen=="badge","paperwork")
+	tap()
+	await frames()
+	check(job.shift==2,"clock in")
+	await reach(job.places.desk)
+	await shot("empty")
+	tap()
+	await press_n(10)
+	await shot("phone")
+	await convo()
+	check(job.shift==3 and q.stage==q.Stage.SEARCH and hub.screen=="chapter","first chapter")
+	if failed:return
+	tap()
+	await frames()
+	tap(KEY_B)
+	await shot("bag")
+	tap(KEY_D)
+	tap()
+	await frames()
+	check(q.tracked=="board","switch tracking")
+	await reach(job.places.box)
+	tap()
+	await convo()
+	check("board" not in inv.items,"no guessing before file")
+	await reach(job.places.file)
+	tap()
+	await convo()
+	await reach(job.places.box)
+	tap()
+	await frames(2)
+	tap(KEY_1)
+	await convo()
+	check(hub.screen=="evidence" and inv.items.is_empty(),"bad carton")
+	tap(KEY_2)
+	await convo()
+	check(inv.items==["board"],"motherboard")
+	await door("out")
+	check(not job.inside and p.get_node("Camera2D").level==1,"restore zoom")
+	if failed:return
+	for id in ["cooler","case"]:
+		await reach(q.pickups[id])
+		tap()
+		await frames()
+		check(id in inv.items,"pickup "+id)
+	if failed:return
+	await reach(hub.places.psu)
+	tap()
+	await convo()
+	check(hub.asked,"heard battery request")
+	await reach(hub.places.shop)
+	tap()
+	await shot("shop")
+	tap(KEY_2)
+	tap(KEY_2)
+	tap(KEY_ESCAPE)
+	await frames()
+	check(hub.cells[1]==2 and hub.cash==12,"paid")
+	await reach(hub.places.psu)
+	tap()
+	await convo()
+	await frames(155)
+	await convo()
+	check("psu" in inv.items and hub.cells[1]==0,"trade")
+	if failed:return
+	await reach(hub.places.cpu)
+	tap()
+	await convo()
+	check(hub.screen=="phone","photo client")
+	click(584,117)
+	await frames(5)
+	tap()
+	await frames(83)
+	check(not inv.items.has("cpu"),"wrong still")
+	click(976,201)
+	await frames(5)
+	tap()
+	await frames(145)
+	tap(KEY_ESCAPE)
+	await frames()
+	check(inv.items.has("cpu"),"CPU after accepted frame")
+	await reach(hub.places.gpu)
+	tap()
+	await convo()
+	await shot("receipt")
+	tap(KEY_2)
+	await convo()
+	check("gpu" not in inv.items,"wrong receipt")
+	tap(KEY_3)
+	await convo()
+	check("gpu" in inv.items,"returned card")
+	if failed:return
+	if mode=="scene":
+		q.mark_clinic(4)
+		q._collect("ram")
+		q.finish_video()
+		q.like_video()
+		await frames(8)
+	else:
+		await test_clinic()
+		await reach(q.pickups.ram)
+		tap()
+		await frames(4)
+		check(inv.items.size()==7 and "ram" in inv.items,"seven")
+		if failed:return
+		await test_video()
+	await shot("chapter2")
+	check(hub.screen=="chapter" and inv.has_all_parts(),"all eight")
+	tap()
+	await frames()
+	tap(KEY_B)
+	tap()
+	await frames()
+	check(not paused and not a.visible,"workbench unavailable in road")
+	await door("door")
+	if failed:return
+	await reach(job.places.desk)
+	await assembly()
+
+func press_at(x,y):
+	var pt=bench.get_global_transform_with_canvas()*Vector2(x,y)
+	click(pt.x,pt.y)
+	await frames(2)
+
+func assembly():
+	tap()
+	await frames(7)
+	check(paused and a.visible and bench.mode=="cover","bench")
+	if failed:return
+	await shot("glass")
+	await press_at(916,540)
+	check(not inv.build.opened,"locked cover")
+	for y in [186,386]:await press_at(138,y)
+	await press_at(916,540)
+	check(inv.build.opened and not bench.visible,"case open")
+	if failed:return
+	await press_at(255*3,70*3)
+	await press_at(60*3,89*3)
+	await frames(20)
+	check(inv.build.installed.is_empty(),"unsupported CPU")
+	for i in [0,1,2,4,3,5,6]:
+		var id=inv.build.PARTS[i]
+		var from=a._tile(i).get_center()*3
+		await press_at(from.x,from.y)
+		var to=a.board.SLOTS[id].get_center()*3
+		await press_at(to.x,to.y)
+		check(inv.build.installed.has(id),"placed "+id)
+		if failed:return
+		if id in ["board","cooler"]:
+			if id=="cooler":
+				await press_at(635,385)
+				await press_at(884,385)
+				await press_at(884,385)
+				await shot("paste")
+			for j in [0,3,1,2]:await press_at(109+(j%2)*334,161+int(j/2)*258)
+		if id=="cpu":
+			await press_at(356,445)
+			for j in 2:await press_at(150,446)
+			await press_at(356,445)
+			await shot("socket")
+		if id=="ram":
+			for j in [1,3]:
+				await press_at(110+108*j,255)
+				await press_at(110+108*j,423)
+			await shot("memory")
+		if id=="ssd":await press_at(229,438)
+		if id not in ["gpu","psu"]:await press_at(917,543)
+		if id=="cooler":await shot("assembly")
+	check(bench.visible and bench.mode=="wire" and inv.build.complete(),"all mounted")
+	check(save._valid(state()) and state().installed.size()==7,"save seven")
+	var invalid=state()
+	invalid.bench.lead[0]=8
+	invalid.bench.lead[6]=8
+	check(not save._valid(invalid),"reject duplicate ports")
+	invalid=state()
+	invalid.indoors=true
+	check(not save._valid(invalid),"no simultaneous home and office")
+	invalid=state()
+	invalid.bench.seated=15
+	check(not save._valid(invalid),"no empty clips")
+	await press_at(900,554)
+	check(bench.fault=="PWR" and q.stage==2,"off")
+	await press_at(628,522)
+	if mode=="bench":
+		tap(KEY_ESCAPE)
+		await frames()
+		tap(KEY_ESCAPE)
+		await frames()
+		check(not paused,"leave safely")
+		return
+	await wiring()
+
+func wiring():
+	var b=inv.build
+	tap(KEY_H)
+	await shot("manual")
+	tap(KEY_H)
+	for i in 8:
+		await press_at(120,145+i*46)
+		await press_at(911,136+(3 if i==6 else b.ANSWER[i])*38)
+	await shot("wires")
+	await press_at(114,550)
+	await press_at(889,551)
+	check(bench.fault=="VIDEO","wrong HDMI gives black monitor "+bench.fault)
+	await shot("fault")
+	await press_at(619,525)
+	await press_at(119,421)
+	await press_at(926,402)
+	await press_at(100,552)
+	check(b.self_test()=="OK","repaired "+str(b.snapshot()))
+	if failed:return
+	for pair in [["clamped",false,"CPU"],["turn",1,"CPU"],["seated",8,"DRAM"],["dimms",3,"DRAM"],["film",true,"HEAT"],["bolts",7,"HEAT"],["paste",0,"HEAT"],["tight",false,"BOOT"],["screws",8,"CASE"]]:
+		var old=b.get(pair[0])
+		b.set(pair[0],pair[1])
+		check(b.self_test()==pair[2],"test "+str(pair[0]))
+		b.set(pair[0],old)
+	for i in 8:
+		b.attach(i,-1)
+		check(b.self_test()==["PWR","CPU","VGA","FAN","PWR","CASE","VIDEO","CASE"][i],"wire "+str(i))
+		b.attach(i,b.ANSWER[i])
+	await press_at(901,554)
+	await press_at(901,528)
+	await press_at(470,259)
+	check(bench.mode=="system" and q.stage==2,"no OS on blank drive")
+	await press_at(490,338)
+	await press_at(470,342)
+	check(bench.mode=="drive" and not b.disk,"reject media")
+	await press_at(536,253)
+	await frames(191)
+	check(bench.mode=="desktop" and q.stage==3 and state().case_stage=="DONE","desktop")
+	await shot("desktop")
+	tap()
+	await shot("ending")
+	tap()
+	await frames(18)
+	check(not paused and not bag.overlay.visible and save._valid(state()),"finish")
+	await shot("lit")

@@ -10,7 +10,7 @@ const Inventory = preload("res://inventory.gd")
 const RETURN_ICON = preload("res://assets/case_quest/return.png")
 const CHAT_ICON = preload("res://assets/dialogue/chat.png")
 
-enum Stage { OFFER, SEARCH, READY, CARRY, DONE }
+enum Stage { OFFER, SEARCH, READY, DONE }
 
 # 《问个路》单独结算。0 尚未答应，1 到 3 是三段山路，4 已经在后山埋好箱子。
 const BURIED := 4
@@ -45,29 +45,8 @@ func _ready() -> void:
 	for pickup: Pickup in get_tree().get_nodes_in_group(&"pc_parts"):
 		pickups[pickup.item_id] = pickup
 		pickup.picked_up.connect(_on_part_found.bind(pickup.item_id))
-	giver.dialogue_completed.connect(_on_conversation_completed)
+
 	restore_progress(Stage.OFFER, -1)
-
-
-func _on_conversation_completed() -> void:
-	match stage:
-		Stage.OFFER:
-			restore_progress(Stage.SEARCH, -1, "ram")
-			accepted.emit()
-		Stage.CARRY:
-			if Inventory.COMPUTER not in inventory.items:
-				return
-			inventory.items.erase(Inventory.COMPUTER)
-			var side := 1 if giver.player.global_position.x < giver.global_position.x else -1
-			restore_progress(Stage.DONE, side)
-			journal.show()
-			fade = create_tween()
-			fade.tween_interval(2.5)
-			fade.tween_property(journal, "modulate:a", 0.0, 0.4)
-			fade.tween_callback(journal.hide)
-		_:
-			return
-	progress_changed.emit()
 
 
 func _on_part_found(id: String) -> void:
@@ -78,7 +57,7 @@ func _on_part_found(id: String) -> void:
 
 # 看完和点赞是两个独立动作。收下硬盘之后，装机进度本身就能说明已点过赞。
 func video_liked() -> bool:
-	return "ssd" in inventory.items or stage in [Stage.READY, Stage.CARRY, Stage.DONE]
+	return "ssd" in inventory.items or stage in [Stage.READY, Stage.DONE]
 
 
 func finish_video() -> void:
@@ -105,6 +84,7 @@ func _collect(id: String) -> bool:
 		guide.lines = guide_lines
 	if inventory.has_all_parts():
 		restore_progress(Stage.READY, -1)
+		$"../Errands".queue_chapter()
 	else:
 		_update_journal()
 	progress_changed.emit()
@@ -117,15 +97,17 @@ func install_part(part: String, slot: String) -> bool:
 		return false
 	if not inventory.build.install(part, slot):
 		return false
-	if inventory.build.complete():
-		if not inventory.assemble():
-			return false
-		restore_progress(Stage.CARRY, -1)
-	else:
-		_update_journal()
+	_update_journal()
 	progress_changed.emit()
 	return true
 
+# 通电自检和系统启动都通过后才消耗配件。装满插槽不会自动算成功。
+func finish_computer() -> bool:
+	if stage!=Stage.READY or not inventory.build.ready_to_ship() or not inventory.assemble():return false
+	inventory.items.erase(Inventory.COMPUTER)
+	restore_progress(Stage.DONE,-1)
+	progress_changed.emit()
+	return true
 
 func track(id: String) -> void:
 	if stage != Stage.SEARCH or id not in Inventory.PARTS or id in inventory.items:
@@ -139,7 +121,7 @@ func clue_for(id: String) -> String:
 	if id == "psu" and $"../Errands".asked:
 		return "南孚五号，买两节。\n便利店在水井东北边。"
 	if id == "board" and $"../Errands".box_seen:
-		return "盒子是空的，床下有张贴纸。\n靠近床按 F 翻找。"
+		return "工位号倒过来就是箱号。\n公司器材架旁边那堆纸箱。"
 	if id == "ssd" and video_watched:
 		return "视频看完了，还差一个赞。\n去西边路牌旁找驴踢。"
 	if id == "ram":
@@ -147,6 +129,8 @@ func clue_for(id: String) -> String:
 			return "从井边往诊所走，第二盏灯\n右边长红果子的草丛。"
 		if clinic_step > 0:
 			return "回红顶诊所找干医生，\n接着抬箱子去后山。"
+	if id=="gpu":
+		return "西边营地，玛茜的二手订单。\n工位标签　LY-07-426"
 	return Inventory.CATALOG[id].clue
 
 
@@ -161,103 +145,61 @@ func mark_clinic(step: int) -> void:
 	progress_changed.emit()
 
 
-func _process(_delta: float) -> void:
-	if not pointer.visible:
-		return
-	var target: Node2D = giver
-	if stage == Stage.SEARCH:
-		if tracked in ["board","cpu","psu","gpu"]:
-			target = $"../Errands".target(tracked)
-		else:
-			target = lvti if tracked == "ssd" else pickups[tracked]
-	var at_home := giver.global_position.x > 4000 and stage == Stage.CARRY
-	if indoor_exit and tracked == "board":
-		objective.text = "靠近家具按 F 翻找"
-		pointer.modulate.a = 0.0
-		$Journal/Icon.show()
-	elif indoor_exit and not at_home:
-		target = indoor_exit
-	elif not indoor_exit and at_home:
-		target = get_node("../House/Door")
-	if stage == Stage.CARRY:
-		objective.text = "进蓝顶屋找罐神" if at_home and not indoor_exit else ("出门找罐神" if indoor_exit and not at_home else "交给罐神  ·  按住 J")
-	if tracked == "psu" and not indoor_exit and $"../Errands".asked:
-		objective.text = "回去给大爷送电池" if $"../Errands".cells[1] >= 2 else "便利店买南孚五号"
-	var aim := target.global_position
-	if tracked == "ram" and not indoor_exit:
-		# 医生只给线索。先引导去井边，进入搜索区后让玩家自己辨认灯和果丛。
-		aim = WELL if clinic_step == BURIED else clinic_door.global_position
-		var searching := clinic_step == BURIED and giver.player.global_position.distance_to(WELL) < 570.0
-		pointer.modulate.a = 0.0 if searching else 1.0
-		$Journal/Icon.visible = searching
-		if clinic_step == BURIED:
-			objective.text = "第二盏灯右侧果丛" if searching else "回井边找内存条"
-	pointer.rotation = (aim - giver.player.global_position).angle() + PI / 2.0
 
+func _process(_dt:float):
+	if not pointer.visible:return
+	var job=$"../FirstDay"
+	var dest=job.destination()
+	if not dest:return
+	var aim:Vector2=dest.global_position
+	var searching:=false
+	if indoor_exit:
+		objective.text="玄关按 E 出门"
+	elif stage==Stage.OFFER:
+		if not job.inside:objective.text="去流影传媒报到"
+		else:objective.text="去前台领工牌" if job.shift<2 else "看看 07 号工位"
+	elif stage==Stage.READY:
+		objective.text="工位按 E 装机" if job.inside else "返回流影传媒"
+	elif job.inside:
+		objective.text=("查器材架上的单子" if not $"../Errands".box_seen else "找旁边的返修箱") if tracked=="board" else "电梯下楼"
+	elif tracked=="ram":
+		if clinic_step==BURIED:
+			aim=WELL
+			searching=giver.player.global_position.distance_to(WELL)<570
+			objective.text="第二盏灯右侧果丛" if searching else "回井边找内存条"
+		else:objective.text="南边 · 红顶诊所"
+	elif tracked=="psu" and $"../Errands".asked:
+		objective.text="回去给大爷送电池" if $"../Errands".cells[1]>=2 else "便利店买南孚五号"
+	elif tracked!="":objective.text=Inventory.CATALOG[tracked].place
+	pointer.modulate.a=0 if searching else 1
+	$Journal/Icon.visible=searching
+	pointer.rotation=(aim-giver.player.global_position).angle()+PI/2
 
-func _update_journal() -> void:
-	$Journal/Title.text = "罐神的海景房"
-	pointer.modulate.a = 1.0
-	pointer.visible = not tracked.is_empty() or stage == Stage.CARRY
-	$Journal/Icon.visible = not pointer.visible
-	if stage == Stage.CARRY:
-		objective.text = "出门找罐神" if indoor_exit else "交给" + giver.speaker_name
-	if stage == Stage.READY and not inventory.build.installed.is_empty():
-		objective.text = "继续装机  %d / 7" % inventory.build.installed.size()
-	if stage == Stage.SEARCH:
-		var count := "%d / %d" % [inventory.items.size(), Inventory.PARTS.size()]
-		if tracked.is_empty():
-			objective.text = "寻找配件  " + count
-		else:
-			$Journal/Title.text = Inventory.CATALOG[tracked].name + "  " + count
-			objective.text = "从玄关出门" if indoor_exit else Inventory.CATALOG[tracked].place
-			if tracked == "ssd" and not indoor_exit and video_watched:
-				objective.text = "回驴踢那儿点赞"
-			if tracked == "ram":
-				$Journal/Title.text = ("内存条  ·  " if clinic_step == BURIED else "问个路  ·  ") + count
-				if not indoor_exit and clinic_step > 0:
-					objective.text = "回井边找内存条" if clinic_step == BURIED else "回诊所继续抬箱"
-
-
-## 正常游玩、读档和重置共用这里。背包决定地图上还剩哪些配件。
-func restore_progress(saved_stage: Stage, side: int, tracking := "") -> void:
-	stage = saved_stage
-	return_side = side
-	tracked = tracking
-	if fade:
-		fade.kill()
-		fade = null
-	journal.modulate.a = 1.0
-	journal.visible = stage in [Stage.SEARCH, Stage.READY, Stage.CARRY]
-	guide.lines = guide_lines
-	giver.last_action = "结束"
-	giver.get_node("Bubble").texture = CHAT_ICON
-	for id in pickups:
-		var unlocked := id != "ram" or clinic_step == BURIED
-		pickups[id].set_available(stage == Stage.SEARCH and id not in inventory.items and unlocked)
-
+func _update_journal():
+	journal.visible=stage!=Stage.DONE
+	pointer.visible=stage in [Stage.OFFER,Stage.READY] or not tracked.is_empty()
+	$Journal/Icon.visible=not pointer.visible
+	pointer.modulate.a=1
 	match stage:
 		Stage.OFFER:
-			giver.lines = offer_lines
-			giver.last_action = "帮忙"
-			giver.get_node("Bubble").texture = offer_icon
-			objective.text = "还没有接到委托"
+			$Journal/Title.text="第一章　良心企业"
+			objective.text="去流影传媒报到"
 		Stage.SEARCH:
-			giver.lines = ["我把今天去过的地方写在清单上了。\n放你背包里了，按 B 就能看。"]
-			guide.lines = ["他刚才还特意让我捏了捏他的胳膊。\n找显卡？去西边营地问玛茜。"]
-			if "gpu" in inventory.items:
-				guide.lines = guide_lines
+			$Journal/Title.text=("失窃清单" if tracked=="" else Inventory.CATALOG[tracked].name)+"  %d/8"%inventory.items.size()
+			objective.text="B 选配件追踪" if tracked=="" else Inventory.CATALOG[tracked].place
 		Stage.READY:
-			giver.lines = ["你会装吧？说明书我垫桌脚了。\n我就记得，散热器得盖在处理器上面。"]
-			objective.text = "按 B 组装电脑"
-		Stage.CARRY:
-			giver.get_node("Bubble").texture = RETURN_ICON
-			giver.last_action = "归还"
-			giver.lines = [
-				"就是它！谢谢你。\n来，我试试一只手能不能……",
-				"别松手！放我家主卧那张桌子上。\n你顺手试试能开机不？",
-			]
-		Stage.DONE:
-			giver.lines = ["蓝屋顶，门上有个月亮，就是我家。\n电脑在主卧。找不着就按住 M 看一眼。"]
-			objective.text = "已归还  ·  蓝顶小屋"
+			$Journal/Title.text="第二章　点亮"
+			objective.text="返回流影传媒"
+		Stage.DONE: objective.text="第二章完成 · 已点亮"
+
+func restore_progress(saved_stage:Stage,side:int,tracking:=""):
+	stage=saved_stage
+	return_side=side
+	tracked=tracking
+	giver.last_action="再见"
+	giver.lines=["上班第一天，别迟到了。"]
+	guide.lines=guide_lines
+	giver.get_node("Bubble").texture=CHAT_ICON
+	for id in pickups:
+		pickups[id].set_available(stage==Stage.SEARCH and id not in inventory.items and (id!="ram" or clinic_step==BURIED))
 	_update_journal()

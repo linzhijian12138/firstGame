@@ -17,6 +17,7 @@ var cursor := 0
 var closing := false
 
 func _ready() -> void:
+	get_window().title="罐头历险记"
 	get_tree().auto_accept_quit = false
 	layer = 30
 	process_mode = PROCESS_MODE_ALWAYS

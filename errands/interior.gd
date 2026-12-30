@@ -1,6 +1,6 @@
 extends Node2D
 const Plan = preload("res://floor_plan.gd")
-const HUES := {"oak":"de9456","wood":"cb774a","tile":"cbb096","aqua":"69b0bb","stone":"d6a881","deck":"a46846"}
+const HUES := {"oak":"e3a978","wood":"bc7759","tile":"cbb096","aqua":"65afaf","stone":"d6a881","deck":"a46846"}
 var rng := RandomNumberGenerator.new()
 
 func at(x:float,y:float,z:=0.0) -> Vector2:
@@ -24,10 +24,19 @@ func rug(x:int,y:int,w:int,h:int,hue:String) -> void:
 func _draw() -> void:
 	rng.seed = 5138
 	# 夜空、地台、地板和踢脚线依次铺设，静态绘制只在建房时执行。
-	draw_rect(Rect2(-1000,-1000,7800,5000),Color("121932"))
+	draw_rect(Rect2(-1000,-1000,7800,5000),Color("242143"))
 	for i in 750:
 		var pos := Vector2(rng.randi_range(0,5500),rng.randi_range(-300,2600))
 		draw_rect(Rect2(pos,Vector2.ONE*rng.randi_range(2,6)),Color("79c6e2",rng.randf_range(0.12,0.52)))
+	# 远处是清晨的河岸和窗灯。室内随相机移动仍能看见街景。
+	for layer in 3:
+		for x in range(-300,5460,126):
+			var y:=rng.randi_range(420,1050)+layer*480
+			var width:=rng.randi_range(130,196)
+			draw_rect(Rect2(x,y,width,3000),Color(["424774","34375d","1a2246"][layer]))
+			for wy in range(y+18,y+760,54):
+				for wx in range(x+12,x+width-26,36):
+					draw_rect(Rect2(wx,wy,19,22),Color("bb805f" if rng.randf()>.81 else "39476c"))
 	for i in range(75,-1,-6):
 		draw_set_transform(Vector2(0,i))
 		for r in Plan.ROOMS:
@@ -50,9 +59,9 @@ func _draw() -> void:
 				if width>15:
 					mat(x+2,y+1,width-6,1,"fff3ab5e")
 					if wood: mat(x+6,y+6,width/3.0,1,"ad51362e")
-	rug(247,202,188,116,"207572")
-	rug(524,176,132,120,"ae4852")
-	rug(142,390,130,130,"40568a")
+	rug(247,202,188,116,"2d8883")
+	rug(524,176,132,120,"99628c")
+	rug(142,390,130,130,"346879")
 	rug(749,458,55,62,"c4573b")
 	for wall in Plan.WALLS:
 		var outer:bool = (wall[0]==wall[2] and wall[0]==100) or (wall[1]==wall[3] and wall[1]<=180) or (wall[1]<160 and wall[3]<=180)
@@ -60,7 +69,7 @@ func _draw() -> void:
 		var b:=at(wall[2],wall[3])
 		var ht:=150 if outer else 27
 		var up:=Vector2(0,ht)
-		quad(a,b,b-up,a-up,Color("ffc984" if outer else "a75b3a"))
+		quad(a,b,b-up,a-up,Color("ffe0ab" if outer else "a75b3a"))
 		draw_line(a,b,Color("743642"),8)
 		draw_line(a-up,b-up,Color("682d37"),16)
 		draw_line(a-up,b-up,Color("ffac54"),7)
@@ -87,5 +96,16 @@ func _draw() -> void:
 			quad(u,u+s,u+s-t,u-t,Color(["833636","ffe8a8","57b2be"][inset/6]))
 		draw_line(p+v*0.5,p+v*0.5-Vector2(0,90),Color("fff4bf"),6)
 		draw_line(p-Vector2(0,100),p+v-Vector2(0,100),Color("633243"),9)
+	# 在窗楣下垂下藤蔓，墙上贴几张剪辑工作的分镜。
+		for j in range(0,123,9):
+			var base:=p+v*(j/132.0)-Vector2(0,102)
+			for k in rng.randi_range(1,5):
+				draw_rect(Rect2(base+Vector2(0,k*7),Vector2(10,9)),Color("508465" if k%2 else "90b555"))
+	for x in [388,416,444]:
+		var pin:=at(x,140,61)
+		var a:=Vector2(51,25)
+		var b:=Vector2(0,58)
+		quad(pin,pin+a,pin+a-b,pin-b,Color("ffefc8"))
+		quad(pin+Vector2(5,-12),pin+a-Vector2(6,17),pin+a-Vector2(6,56),pin-Vector2(-5,51),Color("579598" if x!=416 else "de7648"))
 	for pair in [[806,488],[585,420],[510,380],[205,253],[686,252]]:
 		draw_circle(at(pair[0],pair[1]),6,Color("ffef96"))

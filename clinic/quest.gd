@@ -10,17 +10,17 @@ enum Mode { CLOSED, ENTER, TALK, WAIT, REPLY, QUESTION, ASK, TRAIL, PAUSE, FINIS
 const TALK := [
 	["干医生","卧槽"],
 	["干医生","吓死我了，你干嘛"],
-	["你","哎，你早上上班是不是在路边看见根内存条？"],
+	["罐头","哎，你早上上班是不是在路边看见根内存条？"],
 	["干医生","嗯，好像是"],
-	["你","在哪儿啊？"],
+	["罐头","在哪儿啊？"],
 	["干医生","你一会儿有事没"],
-	["你","没啊。"],
+	["罐头","没啊。"],
 	["干医生","那正好，你帮我个忙呗"],
-	["你","帮你抬一下是吧？"],
+	["罐头","帮你抬一下是吧？"],
 	["干医生","你帮我把这人抬到后山埋了，我就告诉你在哪。"]
 ]
 const END := [
-	["你","……内存呢？"],
+	["罐头","……内存呢？"],
 	["干医生","哦哦"],
 	["干医生","我早上从井那头骑过来的。"],
 	["干医生","你从井边往诊所这儿走，数到第二盏路灯。"],
@@ -59,7 +59,7 @@ func _enter() -> void:
 	if get_tree().paused or Travel.busy or Travel.indoors:
 		return
 	if quest.stage == CaseQuest.Stage.OFFER:
-		life.say("诊所还没开门。先去蓝顶屋那边找罐神吧。",3)
+		life.say("诊所还没开门。先去公司报到。",3)
 		return
 	if quest.stage != CaseQuest.Stage.SEARCH or "ram" in quest.inventory.items:
 		life.say("门上贴着张纸。  「下班了，明天再来」")
@@ -147,7 +147,7 @@ func _choose(index: int) -> void:
 				_show_line(line+1)
 		Mode.REPLY:
 			mode = Mode.QUESTION
-			hud.dialogue("你","啥情况啊？",["继续"],false)
+			hud.dialogue("罐头","啥情况啊？",["继续"],false)
 		Mode.QUESTION:
 			mode = Mode.ASK
 			hud.dialogue("干医生","他来拔牙，被我不小心给拔死了。赶紧的吧。",["搭把手","我出去缓缓"],false)
