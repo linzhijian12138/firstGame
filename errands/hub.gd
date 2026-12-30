@@ -1,6 +1,7 @@
 extends CanvasLayer
 # 只把已成交的结果写入存档。打开界面、预览或选错单号都不会发配件。
 const UI = preload("res://ui.gd")
+const Finale = preload("res://story/finale.gd")
 const Cast = preload("res://story/people.gd")
 const Point = preload("res://use_point.tscn")
 const Phone = preload("res://errands/phone.gd")
@@ -33,7 +34,8 @@ var phone
 var shop
 var chat_index:=0
 var trial:=""
-var chapter_id:=0
+var ending: Finale
+var restore_shortcut := false
 @onready var job=$"../FirstDay"
 var mic_delay := -1.0
 
@@ -188,18 +190,19 @@ func visit(id:String) -> void:
 	if id=="shop":
 		show_shop()
 	elif q.stage==q.Stage.OFFER:
-		say([[Cast.NAMES[faces[id].who],"第一天就迟到啊？赶紧去公司。"]])
+		var greeting={"cpu":"你今天不上班？","gpu":"都几点了，你还在这儿晃。","psu":"小伙子，站边上点儿，我看不见词了。"}
+		say([[Cast.NAMES[faces[id].who],greeting[id]]])
 	elif id=="gpu":
 		if missing(id):
-			say([["罐头","你这显卡哪来的？"],["玛茜","昨晚收的，二手。"],["罐头","这好像是我的。"],["玛茜","那我花的两千八谁给我？"],["罐头","先对一下你看过的几张图。标签对上了，行政帮你找平台退。"]],evidence.bind("gpu"))
-		else:say([["玛茜","钱退了。以后不敢半夜刷二手了。"]])
+			say([["罐头","你这显卡哪来的？"],["玛茜","昨晚刚收的。咋了？"],["罐头","背面是不是贴了个 07？"],["玛茜","你咋知道？"],["罐头","我公司前天丢的。"],["玛茜","那我花的两千八谁给我？"],["罐头","你把订单翻出来，我拍了卡号。对得上就能退。"]],evidence.bind("gpu"))
+		else:say([["玛茜","早知道是你的我就不撕膜了。"]])
 	elif id=="cpu":
 		if history.is_empty():
 			say([
-				["罐头","龙师傅，路边那块 CPU 是你捡的？"],
+				["罐头","路边那块 U 让你捡了？"],
 				["龙师傅","嗯，兜里呢。"],
-				["罐头","我工位上丢的。你看多少钱能给我？"],
-				["龙师傅","不要钱。上回那组片子还有没？挑张二十六七岁的。"]
+				["罐头","我公司的。开个价？"],
+				["龙师傅","你上回群里撤的那几张，私发我一张。"]
 			],open_phone)
 		else:
 			open_phone()
@@ -210,11 +213,11 @@ func visit(id:String) -> void:
 		q.tracked="psu"
 		q._update_journal()
 		q.progress_changed.emit()
-		say([["罐头","大爷，压歌本这电源哪来的？"],["大爷","捡的。"],["罐头","给我呗。"],["大爷","成。话筒没电了，帮我买两节电池去。"],["罐头","几号？"],["大爷","五号。南孚的啊。"]])
+		say([["罐头","大爷，您拿电源压歌本啊？"],["大爷","风大。"],["罐头","那您换块砖呗，这个给我。"],["大爷","成。话筒没电了，帮我买两节电池去。"],["罐头","几号？"],["大爷","五号。南孚的啊。"]])
 	elif cells[1]>=2:
 		cells[1]-=2
 		q._collect("psu")
-		say([["大爷","正好两节。给，拿走吧。"],["罐头","您接着唱。"]],func(): mic_delay=2.4; close())
+		say([["大爷","行，拿去吧。"],["罐头","大爷，您歌本飞了。"]],func(): mic_delay=2.4; close())
 	elif cells[1]==1: say([["大爷","一节？我搁里头再塞根手指头啊？"]])
 	elif cells[2]>0: say([["大爷","我让你买几号的？"],["罐头","五号。"],["大爷","那你看看你买的几号。"]])
 	elif cells[0]+cells[3]>0: say([["大爷","南孚的啊。我特意又喊了你一句。"]])
@@ -230,6 +233,10 @@ func start(mode:String) -> void:
 	shade.mouse_filter=Control.MOUSE_FILTER_STOP
 
 func close() -> void:
+	if restore_shortcut:
+		$"../SaveGame/Menu/Shortcut".show()
+		restore_shortcut=false
+	ending=null
 	screen=""
 	hide()
 	UI.clear(panel)
@@ -250,24 +257,41 @@ func _page() -> void:
 		return
 	start("dialog")
 	var data:Array=lines[current]
-	var card:=UI.panel(panel,Rect2(105,426,942,190),"153748")
-	var index=Cast.NAMES.find(data[0])
-	var pic:=TextureRect.new()
-	if index>=0:
-		pic.texture=portrait(index)
-	elif data[0]=="主管":
-		pic.texture=preload("res://assets/town/studio.png")
-	else:
-		pic.texture=preload("res://inventory.gd").icon("gpu" if data[0]=="资产标签" else "board")
-	pic.expand_mode=TextureRect.EXPAND_IGNORE_SIZE
-	pic.stretch_mode=TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-	UI.attach(pic,card,Rect2(23,23,144,144))
-	UI.label(card,Rect2(195,22,450,40),data[0],23,UI.GOLD)
+	var card=_card(data[0])
 	var words=UI.label(card,Rect2(195,58,719,72),data[1],22)
 	words.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
 	UI.label(card,Rect2(195,127,280,38),"%d / %d" % [current+1,lines.size()],16,UI.MINT)
 	UI.button(card,Rect2(746,122,162,46),"继续    E",advance,true)
 	Settings.fx("ui")
+
+func _card(speaker:String) -> Control:
+	var card:=UI.panel(panel,Rect2(105,426,942,190),"153748")
+	var index=Cast.NAMES.find(speaker)
+	var pic:=TextureRect.new()
+	if index>=0:
+		pic.texture=portrait(index)
+	elif speaker=="主管":
+		pic.texture=preload("res://assets/town/studio.png")
+	else:
+		pic.texture=preload("res://inventory.gd").icon("gpu" if speaker=="资产标签" else "board")
+	pic.expand_mode=TextureRect.EXPAND_IGNORE_SIZE
+	pic.stretch_mode=TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	UI.attach(pic,card,Rect2(23,23,144,144))
+	UI.label(card,Rect2(195,22,450,40),speaker,23,UI.GOLD)
+	return card
+
+# 点亮后直接接主管的消息。在已通关的工位上仍能重看。
+func epilogue():
+	restore_shortcut=$"../SaveGame/Menu/Shortcut".visible
+	$"../SaveGame/Menu/Shortcut".hide()
+	say(job.LAST_CHAT,_last_line)
+
+func _last_line():
+	start("ending")
+	var card=_card("罐头")
+	ending=Finale.new()
+	UI.attach(ending,panel,Rect2(0,0,1152,648))
+	ending.begin(card)
 
 static func portrait(index:int) -> Texture2D:
 	return Cast.face(index)
@@ -295,13 +319,13 @@ func queue_chapter():
 func chapter(n:int):
 	# 过场必须等医生、商店或相册自行关闭，不能在任务最后一句抢走按键。
 	pending_chapter=false
-	chapter_id=n
 	start("chapter")
 	var b=UI.panel(panel,Rect2(213,159,726,330),"19374b")
-	UI.label(b,Rect2(25,19,676,50),["","罐头历险记　 /　 第一章","罐头历险记　 /　 第二章","罐头历险记　 /　 第二章完成"][n],19,UI.MINT,true)
-	UI.label(b,Rect2(30,69,666,76),["","良心企业","点　亮","海景房，亮了！"][n],43,UI.GOLD,true)
-	UI.label(b,Rect2(22,152,682,76),["","先去锦鲤池找白机箱。按 B 切换要追踪的配件。\n按住 M 看地图，靠近物品或人按 E。","八件配件都在包里了。回公司 07 号工位按 E。\n装好硬件，接好线，再试试能不能开机。","剪辑软件装好了。主管发来了第一份需求。\n《流影传媒招聘片》　卖点一：人手一台高配电脑。"][n],20,UI.PAPER,true)
-	UI.button(b,Rect2(245,246,236,55),("自由探索" if n==3 else "继续")+"     E",close,true)
+	UI.label(b,Rect2(25,19,676,50),"罐头历险记　 /　 "+("第一章" if n==1 else "第二章"),19,UI.MINT,true)
+	UI.label(b,Rect2(30,69,666,76),"良心企业" if n==1 else "点　亮",43,UI.GOLD,true)
+	var tip="先去锦鲤池边看看。按 B 选配件追踪。\n按住 M 看地图，走近按 E。" if n==1 else "齐了。回公司，去 07 号工位按 E。\n装机前先把玻璃侧板卸下来。"
+	UI.label(b,Rect2(22,152,682,76),tip,20,UI.PAPER,true)
+	UI.button(b,Rect2(245,246,236,55),"继续     E",close,true)
 
 func open_messages():
 	chat_index=0
@@ -360,14 +384,25 @@ func evidence(id):
 
 func answer(i:int):
 	if (trial=="gpu" and i!=2) or (trial=="board" and i!=1):
-		say([["玛茜","不对啊，你再看眼编号。"] if trial=="gpu" else ["罐头","又是一箱转接头。"]],evidence.bind(trial))
+		say([["玛茜","你再瞅瞅，差俩数呢。"] if trial=="gpu" else ["罐头","又是一箱转接头。"]],evidence.bind(trial))
 		return
 	if not missing(trial):close();return
 	q._collect(trial)
-	if trial=="board":say([["罐头","主板。还真在这儿。底下压了两张上个月的报销单。"]])
-	else:say([["玛茜","编号对得上，卖家刚给我退了。"],["罐头","卡我拿走了啊。"],["玛茜","等会儿，防静电袋给我留着。"]])
+	if trial=="board":say([["罐头","在这呢。上头还压了俩鼠标。"]])
+	else:say([["玛茜","哎，秒退。"],["罐头","那我拔了啊。"],["玛茜","你倒是先关机啊！"]])
 
 func _input(event:InputEvent):
+	if screen=="ending":
+		# 连按 E 翻消息时别直接跳过片尾。Esc 随时可以收起。
+		if event is InputEventKey:
+			get_viewport().set_input_as_handled()
+			if event.pressed and not event.echo and (event.keycode==KEY_ESCAPE or (ending.ready_to_leave() and event.keycode in [KEY_E,KEY_ENTER,KEY_SPACE])):
+				close()
+		elif event is InputEventMouseButton:
+			get_viewport().set_input_as_handled()
+			if event.pressed and event.button_index==MOUSE_BUTTON_LEFT and ending.ready_to_leave():
+				close()
+		return
 	if screen=="" or not event is InputEventKey:return
 	get_viewport().set_input_as_handled()
 	if event.echo or not event.pressed:return

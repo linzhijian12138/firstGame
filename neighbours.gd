@@ -233,11 +233,11 @@ func _prepare(i: int) -> void:
 	var goal: String = agenda[i].goal
 	if i == 0:
 		if quest.stage == quest.Stage.OFFER:
-			words.append("工牌拿了吗？哦对，你今天才去领。\n过了斑马线，门头有个场记板。")
+			words.append("你去流影啊？往右上那条路走。\n楼顶有块场记板。")
 		elif quest.stage == quest.Stage.SEARCH:
-			words.append("你昨晚吹了半宿的海景房，就剩根线？\n我给你那条消息截了个图。")
+			words.append("海景房就给你配了根线啊？\n昨晚那条我截了，撤回也没用。")
 		elif quest.stage == quest.Stage.READY:
-			words.append("都捡齐了？去公司装啊，别占我饭桌。")
+			words.append("你拿去公司装啊，我还得用这桌吃饭呢。")
 		else:
 			words.append({"电脑":"嘘……就差最后一关。\n这次我真记得存档了。","起居室":"遥控器呢？……哦，我坐着了。","睡觉":"……几点了？有事明早说行不行。","吃饭":"给你留了把椅子。汤还热着呢。","河边":"左边这条锦鲤，是不是比昨天胖了？","水井":"打桶水歇会儿。真重，快赶上那台主机了。"}.get(goal, "早啊。昨晚光顾着看风扇转了。" if life.clock.minute<720 else "刚去池边绕了一圈，鞋都湿了。"))
 	else:

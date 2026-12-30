@@ -319,9 +319,9 @@ func system():
 		terminal=title(Rect2(97,168,883,171),"复制文件中…",25,UI.MINT)
 	elif mode=="desktop":
 		running_case()
-		title(Rect2(302,150,653,86),"欢迎回来，罐头",34,UI.MINT)
-		title(Rect2(319,246,619,130),"剪辑工作站 07     /     初始化完成\n桌面有一个新文件夹　「招聘片_素材」",21)
-		key(381,499,318,63,"结束练习" if host.practice else "打开主管的消息",finish,true)
+		title(Rect2(302,150,653,86),"欢迎，罐头",34,UI.MINT)
+		title(Rect2(319,246,619,130),"剪辑部　07 号机\n收到共享文件夹「招聘片_素材」",21)
+		key(381,499,318,63,"结束练习" if host.practice else "看消息　·　主管",finish,true)
 	if mode in ["system","drive"]:
 		title(Rect2(101,404,878,44),message,19,UI.GOLD)
 		key(409,507,262,51,"返回接线　Esc",back)
@@ -365,4 +365,4 @@ func finish():
 	var story=not host.practice
 	hide()
 	host._exit_game(story)
-	if story:host.quest.get_node("../Errands").chapter(3)
+	if story:host.quest.get_node("../Errands").epilogue()

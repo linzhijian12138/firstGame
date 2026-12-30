@@ -52,6 +52,14 @@ func click(x,y):
 		e.global_position=e.position
 		e.pressed=press
 		root.push_input(e,true)
+# 图形测试切换窗口时 Godot 会释放按键。用真实按键状态持续按住 M，
+# 等待一次绘制后再检查地图；行走测试同样按当前输入状态补发方向键。
+func map_shot(name):
+	for i in 6:
+		if not Input.is_action_pressed("floor_map"):key(KEY_M)
+		await process_frame
+	await shot(name)
+
 func shot(name):
 	await frames(5)
 	if folder.is_empty():return
@@ -123,16 +131,15 @@ func navigate(target):
 		path.push_front(Vector2(dest*16))
 		dest=prev[dest]
 	var keys=[KEY_A,KEY_D,KEY_W,KEY_S]
-	var held=[false,false,false,false]
+	var actions=["move_left","move_right","move_up","move_down"]
 	for point in path:
 		for i in 15:
 			var v=point-p.global_position
 			if v.length()<4.5:break
 			var want=[v.x < -2.7,v.x > 2.7,v.y < -2.7,v.y > 2.7]
 			for j in 4:
-				if want[j]!=held[j]:
+				if want[j]!=Input.is_action_pressed(actions[j]):
 					key(keys[j],want[j])
-					held[j]=want[j]
 			await physics_frame
 			route_length+=1
 	for k in keys:key(k,false)
@@ -213,16 +220,15 @@ func home_nav(target):
 		path.push_front(Vector2(dest*12))
 		dest=prev[dest]
 	var keys=[KEY_A,KEY_D,KEY_W,KEY_S]
-	var held=[false,false,false,false]
+	var actions=["move_left","move_right","move_up","move_down"]
 	for point in path:
 		for i in 15:
 			var v=point-p.global_position
 			if v.length()<4.5:break
 			var want=[v.x < -2.7,v.x > 2.7,v.y < -2.7,v.y > 2.7]
 			for j in 4:
-				if want[j]!=held[j]:
+				if want[j]!=Input.is_action_pressed(actions[j]):
 					key(keys[j],want[j])
-					held[j]=want[j]
 			await physics_frame
 			route_length+=1
 	for k in keys:key(k,false)
@@ -295,16 +301,15 @@ func visit(target):
 		path.push_front(Vector2(dest*12))
 		dest=prev[dest]
 	var keys=[KEY_A,KEY_D,KEY_W,KEY_S]
-	var held=[false,false,false,false]
+	var actions=["move_left","move_right","move_up","move_down"]
 	for point in path:
 		for i in 15:
 			var v=point-p.global_position
 			if v.length()<4.5:break
 			var want=[v.x < -2.7,v.x > 2.7,v.y < -2.7,v.y > 2.7]
 			for j in 4:
-				if want[j]!=held[j]:
+				if want[j]!=Input.is_action_pressed(actions[j]):
 					key(keys[j],want[j])
-					held[j]=want[j]
 			await physics_frame
 			route_length+=1
 	for k in keys:key(k,false)
@@ -1237,9 +1242,13 @@ func story():
 			check(q.stage==q.Stage.DONE and inv.items.is_empty() and job.desk.sprite_frames.get_frame_texture("default",0)==job.BOOT,"lit forever")
 			tap()
 			await frames()
-			check(hub.screen=="dialog","epilogue")
+			await watch_ending(true)
+			tap()
+			await convo()
+			check(hub.screen=="ending","repeat at the desk")
 			tap(KEY_ESCAPE)
 			await frames()
+			check(hub.ending==null and not paused and state().case_stage=="DONE","escape out of replay")
 		else:
 			check(q.stage==q.Stage.READY and inv.build.complete() and inv.build.screws==15 and inv.build.attempts==1,"wire progress")
 			tap()
@@ -1286,16 +1295,14 @@ func journey():
 	if failed:return
 	if mode!="scene":survey()
 	await shot("town")
-	key(KEY_M)
-	await shot("map")
+	await map_shot("map")
 	check(job.directory.visible and job.directory.last_target==job.places.door,"map target")
 	key(KEY_M,false)
 	await door("door")
 	if failed:return
 	await shot("office")
 	check(job.inside and p.get_node("Camera2D").level==0,"overview")
-	key(KEY_M)
-	await shot("officemap")
+	await map_shot("officemap")
 	check(job.directory.visible and job.directory.last_target==job.places.hr,"office map")
 	key(KEY_M,false)
 	await frames()
@@ -1534,8 +1541,39 @@ func wiring():
 	check(bench.mode=="desktop" and q.stage==3 and state().case_stage=="DONE","desktop")
 	await shot("desktop")
 	tap()
-	await shot("ending")
-	tap()
+	await frames(5)
+	await watch_ending(false)
 	await frames(18)
 	check(not paused and not bag.overlay.visible and save._valid(state()),"finish")
 	await shot("lit")
+
+# 实际推进对话并按时间抽查转场，防止按 E 翻页时顺手关掉结尾。
+func watch_ending(replay:bool):
+	check(hub.screen=="dialog" and hub.lines==job.LAST_CHAT,"message after boot or on replay")
+	if failed:return
+	await press_n(2)
+	await shot("reply")
+	await convo()
+	check(hub.screen=="ending" and hub.ending!=null and paused and not m.shortcut.visible,"auto roll")
+	if failed:return
+	var screen=hub.ending
+	await shot("punchline")
+	check(screen.line.text=="良心企业。" and screen.progress==0 and screen.end_alpha==0,"last line starts in dialogue")
+	tap()
+	click(939,568)
+	await frames(83)
+	check(hub.screen=="ending" and paused and screen.progress>0 and screen.progress<1 and screen.end_alpha==0,"zoom before END")
+	await shot("zoom")
+	await frames(42)
+	check(screen.progress==1 and screen.card.modulate.a==0 and screen.end_alpha==0,"hold title alone")
+	await shot("titlehold")
+	await frames(60)
+	check(screen.end_alpha>0.2 and screen.end_alpha<0.9 and not screen.ready_to_leave(),"END fades in")
+	await shot("fade")
+	await frames(128)
+	check(screen.end_alpha==1 and screen.ready_to_leave() and screen.hint.modulate.a==1,"hold END")
+	await shot("ending")
+	if replay:click(563,587)
+	else:tap()
+	await frames()
+	check(not paused and hub.screen.is_empty() and m.shortcut.visible and state().case_stage=="DONE" and inv.items.is_empty(),"return to office")
