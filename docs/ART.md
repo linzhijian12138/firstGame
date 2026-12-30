@@ -21,9 +21,9 @@
 
 ## 柚子倒地
 
-第四拳的收尾在 `errands/knockdown.gd`。柚子的头和帽子取自现有图集，手脚和衣服按倒地姿势绘制。地面影子独立于身体旋转。罐头走近后，从嘴的位置发出液滴，沿弧线落在柚子身旁。
+第四拳的收尾在 `errands/knockdown.gd`。柚子的头和帽子取自现有图集，手脚和衣服按倒地姿势绘制。地面影子独立于身体旋转。落地时扬起一圈尘土，头顶的星星转动，罐头收拳站定，随后自动回到街上。
 
-`assets/audio` 下的 `tumble.wav`、`spit.wav` 和 `splat.wav` 分别对应摔倒、吐气和落地溅开。用 `& $Godot --headless --path . --script res://tools/chase_sfx.gd` 可以重新合成这三个短音效，之后重新导入即可。
+`assets/audio/tumble.wav` 是摔倒的闷响。用 `& $Godot --headless --path . --script res://tools/chase_sfx.gd` 可以重新合成这个音效，之后重新导入即可。
 
 ## 龙师傅的相册
 

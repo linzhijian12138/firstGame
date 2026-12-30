@@ -64,7 +64,7 @@ func _setup_audio() -> void:
 		var voice := AudioStreamPlayer.new()
 		voices.append(voice)
 		add_child(voice)
-	for id in ["theme","village","step","door","ui","item","tumble","spit","splat"]:
+	for id in ["theme","village","step","door","ui","item","tumble"]:
 		var path: String = "res://assets/audio/"+id+".wav"
 		if ResourceLoader.exists(path):
 			sounds[id] = load(path)

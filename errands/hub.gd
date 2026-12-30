@@ -280,11 +280,11 @@ func _visit_masi():
 		YuzuStep.REPORT:
 			say([
 				["玛茜","打了没？"],
-				["罐头","打了。他让你在这儿等他。"],
+				["罐头","打了。"],
+				["玛茜","你没提我吧？"],
+				["罐头","我上来第一句就说了啊。"],
 				["玛茜","……给，显卡。"],
-				["玛茜","哎，罐头。"],
-				["罐头","干嘛？"],
-				["玛茜","你先别走啊。"]
+				["玛茜","哎，罐头，你先别走啊。"]
 			],_give_gpu)
 
 func _accept_chase():
@@ -318,17 +318,10 @@ func finish_chase(won:bool):
 	if not won:
 		close()
 		return
-	# 收尾动作播完后先存档，跳过对白或退出游戏也不用重打。
+	# 倒地后直接保存交付进度，恢复街景和任务指引，不再弹出对话框。
 	yuzu_step=YuzuStep.REPORT
 	_track("gpu")
-	q.journal.hide()
-	say([
-		["柚子","我都躺下了，你他妈还吐痰？"],
-		["罐头","你一拳抡我嘴上，我吐一口咋了？" if scuffle.counter_hit else "又没吐你身上。"],
-		["柚子","玛茜还在营地是吧？"],
-		["罐头","嗯。"],
-		["柚子","你让他别走。"]
-	])
+	close()
 
 func _give_gpu():
 	if yuzu_step==YuzuStep.REPORT and missing("gpu"):
@@ -369,24 +362,17 @@ func _page() -> void:
 		if run.is_valid(): run.call()
 		else: close()
 		return
-	# 打完后的对白放在画面上边，只翻对话框，柚子继续躺在街上。
-	var stage: Control
-	if scuffle and scuffle.finished:
-		screen="dialog"
-		stage=scuffle.replies
-		UI.clear(stage)
-	else:
-		start("dialog")
+	start("dialog")
 	var data:Array=lines[current]
-	var card=_card(data[0],stage)
+	var card=_card(data[0])
 	var words=UI.label(card,Rect2(195,58,719,72),data[1],22)
 	words.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
 	UI.label(card,Rect2(195,127,280,38),"%d / %d" % [current+1,lines.size()],16,UI.MINT)
 	UI.button(card,Rect2(746,122,162,46),"继续    E",advance,true)
 	Settings.fx("ui")
 
-func _card(speaker:String,stage:Control=null) -> Control:
-	var card:=UI.panel(stage if stage else panel,Rect2(105,16 if stage else 426,942,190),"153748")
+func _card(speaker:String) -> Control:
+	var card:=UI.panel(panel,Rect2(105,426,942,190),"153748")
 	var index=Cast.NAMES.find(speaker)
 	var pic:=TextureRect.new()
 	if index>=0:

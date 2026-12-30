@@ -1,26 +1,19 @@
 extends Node2D
 
-# 最后一拳只播一次。用同一条物理时间轴驱动倒地、脚步、吐痰和落点。
+# 落地后留出一小段时间展示晕倒动作，再自动回到街上。
 const Cast = preload("res://story/people.gd")
-const UI = preload("res://ui.gd")
 const LAND := 0.42
-const SPIT := 1.21
-const SPLASH := SPIT + 0.36
-const END := SPLASH + 0.67
+const END := LAND + 0.9
 const INK := "281f40"
 const PIXEL := 5.0
 
 var runner: Node2D
-var caption: Label
 var side := 1.0
 var time := 0.0
 var start: Vector2
 var ground: Vector2
 var from_here: Vector2
 var recoil: Vector2
-var stand: Vector2
-var mouth: Vector2
-var spot: Vector2
 
 func begin(hero:Node2D, target:Vector2):
 	runner=hero
@@ -29,13 +22,9 @@ func begin(hero:Node2D, target:Vector2):
 	side=1.0 if target.x>=hero.position.x else -1.0
 	# 左右都能击倒。路边也给摊开的手脚、头顶的星星留出空间。
 	ground=Vector2(clampf(start.x+side*93,240,912),clampf(start.y,385,416)).round()
-	stand=ground-Vector2(174*side,7)
-	# 在街道尽头出拳时先借力退半步，给柚子的落地姿势让出空间。
-	recoil=Vector2(stand.x-side*maxf(28,(stand.x-from_here.x)*side+9),from_here.y)
-	spot=ground+Vector2(-21*side,36)
-	caption=UI.label(self,Rect2(0,0,120,62),"",33,UI.PAPER,true)
-	caption.add_theme_color_override("font_outline_color",Color(INK))
-	caption.add_theme_constant_override("outline_size",10)
+	# 收拳后只后撤，不再向倒地位置走近。靠墙时给摔倒的手脚让出空间。
+	var gap:=(ground.x-from_here.x)*side
+	recoil=from_here-Vector2(side*maxf(12,193-gap),0)
 	runner.direction=Vector2(side,0)
 	runner.walking=false
 	runner.blink=false
@@ -46,36 +35,10 @@ func tick(dt:float) -> bool:
 	var last:=time
 	time+=dt
 	if last<LAND and time>=LAND:Settings.fx("tumble")
-	if last<0.69 and time>=0.69:Settings.fx("step",0.93)
-	if last<SPIT-0.18 and time>=SPIT-0.18:Settings.fx("spit")
-	if last<SPLASH and time>=SPLASH:Settings.fx("splat")
-	# 收拳后走近，先仰头，吐的时候向前探身。发射点用嘴在当前姿势下的位置。
-	var walk:=smoothstep(0.47,0.89,time)
-	var step_back:=smoothstep(0.09,0.35,time)
-	runner.position=from_here.lerp(recoil,step_back).lerp(stand,walk).round()
-	runner.walking=walk>0 and walk<1
-	runner.step+=dt*13
-	var tilt:=0.13*(1.0-smoothstep(0.13,0.25,time))
-	tilt-=0.15*smoothstep(0.9,1.08,time)
-	tilt+=0.42*smoothstep(1.1,SPIT,time)
-	tilt-=0.27*smoothstep(SPIT+0.13,SPIT+0.42,time)
-	runner.rotation=side*tilt
-	runner.blink=time>=1.07 and time<SPIT+0.18
-	runner.queue_redraw()
-	if last<SPIT and time>=SPIT:
-		mouth=stand+Vector2(side*33,-74).rotated(0.27*side)
-	caption.visible=false
-	if time>=LAND and time<LAND+0.39:
-		_word("咚！",ground+Vector2(35*side,-155),time-LAND)
-	elif time>=SPIT and time<SPIT+0.56:
-		_word("呸！",stand+Vector2(side*113,-157),time-SPIT)
+	runner.position=from_here.lerp(recoil,smoothstep(0.09,0.35,time)).round()
+	runner.rotation=side*0.13*(1.0-smoothstep(0.13,0.25,time))
 	queue_redraw()
 	return time>=END
-
-func _word(text:String, center:Vector2, age:float):
-	caption.visible=true
-	caption.text=text
-	caption.position=(center-Vector2(60,31+minf(1,age*6)*18)).round()
 
 func _box(x:float,y:float,w:float,h:float,tint:String):
 	draw_rect(Rect2(roundf(x),roundf(y),w,h),Color(tint))
@@ -98,7 +61,6 @@ func _draw():
 	if time>=LAND:
 		_dust(since)
 		_stars(since)
-	if time>=SPIT:_droplets()
 
 func _body(kick:int,fall:float):
 	# 单独画摔倒的姿态，原图集自带的站立影子不能跟着身体翻转。
@@ -149,31 +111,4 @@ func _stars(age:float):
 		_box(0,-3,1,7,"ffea76")
 		_box(-3,0,7,1,"ffea76")
 		_box(0,0,1,1,"ffffff")
-	draw_set_transform(Vector2.ZERO)
-
-func _droplets():
-	if time<SPLASH:
-		for i in 3:
-			var u:=(time-SPIT-i*0.046)/(SPLASH-SPIT)
-			if u<0:continue
-			var at:=mouth.lerp(spot,u)
-			at.y-=4*u*(1-u)*38
-			draw_set_transform(at.round(),0,Vector2.ONE*(4-i))
-			_box(-3,-1,6,3,"246360")
-			_box(-2,-2,4,5,"246360")
-			_box(-2,-1,4,3,"b5efac")
-			_box(-1,-1,2,1,"ffffff")
-			if i==0:_box(1,0,1,1,"e6ffe5")
-	else:
-		var u:=minf(1,(time-SPLASH)*3)
-		draw_set_transform(spot,0,Vector2.ONE*4)
-		_box(-6,-1,12,3,"47645a")
-		_box(-4,-2,8,5,"47645a")
-		_box(-5,0,10,1,"91c888")
-		_box(-3,-1,6,3,"b5efac")
-		_box(-2,-1,3,1,"fffee3")
-		if u<1:
-			for j in [-1,1]:
-				for k in 3:
-					_box(j*(3+u*(6+3*k)),-(4+k*2)*sin(u*PI),2,2,"f3ffdc")
 	draw_set_transform(Vector2.ZERO)
