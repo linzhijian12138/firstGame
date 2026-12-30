@@ -10,12 +10,13 @@ const AGES := [23,24,25,24,38,37,39,40,27,26,29,28,26,28,29,27,35,33,30,36,25,23
 # 这个数组只决定相册的展示顺序。聊天记录、年龄和任务判定始终用原来的照片编号。
 const ORDER := [0,4,8,20,19,5,2,13,10,18,7,11,3,15,22,16,12,21,1,23,14,6,17,9]
 const PICKS := {
-	12: "白裙子这张别撤", 13: "穿红的这张别撤",
-	14: "端杯子这张别撤", 15: "扎头发这张别撤"
+	12: "白裙子这张有原图没", 13: "红的这张 发个原图",
+	14: "端杯子这张别撤啊", 15: "扎头发这张 就这张"
 }
 var photos: Array[AtlasTexture] = []
 var hub
 var chosen := -1
+var enlarged := false
 var typing := false
 var offset := 0
 var reveal: Tween
@@ -43,27 +44,25 @@ static func likes(id:int) -> bool:
 func reply(index:int) -> String:
 	var id:int = hub.history[index]
 	if hub.history.find(id) < index:
-		return "这张我都设壁纸了" if likes(id) else "你往上翻翻"
+		return "这张我都存两遍了" if likes(id) else "你往上翻"
 	if AGES[id]<=25: return "太小"
 	if AGES[id]>=30: return "太老"
 	if not likes(id): return "小了"
 	return {
-		12: "早说还有这张啊", 13: "红裙子这套多发点",
-		14: "这张也发个原图", 15: "等会儿，我壁纸刚换好"
+		12: "这不是刚才那个吗", 13: "这套一共几张",
+		14: "存了", 15: "等会 我内存满了"
 	}[id]
 
-func picture(base:Node,tex:Texture2D,r:Rect2) -> void:
+func picture(base:Node,tex:Texture2D,r:Rect2) -> TextureRect:
 	var pic:=TextureRect.new()
 	pic.texture=tex
 	pic.expand_mode=TextureRect.EXPAND_IGNORE_SIZE
 	UI.attach(pic,base,r)
 	pic.stretch_mode=TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-	pic.texture_filter=CanvasItem.TEXTURE_FILTER_NEAREST
+	# 像素头像沿用 UI 的最近邻过滤。照片按实际显示尺寸取样，缩略图用多级纹理抗锯齿。
 	if tex in photos:
-		var ink:=ShaderMaterial.new()
-		ink.shader=preload("res://story/mosaic.gdshader")
-		ink.set_shader_parameter("grid",Vector2(256,168))
-		pic.material=ink
+		pic.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
+	return pic
 
 func thumbnail(parent_node:Node, id:int, rect:Rect2) -> Button:
 	var key_btn := UI.button(parent_node, rect, "", preview.bind(id))
@@ -76,10 +75,34 @@ func step_photo(direction:int) -> void:
 	var index := wrapi(ORDER.find(chosen) + direction, 0, ORDER.size())
 	preview(ORDER[index])
 
+func toggle_size() -> void:
+	if typing or chosen < 0: return
+	enlarged = not enlarged
+	draw_ui()
+
+func photo_click(event:InputEvent) -> void:
+	if event is InputEventMouseButton and event.button_index==MOUSE_BUTTON_LEFT and event.pressed:
+		toggle_size()
+
 func draw_preview(card:Control) -> void:
-	# 照片独占画布中央，文字和操作放在外面，避免遮住脸或动作。
-	UI.fill(card, Rect2(117, 16, 762, 510), "0d1725")
-	picture(card, photos[chosen], Rect2(120, 19, 756, 504))
+	# 默认大图在 1152 × 648 窗口中逐像素显示。再点一下可以用满屏幕高度。
+	var photo_rect := Rect2(120, 19, 756, 504)
+	if enlarged:
+		photo_rect = Rect2(90, 0, 972, 648)
+	else:
+		UI.fill(card, Rect2(117, 16, 762, 510), "0d1725")
+	var image := picture(card, photos[chosen], photo_rect)
+	image.mouse_filter = Control.MOUSE_FILTER_STOP
+	image.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
+	image.gui_input.connect(photo_click)
+	if enlarged:
+		UI.button(card, Rect2(9, 16, 72, 44), "返回", toggle_size).disabled = typing
+		UI.button(card, Rect2(9, 297, 72, 54), "上张", step_photo.bind(-1)).disabled = typing
+		UI.button(card, Rect2(1071, 297, 72, 54), "下张", step_photo.bind(1)).disabled = typing
+		UI.label(card, Rect2(0, 583, 90, 44), "%02d / %02d" % [ORDER.find(chosen)+1, ORDER.size()], 15, UI.MINT, true)
+		UI.button(card, Rect2(1071, 581, 72, 48), "发送" if not typing else "…", send, true).disabled = typing
+		return
+	UI.button(card, Rect2(891, 16, 84, 44), "放大 F", toggle_size).disabled = typing
 	UI.button(card, Rect2(21, 241, 84, 58), "上一张", step_photo.bind(-1)).disabled = typing
 	UI.button(card, Rect2(891, 241, 84, 58), "下一张", step_photo.bind(1)).disabled = typing
 	UI.button(card, Rect2(120, 535, 175, 48), "返回相册   Esc", preview.bind(-1)).disabled = typing
@@ -109,16 +132,16 @@ func exchange(card:Control, id:int, animate:bool) -> void:
 	var icon := TextureRect.new()
 	icon.texture = preload("res://inventory.gd").icon("cpu")
 	UI.attach(icon,receipt,Rect2(6,0,32,32))
-	UI.label(receipt,Rect2(42,0,136,32),"处理器已放入背包",15,"477562")
+	UI.label(receipt,Rect2(42,0,136,32),"拿到了处理器",15,"477562")
 	var rows := [
 		bubble(card,135,"等会"),
 		bubble(card,178,PICKS[id],false,false),
-		bubble(card,227,"U 呢",true),
-		bubble(card,276,"你倒是伸手啊"),
+		bubble(card,227,"先给U",true),
+		bubble(card,276,"你手倒是摊开啊"),
 		receipt,
-		bubble(card,361,"这套还有吗"),
-		bubble(card,410,"你还有 U 吗",true),
-		bubble(card,473,"我再去路边转转")
+		bubble(card,361,"还有没"),
+		bubble(card,410,"你还有U？",true),
+		bubble(card,473,"我去刚才那再找找")
 	]
 	if not animate: return
 	# 只在刚成交时逐条出现。返回、翻页或关手机不会中断已经完成的交付。
@@ -134,8 +157,8 @@ func draw_chat(card:Control, animate:bool) -> void:
 	var start:=maxi(0,end-3)
 	if end==0:
 		UI.label(card,Rect2(86,130,220,28),"龙龙巧乌拉拉",14,"828894")
-		bubble(card,158,"我刚点开你就撤了")
-		bubble(card,202,"挑张好的私发我，U 你拿走",false,false)
+		bubble(card,158,"昨天那张")
+		bubble(card,202,"我点开就剩个撤回了",false,false)
 	elif hub.cpu_photo==end-1:
 		# 一次交付单独占一页，普通照片仍然每页最多三张。
 		start=end-1
@@ -148,13 +171,16 @@ func draw_chat(card:Control, animate:bool) -> void:
 			thumbnail(card,hub.history[i],Rect2(272,y,134,92))
 			UI.label(card,Rect2(86,y+69,178,24),"龙龙巧乌拉拉",14,"828894")
 			bubble(card,y+94,reply(i))
-	UI.button(card,Rect2(33,529,115,43),"更早",page.bind(end-start)).disabled=start==0 or typing
-	UI.button(card,Rect2(158,529,115,43),"最新",page.bind(-120)).disabled=offset==0 or typing
+	UI.button(card,Rect2(33,529,115,43),"往上翻",page.bind(end-start)).disabled=start==0 or typing
+	UI.button(card,Rect2(158,529,115,43),"回到底",page.bind(-120)).disabled=offset==0 or typing
 	UI.button(card,Rect2(283,529,130,43),"退出  Esc",hub.close).disabled=typing
 
 func draw_ui(animate:=false) -> void:
 	if reveal and reveal.is_valid(): reveal.kill()
 	UI.clear(self)
+	if chosen >= 0 and enlarged:
+		draw_preview(UI.fill(self, Rect2(0,0,1152,648), "0d1725"))
+		return
 	var card:=UI.panel(self,Rect2(78,22,996,604),"182e40")
 	if chosen >= 0:
 		draw_preview(card)
@@ -183,6 +209,7 @@ func page(n:int) -> void:
 func preview(id:int) -> void:
 	if typing: return
 	chosen=id
+	if id<0: enlarged=false
 	draw_ui()
 	Settings.fx("ui")
 
@@ -198,12 +225,14 @@ func send() -> void:
 	typing=false
 	var received:bool=hub.record_photo(sent)
 	chosen=-1
+	enlarged=false
 	Settings.fx("ui",0.85)
 	draw_ui(received)
 
 func key(code:int) -> void:
 	if typing: return
-	if code==KEY_ESCAPE:
+	if code==KEY_F or (enlarged and code==KEY_ESCAPE): toggle_size()
+	elif code==KEY_ESCAPE:
 		if chosen<0: hub.close()
 		else: preview(-1)
 	elif code==KEY_LEFT: step_photo(-1)

@@ -72,7 +72,7 @@ func choose(caption: String) -> void:
 			question.mouse_filter = Control.MOUSE_FILTER_STOP
 			var box := UI.panel(question,Rect2(313,185,526,278))
 			UI.label(box,Rect2(30,18,466,64),"从头开始？",27,UI.GOLD,true)
-			UI.label(box,Rect2(28,76,470,85),"会先备份当前存档，再开始新的一天。\n选择继续游戏可以回到现在的进度。",19,UI.PAPER,true)
+			UI.label(box,Rect2(28,76,470,85),"新游戏会从入职前夜开始。\n现在的存档会先备份一份。",19,UI.PAPER,true)
 			UI.button(box,Rect2(38,186,212,56),"取消",_cancel)
 			UI.button(box,Rect2(276,186,212,56),"备份并开始",_new_game,true)
 		"设置": Settings.open()

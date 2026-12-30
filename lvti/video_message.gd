@@ -6,12 +6,18 @@ const Quest = preload("res://case_quest.gd")
 const Inventory = preload("res://inventory.gd")
 const CLIP := preload("res://assets/lvti/share.ogv")
 const SCREEN := Rect2(36,31,306,540)
+# 竖屏原片 544 × 960，大图按游戏窗口高度等比居中，坐标相对手机面板。
+const LARGE_SCREEN := Rect2(249.4, -17, 367.2, 648)
 enum Mode { CLOSED, COVER, PLAYING, PAUSED, FINISHED, REWARDED }
 
 @onready var quest: Quest = $"../CaseQuest"
 @onready var lvti: Actor = $"../Lvti"
 var mode := Mode.CLOSED
 var movie := VideoStreamPlayer.new()
+var thumbnail := Button.new()
+var zoom: Button
+var backdrop: ColorRect
+var enlarged := false
 var panel: Control
 var cover: Control
 var illustration: TextureRect
@@ -40,6 +46,7 @@ func _ready() -> void:
 	panel = UI.panel(self,Rect2(143,17,866,614),"193f43")
 	_build_phone()
 	_build_chat()
+	_build_viewer()
 
 func _picture(parent: Control, rect: Rect2, tex: Texture2D) -> TextureRect:
 	var pic := TextureRect.new()
@@ -51,10 +58,8 @@ func _picture(parent: Control, rect: Rect2, tex: Texture2D) -> TextureRect:
 func _build_phone() -> void:
 	UI.panel(panel,Rect2(19,14,340,582),"201d30")
 	UI.attach(movie,panel,SCREEN)
-	movie.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
-	var ink:=ShaderMaterial.new()
-	ink.shader=preload("res://story/mosaic.gdshader")
-	movie.material=ink
+	# 手机框和封面仍沿用像素美术，视频本身保留原片颜色和分辨率。
+	movie.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
 	movie.expand = true
 	movie.loop = false
 	# 无声的自动化环境不初始化声轨，避免音频时钟拖慢固定帧率测试。
@@ -68,7 +73,6 @@ func _build_phone() -> void:
 	UI.label(cover,Rect2(0,36,306,48),"大   吉",32,"ffefb6",true)
 	illustration = _picture(cover,Rect2(-9,89,324,288),Actor.art(0,3))
 	cover_line = UI.label(cover,Rect2(3,411,300,62),"",23,UI.PAPER,true)
-	var thumbnail := Button.new()
 	UI.attach(thumbnail,panel,SCREEN)
 	thumbnail.flat = true
 	thumbnail.focus_mode = Control.FOCUS_NONE
@@ -113,9 +117,9 @@ func _build_chat() -> void:
 	summary = UI.label(panel,Rect2(481,61,200,28),"视频消息",17,UI.MINT)
 	UI.button(panel,Rect2(696,38,134,46),"Esc   返回",_close)
 	UI.fill(panel,Rect2(386,110,446,3),"31625c")
-	_bubble(134,299,"你手里那块固态哪来的？",true)
-	_bubble(201,165,"路边捡的。")
-	reply = _bubble(264,278,"看完点个赞，给你。")
+	_bubble(134,299,"你捡着一块固态？",true)
+	_bubble(201,165,"嗯 路边")
+	reply = _bubble(264,278,"看完点个赞就给你")
 	UI.fill(panel,Rect2(386,343,446,3),"31625c")
 	timer = UI.label(panel,Rect2(389,356,205,35),"",19,UI.MINT)
 	prompt = UI.label(panel,Rect2(586,356,248,35),"",17,UI.PAPER,true)
@@ -131,6 +135,44 @@ func _build_chat() -> void:
 		style.bg_color = Color("305255" if key=="disabled" else ("ad3c52" if key=="normal" else "d65260"))
 		style.border_color = Color("42716c" if key=="disabled" else "ff9c74")
 		like.add_theme_stylebox_override(key,style)
+
+func _build_viewer() -> void:
+	zoom = UI.button(panel,Rect2(645,352,185,43),"F   放大",_toggle_size)
+	backdrop = UI.fill(panel,Rect2(-143,-17,1152,648),"0d1725")
+	backdrop.mouse_filter = Control.MOUSE_FILTER_STOP
+	_picture(backdrop,Rect2(94,240,108,96),Actor.art(0,3))
+	UI.label(backdrop,Rect2(212,254,132,38),"驴踢",25,UI.GOLD)
+	UI.label(backdrop,Rect2(212,291,140,30),"视频消息",17,UI.MINT)
+	UI.fill(backdrop,Rect2(78,386,236,6),"374556")
+	UI.label(backdrop,Rect2(846,426,236,36),"Esc   返回聊天",17,UI.MINT,true)
+	backdrop.hide()
+	zoom.hide()
+	# 只更改布局，播放器不离开场景树。切换时不中断声音，也不会重置观看进度。
+	for widget in [movie,thumbnail,bar,timer,play,mute,zoom]:
+		panel.move_child(widget,-1)
+
+func _fit(widget:Control, area:Rect2) -> void:
+	widget.position = area.position
+	widget.size = area.size
+
+func _toggle_size() -> void:
+	if mode in [Mode.PLAYING,Mode.PAUSED]:
+		_set_large(not enlarged)
+
+func _set_large(value:bool) -> void:
+	if enlarged == value: return
+	enlarged = value
+	backdrop.visible = value
+	_fit(movie,LARGE_SCREEN if value else SCREEN)
+	_fit(thumbnail,LARGE_SCREEN if value else SCREEN)
+	_fit(timer,Rect2(-65,322,236,40) if value else Rect2(389,356,205,35))
+	timer.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER if value else HORIZONTAL_ALIGNMENT_LEFT
+	bar.position = Vector2(-65,369) if value else Vector2(36,576)
+	_fit(play,Rect2(712,192,218,56) if value else Rect2(388,402,243,60))
+	_fit(mute,Rect2(712,264,218,56) if value else Rect2(645,402,185,60))
+	_fit(zoom,Rect2(712,336,218,56) if value else Rect2(645,352,185,43))
+	zoom.text = "F   缩小" if value else "F   放大"
+	_clock()
 
 func _draw_heart() -> void:
 	var ready := quest.video_liked() or mode==Mode.FINISHED
@@ -152,7 +194,7 @@ func _open() -> void:
 	if get_tree().paused or Travel.busy or Travel.indoors:
 		return
 	if quest.stage==Quest.Stage.OFFER:
-		$"../Life".say("驴踢正低着头刷视频。先去公司报到。")
+		$"../Life".say("昨晚群里那条他还在看。先去公司报到。")
 		return
 	get_tree().paused = true
 	elapsed = 0
@@ -168,6 +210,7 @@ func _open() -> void:
 func _close() -> void:
 	if not visible:
 		return
+	_set_large(false)
 	mode = Mode.CLOSED
 	movie.stop()
 	movie.paused = false
@@ -187,7 +230,10 @@ func _input(event: InputEvent) -> void:
 	if not event.pressed or event.echo:
 		return
 	if event.is_action_pressed("ui_cancel"):
-		_close()
+		if enlarged: _set_large(false)
+		else: _close()
+	elif event.keycode==KEY_F:
+		_toggle_size()
 	elif event.is_action_pressed("interact") or event.is_action_pressed("ui_accept"):
 		if not like.disabled:
 			_like()
@@ -256,6 +302,9 @@ func _like() -> void:
 
 func _refresh() -> void:
 	var playing := mode in [Mode.PLAYING,Mode.PAUSED]
+	if not playing: _set_large(false)
+	zoom.visible = playing
+	prompt.visible = not playing
 	var liked := quest.video_liked()
 	cover.visible = not playing
 	movie.visible = playing
@@ -266,31 +315,30 @@ func _refresh() -> void:
 	illustration.size = Vector2(224,224) if mode==Mode.REWARDED else Vector2(324,288)
 	cover_line.text = "点开看看" if mode==Mode.COVER else "看完了"
 	summary.text = "视频消息"
-	reply.text = "看完点个赞，给你。"
+	reply.text = "看完点个赞就给你"
 	play.text = "E   播放视频"
 	like.text = "看完再点赞"
-	prompt.text = "点封面也能播放"
+	prompt.text = "点左边播放"
 	if playing:
 		play.text = "E   暂停" if mode==Mode.PLAYING else "E   继续播放"
-		prompt.text = "正在播放" if mode==Mode.PLAYING else "已暂停"
 	elif mode==Mode.FINISHED:
 		play.text = "再看一遍"
 		like.text = "E   点赞"
-		prompt.text = "还差一个赞"
+		prompt.text = "点下面的心"
 		summary.text = "已看完"
 		reply.text = "赞呢？"
 	if liked:
 		like.text = "已赞   1"
 		summary.text = "已点赞"
-		reply.text = "拿着。"
+		reply.text = "喏"
 		if not playing:
 			play.text = "E   再看一遍"
 			cover_line.text = "点开重播"
-			prompt.text = "固态硬盘已领取"
+			prompt.text = "固态给过了"
 	if mode==Mode.REWARDED:
 		play.text = "E   返回"
 		cover_line.text = "固态硬盘  ×  1"
-		prompt.text = "固态硬盘已放进背包"
+		prompt.text = "固态硬盘到手"
 	_sound()
 	_clock()
 
@@ -302,7 +350,7 @@ func _clock() -> void:
 	elif mode!=Mode.COVER:
 		seconds = ceilf(duration)
 	timer.text = "00:%02d   /   00:%02d" % [floori(seconds),ceili(duration)]
-	bar.size.x = roundf(SCREEN.size.x*clampf(seconds/maxf(duration,0.01),0,1))
+	bar.size.x = roundf((236.0 if enlarged else SCREEN.size.x)*clampf(seconds/maxf(duration,0.01),0,1))
 
 func _process(delta: float) -> void:
 	elapsed += delta

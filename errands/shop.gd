@@ -24,7 +24,7 @@ func setup(owner_node:Node) -> void:
 			preload("res://kitchen_art.gd").show_icon(key_btn,PRODUCTS[i][2],5,11,56)
 		UI.label(key_btn,Rect2(70,10,200,32),"%d   %s" % [i+1,PRODUCTS[i][0]],20)
 		tally.append(UI.label(key_btn,Rect2(70,44,207,29),"",17,UI.MINT))
-	message=UI.label(page,Rect2(35,385,613,55),"按 1 到 6 或点货架，每次买一件。",18,UI.PAPER,true)
+	message=UI.label(page,Rect2(35,385,613,55),"点货架或按 1 到 6 选货。电池按节卖。",18,UI.PAPER,true)
 	UI.button(page,Rect2(36,464,338,57),"帮忙理货    + ¥6",work)
 	UI.button(page,Rect2(394,464,242,57),"出门     Esc",hub.close,true)
 	clerk=Cast.new()
@@ -56,7 +56,7 @@ func refresh() -> void:
 func buy(i:int) -> void:
 	var item:Array=PRODUCTS[i]
 	if hub.cash<item[1]:
-		message.text="差钱？帮忙理一下货，给你六块。"
+		message.text="差点儿钱？帮我把那箱货摆了，给你六块。"
 		return
 	if i<4:
 		if hub.cells[i]>=9999: return
@@ -66,21 +66,21 @@ func buy(i:int) -> void:
 		hub.life.Goods.change(hub.life.stores.bag,item[2],1)
 	hub.cash-=item[1]
 	message.text="买了%s  ×1" % item[0]
-	if i==1 and hub.cells[1]>=2 and hub.asked: message.text="南孚五号凑齐两节了，回金叶林吧。"
+	if i==1 and hub.cells[1]>=2 and hub.asked: message.text="两节南孚五号，齐了。去井东边找唱歌的大爷。"
 	refresh()
 	hub.q.progress_changed.emit()
 	Settings.fx("item")
 
 func work() -> void:
 	if hub.cash>=6:
-		message.text="先把零钱花掉吧。没钱买电池再来找我。"
+		message.text="你这钱够买两节了。缺钱再来找我。"
 		return
 	hub.cash+=6
 	hub.life.needs.adjust(-3,-4,-1)
 	hub.life.clock.total+=15
 	hub.life.clock.advanced.emit(15.0,false)
 	hub.life.clock.refresh()
-	message.text="给货架补了十五分钟货，挣了六块。"
+	message.text="理了 15 分钟货。老板给了六块。"
 	hub.q.progress_changed.emit()
 	refresh()
 

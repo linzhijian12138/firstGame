@@ -119,18 +119,20 @@ func track(id: String) -> void:
 
 func clue_for(id: String) -> String:
 	if id == "psu" and $"../Errands".asked:
-		return "南孚五号，买两节。\n便利店在水井东北边。"
+		var count:int = $"../Errands".cells[1]
+		if count>=2: return "两节南孚五号都买好了。\n回井东边找唱歌的大爷。"
+		return ("还差一节南孚五号。" if count==1 else "大爷要两节南孚五号。")+"\n便利店在井的东北边。"
 	if id == "board" and $"../Errands".box_seen:
-		return "工位号倒过来就是箱号。\n公司器材架旁边那堆纸箱。"
+		return "器材架旁边那三个箱子。\n把 07 倒过来写就是箱号。"
 	if id == "ssd" and video_watched:
-		return "视频看完了，还差一个赞。\n去西边路牌旁找驴踢。"
+		return "驴踢还等着我点赞。\n回西边路牌找他。"
 	if id == "ram":
 		if clinic_step == BURIED:
-			return "从井边往诊所走，第二盏灯\n右边长红果子的草丛。"
+			return "井边往诊所走，数到第二盏灯。\n找右手边那丛红果子。"
 		if clinic_step > 0:
 			return "回红顶诊所找干医生，\n接着抬箱子去后山。"
 	if id=="gpu":
-		return "西边营地，玛茜的二手订单。\n工位标签　LY-07-426"
+		return "去西边营地，找玛茜对订单。\n显卡编号　LY-07-426"
 	return Inventory.CATALOG[id].clue
 
 
@@ -197,7 +199,7 @@ func restore_progress(saved_stage:Stage,side:int,tracking:=""):
 	return_side=side
 	tracked=tracking
 	giver.last_action="再见"
-	giver.lines=["上班第一天，别迟到了。"]
+	giver.lines=["先去流影传媒领工牌。"]
 	guide.lines=guide_lines
 	giver.get_node("Bubble").texture=CHAT_ICON
 	for id in pickups:

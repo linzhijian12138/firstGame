@@ -30,7 +30,7 @@ func start(source: Node, art: Sprite2D) -> void:
 	var shade := UI.fill(self,Rect2(0,0,1152,648),"100e27b3")
 	shade.mouse_filter = MOUSE_FILTER_STOP
 	panel = UI.panel(self,Rect2(183,76,786,496))
-	UI.label(panel,Rect2(30,14,320,56),"小灶台   /   今日菜单",26,UI.GOLD)
+	UI.label(panel,Rect2(30,14,320,56),"今天吃什么？",26,UI.GOLD)
 	UI.button(panel,Rect2(610,22,150,44),"关火   Esc",leave)
 	var i := 0
 	for id in MENU:
@@ -45,7 +45,7 @@ func start(source: Node, art: Sprite2D) -> void:
 			j += 1
 		UI.button(row,Rect2(582,14,136,46),"%d   开始" % (i+1) if enough(id) else "缺食材",choose.bind(id),enough(id))
 		i += 1
-	result = UI.label(panel,Rect2(18,418,750,50),"自动取用背包和冰箱食材   ·   井边和营地每天都有补给",18,UI.PAPER,true)
+	result = UI.label(panel,Rect2(18,418,750,50),"背包和冰箱里的食材都能用　·　做好才扣食材",18,UI.PAPER,true)
 
 func count(id: String) -> int:
 	return int(life.stores.bag.get(id,0))+int(life.stores.get("Fridge",{}).get(id,0))
@@ -69,10 +69,14 @@ func _input(event: InputEvent) -> void:
 
 func choose(id: String) -> void:
 	if not enough(id):
-		result.text = "缺食材。去井边拿米和牛奶，营地有蛋和番茄。"
+		var missing := PackedStringArray()
+		for item in MENU[id][0]:
+			if count(item) < MENU[id][0][item]:
+				missing.append(Goods.LIST[item][0])
+		result.text = "还缺" + "、".join(missing) + "。井边拿米、奶和葱，营地拿蛋、番茄和苹果。"
 		return
 	if life.stores.bag.get(id,0)>=9999:
-		result.text = "先腾点位置吧。"
+		result.text = "这道菜装满了，先吃掉一份。"
 		return
 	recipe = id
 	UI.clear(panel)
@@ -82,7 +86,7 @@ func choose(id: String) -> void:
 	lane = Control.new()
 	UI.attach(lane,panel,Rect2(68,74,650,260))
 	lane.draw.connect(_paint)
-	result = UI.label(panel,Rect2(40,340,706,42),"指针进入绿色区时按空格，或点击下方按钮",19,UI.MINT,true)
+	result = UI.label(panel,Rect2(40,340,706,42),"指针进绿格时，按空格或点下面的按钮",19,UI.MINT,true)
 	hit_button = UI.button(panel,Rect2(240,396,306,64),"",hit,true)
 	_caption()
 
@@ -123,14 +127,14 @@ func _paint() -> void:
 func hit() -> void:
 	if absf(cursor - targets[step])>0.13:
 		Settings.fx("ui",0.72)
-		result.text = "早了点？等它划回绿格再来一次。"
+		result.text = "没赶上。等指针回到绿格再按，食材还在。"
 		return
 	Settings.fx("ui",1.1+step*0.16)
 	step += 1
 	if step < 3:
 		tick = 0
 		cursor = 0
-		result.text = "正好！接下来，" + MENU[recipe][1][step] + "。"
+		result.text = "下一步　" + MENU[recipe][1][step]
 		_caption()
 		return
 	# 三次命中才结算，退出和失误都不会吞掉食材。
@@ -143,7 +147,7 @@ func hit() -> void:
 				Goods.change(life.stores.Fridge,id,take-needed)
 		Goods.change(life.stores.bag,recipe,1)
 		life.activity.emit("下厨")
-		life.say(Goods.LIST[recipe][0]+"做好了！按 I 打开生活背包。",3.0)
+		life.say(Goods.LIST[recipe][0]+"做好了。按 I 打开背包就能吃。",3.0)
 	leave()
 
 func leave() -> void:

@@ -16,9 +16,8 @@ var meal: Texture2D
 @export var last_action := "结束"
 ## 每一项是一页对话，按 E 依次阅读。
 @export_multiline var lines: Array[String] = [
-	"又去上班啊？我今天巡林。",
-	"顺着路牌往东走，池塘里有两条锦鲤。\n一条叫泡泡。你猜另一条叫什么？",
-	"也叫泡泡！这样我喊一声，两条都会游过来。\n走累了就去西边的松林吧，橙色帐篷旁有篝火。",
+	"你也去池边啊？顺着路牌往东走。",
+	"那俩锦鲤都叫泡泡。你喊一声，两条都回头。"
 ]
 
 @onready var sprite: AnimatedSprite2D = $AnimatedSprite2D

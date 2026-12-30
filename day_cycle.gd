@@ -110,7 +110,7 @@ func sleep() -> void:
 	total = wake
 	advanced.emit(duration, true)
 	refresh()
-	life.say("一觉睡到早上七点。今天周" + WEEK[day % 7] + "。", 3)
+	life.say("闹钟响了。周" + WEEK[day % 7] + "，早上七点。", 3)
 	life.changed.emit()
 
 func refresh() -> void:

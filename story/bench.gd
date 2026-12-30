@@ -5,15 +5,15 @@ const Inv=preload("res://inventory.gd")
 const Wire=preload("res://story/wires.gd")
 const BUILD=preload("res://computer_build.gd")
 const FAULTS={
-	"PWR":["没反应","电源风扇没动。\n检查后部开关、主板供电和前面板开关线。","wire"],
-	"CPU":["CPU　红灯","风扇在转，处理器没过自检。\n看看金三角、压杆和 CPU 供电。","cpu"],
-	"DRAM":["DRAM　黄灯","内存训练超时。\n这套板子的双条配置要求 A2 / B2，两边都要扣紧。","ram"],
-	"VGA":["VGA　白灯","独立显卡供电异常。\n检查显卡的 6+2 针线。","wire"],
-	"VIDEO":["显示器　无信号","听到一声短响，主机还在运行。\n这颗处理器没有核显。看看视频线接在哪儿。","wire"],
+	"PWR":["没反应","风扇没动。先看电源背后的开关。\n再查主板 24 针和机箱开关线。","wire"],
+	"CPU":["CPU　红灯","风扇转了，CPU 灯还亮着。\n查一下金三角的朝向、锁杆和 CPU 供电。","cpu"],
+	"DRAM":["DRAM　黄灯","没认出两条内存。\n这块板要插 A2 和 B2，每条都得压紧。","ram"],
+	"VGA":["VGA　白灯","显卡没通电。\n看看 6+2 针那根线接到哪儿了。","wire"],
+	"VIDEO":["显示器　无信号","主机响了一声，屏幕还黑着。\n这颗 CPU 没有核显。看看 HDMI 插在哪儿。","wire"],
 	"FAN":["CPU FAN ERROR","处理器风扇读数 0 RPM。\n检查主板上的风扇接口。","wire"],
 	"HEAT":["温度过高　已断电","48°C   →   83°C   →   99°C\n拆下散热器，检查底膜、硅脂和四角压力。","cooler"],
-	"BOOT":["BOOT　绿灯","M.2　未检测到设备。\n短板翘起来了，检查尾部固定螺丝。","ssd"],
-	"CASE":["验机未通过","主机已亮，交机检查没有通过。\n检查主板固定、机箱风扇与前置 USB。","board"]
+	"BOOT":["BOOT　绿灯","没找到 M.2 硬盘。\n硬盘尾巴翘起来了，检查固定螺丝。","ssd"],
+	"CASE":["还有几处没装好","主机亮了，先别合盖。\n再查主板螺丝、机箱风扇和前置 USB。","board"]
 }
 const COLORS=["81dbb1","61d3f1","ff9b71","e9c55d","e79ff0","a5afee","eee0c4","89c165"]
 var host
@@ -59,7 +59,7 @@ func icon(part:String,x,y,sz):
 	UI.attach(img,page,Rect2(x,y,sz,sz))
 func show_view(id:String,note:=""):
 	if mode=="wire" and b.power and id in ["board","cpu","ram","ssd","cooler"]:
-		show_view("wire","检修前请先关闭电源。")
+		show_view("wire","先把电源拨到 O，才能拆。")
 		return
 	mode=id
 	message=note
@@ -102,7 +102,7 @@ func hardware():
 	title(Rect2(662,135,362,68),Inv.CATALOG[part].name,27,UI.MINT)
 	match mode:
 		"cover":
-			help="先卸下侧板上的两颗手拧螺丝。\n接着把玻璃往外提。\n装配过程中随时可以退回背包。"
+			help="拧下左边两颗螺丝，再提起玻璃。\n中途按 Esc 退出，\n下次回来接着装。"
 			UI.fill(page,Rect2(147,139,278,314),"fbeed0")
 			UI.fill(page,Rect2(155,147,262,298),"42627b")
 			for i in 3:fan(368,206+84*i,34)
@@ -111,7 +111,7 @@ func hardware():
 			for i in 2:
 				var loose=bool(b.screws & (1<<i))
 				key(98,166+i*200,78,50,"已卸" if loose else "✚",change.bind("case",i),loose)
-			summary="玻璃侧面朝向你"
+			summary="玻璃侧板"
 		"board","cooler":
 			var board=mode=="board"
 			var bits=b.screws if board else b.bolts
@@ -120,15 +120,15 @@ func hardware():
 				var fixed=bool(bits & (1<<i))
 				key(74+(i%2)*334,133+int(i/2)*258,87,50,"已紧" if fixed else "＋ 拧紧",change.bind("screw",i),fixed)
 			if board:
-				help="铜柱已对齐。点四个角上螺丝。\n主板别晃，后面还得插卡。"
+				help="主板对准了。四角各拧一颗螺丝，\n免得插显卡时板子跟着晃。"
 				summary="主板固定　%d / 4"%bits4(bits)
 			else:
-				help="拆底膜，薄涂一次硅脂。涂多了可擦掉。\n装回风扇时对角交替拧紧，\n动底座要重新固定四角。"
+				help="撕掉底膜，挤点硅脂，再压匀。\n螺丝按对角拧。重新涂过硅脂，\n四颗螺丝也得重拧。"
 				key(565,360,203,48,"撕底膜" if b.film else "底膜已撕",change.bind("film",0),not b.film).disabled=not b.film
 				key(778,360,228,48,["挤一点硅脂","再压匀一点","再涂一层","擦掉重新涂"][b.paste],change.bind("paste",0),b.paste==2)
 				summary="硅脂　%s   /   固定　%d / 4"%[["无","偏少","均匀","太厚"][b.paste],bits4(bits)]
 		"cpu":
-			help="打开压杆，旋转芯片，让两个三角\n都在左上角，再压下锁杆。\n检修时散热器已临时取下。"
+			help="抬起锁杆，转动芯片。\n两个三角都在左上角时，\n再把锁杆压下去。"
 			UI.fill(page,Rect2(137,131,292,282),"cec192")
 			UI.fill(page,Rect2(152,146,262,252),"5c4e4a")
 			for j in 16:
@@ -140,7 +140,7 @@ func hardware():
 			key(281,425,207,48,"压下锁杆" if b.lever and not b.clamped else "抬起锁杆",change.bind("lever",0),b.clamped)
 			summary=("已锁紧" if b.clamped else "已打开" if b.lever else "未开锁")+"　 /　芯片标记在"+["左上","右上","右下","左下"][b.turn]
 		"ram":
-			help="两条内存，主板要求 A2 和 B2。\n点插槽装入或取出，再扣紧卡扣。\n自检时会检测两条内存的接触。"
+			help="双条内存插 A2 和 B2。\n插好后，两条都要点「压紧」。\n插错了点「取出」。"
 			for j in 4:
 				var inserted=bool(b.dimms&(1<<j))
 				var locked=bool(b.seated&(1<<j))
@@ -157,7 +157,7 @@ func hardware():
 			summary="固定到位" if b.tight else "尾端翘起"
 	title(Rect2(546,208,478,138),help,19)
 	title(Rect2(532,421,510,58),summary,20,UI.GOLD)
-	title(Rect2(30,519,719,54),message if message!="" else "可按 Esc 暂停装机，进度自动保留。" if mode=="cover" else "可以先装下一件，开机后再根据自检结果返工。",18,UI.MINT)
+	title(Rect2(30,519,719,54),message if message!="" else "按 Esc 退出，下次接着装。" if mode=="cover" else "拿不准就先装下一件，开机时看哪盏灯亮。",18,UI.MINT)
 	key(774,518,261,56,"提起侧板" if mode=="cover" else "返回接线" if b.complete() else "回到配件盘",next_stage,true)
 
 func bits4(mask):
@@ -211,7 +211,7 @@ func change(action:String,i:int):
 		"ssd":b.tight=true
 		"screw":
 			if mode=="board":b.screws|=bit
-			elif bits4(b.bolts)==1 and not (b.bolts & (1<<(3-i))):msg="先紧对角，这边等一下。"
+			elif bits4(b.bolts)==1 and not (b.bolts & (1<<(3-i))):msg="先拧斜对角那颗。"
 			else:b.bolts|=bit
 	touch()
 	show_view(mode,msg)
@@ -258,12 +258,12 @@ func book():
 	show_view("wire")
 func select_lead(i):
 	selected=-1 if selected==i else i
-	show_view("wire","已拿起 "+BUILD.LEADS[i]+"。请选择接口。" if selected>=0 else "")
+	show_view("wire","手里拿着 "+BUILD.LEADS[i]+"。点右边的接口。" if selected>=0 else "")
 func port(i):
 	if b.power:show_view("wire","先把电源拨到 O 再动线。");return
 	if selected<0:
 		if b.lead.has(i):b.attach(b.lead.find(i),-1)
-		else:show_view("wire","先选左侧线束。");return
+		else:show_view("wire","先在左边选一根线。");return
 	else:
 		b.attach(selected,i)
 		selected=-1
@@ -278,7 +278,7 @@ func reset_leads():
 	b.lead.fill(-1)
 	selected=-1
 	touch()
-	show_view("wire","已把线全部拔回左侧。")
+	show_view("wire","线全拔下来了。")
 
 func post():
 	b.attempts=mini(9999,b.attempts+1)
@@ -309,12 +309,12 @@ func system():
 	UI.fill(page,Rect2(64,102,952,372),"101d2c")
 	if mode=="system":
 		title(Rect2(121,120,839,78),"选择启动设备",28,UI.MINT)
-		key(229,226,622,67,"01　 M.2　2 TB    /    空白系统盘",show_view.bind("system","没有可启动的系统。试试公司发的安装 U 盘。"))
+		key(229,226,622,67,"01　 M.2　2 TB    /    空白系统盘",show_view.bind("system","这块盘是空的。先从公司的 U 盘启动。"))
 		key(229,315,622,67,"02　 USB　32 GB    /    流影 · 装机工具",show_view.bind("drive"))
 	elif mode=="drive":
 		title(Rect2(121,120,839,78),"选择系统的安装位置",28,UI.MINT)
 		key(229,226,622,67,"磁盘 0　　 2 TB    /    未分配空间",deploy)
-		key(229,315,622,67,"磁盘 1　 32 GB    /    安装介质",show_view.bind("drive","安装介质为只读，不能作为系统盘。"))
+		key(229,315,622,67,"磁盘 1　 32 GB    /    安装介质",show_view.bind("drive","这是安装 U 盘。系统得装进主机里的硬盘。"))
 	elif mode=="install":
 		terminal=title(Rect2(97,168,883,171),"复制文件中…",25,UI.MINT)
 	elif mode=="desktop":
@@ -345,7 +345,7 @@ func deploy():
 	var request=serial
 	booting=true
 	show_view("install")
-	for step in ["复制系统文件","初始化设备驱动","部署剪辑软件","正在重新启动"]:
+	for step in ["复制系统文件","初始化设备驱动","安装剪辑软件","正在重新启动"]:
 		for i in 5:
 			terminal.text=step+"\n\n"+"▰".repeat(i+1)+"▱".repeat(4-i)
 			await get_tree().create_timer(.13,true).timeout

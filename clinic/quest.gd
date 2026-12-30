@@ -8,23 +8,23 @@ const HUD = preload("res://clinic/hud.gd")
 
 enum Mode { CLOSED, ENTER, TALK, WAIT, REPLY, QUESTION, ASK, TRAIL, PAUSE, FINISH }
 const TALK := [
-	["干医生","卧槽"],
-	["干医生","吓死我了，你干嘛"],
-	["罐头","哎，你早上上班是不是在路边看见根内存条？"],
-	["干医生","嗯，好像是"],
+	["干医生","卧槽！"],
+	["干医生","你进来怎么没声的？"],
+	["罐头","我敲了半天门。哎，你早上是不是看见根内存条？"],
+	["干医生","啊，骑车上班那会儿。"],
 	["罐头","在哪儿啊？"],
-	["干医生","你一会儿有事没"],
-	["罐头","没啊。"],
-	["干医生","那正好，你帮我个忙呗"],
-	["罐头","帮你抬一下是吧？"],
+	["干医生","……你急着走吗？"],
+	["罐头","急啊，我还得回去上班。"],
+	["干医生","那正好，来搭把手。"],
+	["罐头","这箱子？抬哪儿去？"],
 	["干医生","你帮我把这人抬到后山埋了，我就告诉你在哪。"]
 ]
 const END := [
-	["罐头","……内存呢？"],
-	["干医生","哦哦"],
-	["干医生","我早上从井那头骑过来的。"],
-	["干医生","你从井边往诊所这儿走，数到第二盏路灯。"],
-	["干医生","右手边，就那丛结红果子的草里。"]
+	["干医生","累死了，下班下班。"],
+	["罐头","哎！内存条！"],
+	["干医生","哦对。你从井边往我诊所走。"],
+	["干医生","第二盏路灯，右手边那丛红果子底下。"],
+	["罐头","……我刚才还蹲那儿系鞋带呢。"]
 ]
 
 @onready var quest: CaseQuest = $"../CaseQuest"
@@ -59,10 +59,10 @@ func _enter() -> void:
 	if get_tree().paused or Travel.busy or Travel.indoors:
 		return
 	if quest.stage == CaseQuest.Stage.OFFER:
-		life.say("诊所还没开门。先去公司报到。",3)
+		life.say("还没开门。先去公司把工牌领了。",3)
 		return
 	if quest.stage != CaseQuest.Stage.SEARCH or "ram" in quest.inventory.items:
-		life.say("门上贴着张纸。  「下班了，明天再来」")
+		life.say("门上贴着张纸。  「下班了，牙疼明天再来」")
 		return
 	if quest.clinic_step == CaseQuest.BURIED:
 		life.say("从井边往这儿走，第二盏灯右边的红果丛。",4)
@@ -92,9 +92,9 @@ func _leave() -> void:
 	get_tree().paused = false
 	Settings.fx("door",0.91)
 	if quest.clinic_step == CaseQuest.BURIED:
-		life.say("找红果丛，靠近按 E 翻找。按 B 可以再看线索。",4)
+		life.say("井边往诊所走，第二盏灯右边。靠近红果丛按 E。",4)
 	elif quest.clinic_step>0:
-		life.say("回诊所就能从这段山路接着走。")
+		life.say("再进诊所，就从刚才那段路接着走。")
 
 func _input(event: InputEvent) -> void:
 	if not visible or not event is InputEventKey:

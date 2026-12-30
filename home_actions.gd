@@ -12,7 +12,17 @@ const GROUPS := {
 	"洗衣": ["Washer"], "烘干": ["Dryer"], "看书": ["Books"],
 	"采摘": ["Garden"], "喝茶": ["Terrace", "Coffee"], "用餐": ["Dining"]
 }
-const MESSAGES := {"如厕":"冲过水了。记得洗手。", "冲澡":"洗了个热水澡。", "泡澡":"泡得手指都起皱了。", "洗手":"洗干净了。", "烘干":"毛巾还热着呢。", "洗衣":"衣服洗好了。", "喝茶":"茶还烫，慢慢喝。", "看书":"看到哪一页了？先夹张书签。", "用餐":"开饭啦。", "采摘":"摘下一把新鲜小葱。"}
+const MESSAGES := {
+	"如厕":"冲了水。顺手洗个手。",
+	"冲澡":"水温刚好。",
+	"泡澡":"手指头都泡皱了。",
+	"洗手":"指甲缝里的灰总算洗掉了。",
+	"烘干":"毛巾还是烫的。",
+	"洗衣":"洗完了，兜里的小票也洗碎了。",
+	"喝茶":"嘶，烫。",
+	"看书":"这页怎么折了三个角？",
+	"用餐":"看看包里还有什么吃的。"
+}
 @onready var room := get_parent()
 @onready var player: CharacterBody2D = room.player
 @onready var life: Node = room.life
@@ -125,7 +135,7 @@ func begin(id: String) -> void:
 	else:
 		anchor = room.to_local(sprite.global_position)
 	if resting:
-		life.say("空格  电脑工作     ·     E  起身" if using == "GamingChair" and room.powered else "空格  睡觉     ·     E  起床" if kind == "躺下" else "E  起身     ·     方向键也能站起来", 86400)
+		life.say("空格  整理素材     ·     E  起身" if using == "GamingChair" and room.powered else "空格  睡觉     ·     E  起床" if kind == "躺下" else "E  起身     ·     方向键也能站起来", 86400)
 	else:
 		life.say(kind + "中     ·     Esc  取消", end_time)
 
@@ -138,7 +148,7 @@ func _input(event: InputEvent) -> void:
 			kind = "工作"
 			elapsed = 0
 			end_time = 2.0
-			life.say("正在整理文件……")
+			life.say("在给素材改文件名……")
 		elif kind == "躺下" and event.keycode == KEY_SPACE and not sleeping:
 			sleeping = true
 			end_time = elapsed + 1.65
@@ -164,7 +174,7 @@ func finish(completed: bool) -> void:
 	player.get_node("TalkRange").locked = false
 	life.remaining = 0
 	if completed:
-		life.say("早上好，睡得真香。" if sleeping else MESSAGES.get(kind, "休息好了。"))
+		if kind in MESSAGES: life.say(MESSAGES[kind])
 		if kind == "采摘":
 			life.needs.pick(using)
 		elif kind == "工作":
@@ -172,7 +182,7 @@ func finish(completed: bool) -> void:
 			life.clock.advanced.emit(45.0,false)
 			life.clock.refresh()
 			life.Goods.change(life.stores.bag,"milk",1)
-			life.say("整理了 45 分钟文件，领到一盒牛奶。")
+			life.say("整理了 45 分钟素材。加班餐就一盒牛奶。")
 		life.activity.emit("睡觉" if sleeping else kind)
 	sleeping = false
 	using = ""

@@ -40,7 +40,7 @@ func dialogue(who: String, line: String, options: Array, done: bool) -> void:
 func trail(route: Route) -> void:
 	UI.clear(self)
 	var status := UI.panel(self,Rect2(22,20,340,78))
-	UI.label(status,Rect2(20,9,305,35),"问个路     抬到后山的金圈里",19)
+	UI.label(status,Rect2(20,9,305,35),"问个路     把箱子抬到后山的金圈里",19)
 	UI.fill(status,Rect2(23,51,290,6),UI.INK)
 	flags.clear()
 	for i in 3:
@@ -67,19 +67,19 @@ func update_trail(route: Route) -> void:
 	digging.size.x = roundf(392*route.digging)
 	message.text = ""
 	if route.caught>0:
-		message.text = "被拍到了！  回到这段路的起点"
+		message.text = "被拍到了，重走这一段"
 	elif route.release_keys:
-		message.text = "松开方向键，准备好了再走"
+		message.text = "先松开方向键，再继续走"
 	elif route.at_goal():
-		message.text = "长按 E   把箱子埋了" if route.digging==0 else "再搭把手……"
+		message.text = "长按 E   把箱子埋了" if route.digging==0 else "按住别松手……"
 	elif route.position.x>755:
 		message.text = "往金圈里挪一点   ·   WASD 微调位置"
 	elif route.lit:
-		message.text = "快出光圈！  警戒条满了就得重来这一段"
+		message.text = "快出黄圈！警戒条满了得重走这段"
 	elif route.saved_flash>0:
-		message.text = "到了木桥   ·   从这里继续" if route.checkpoint==1 else "还有最后一段路了"
+		message.text = "过了木桥，进度已保存" if route.checkpoint==1 else "前面就是后山了"
 	elif route.time<6 or route.position.x<114:
-		message.text = "WASD 抬箱子往右走    ·    避开黄光    ·    经过小旗就能从那里接着走"
+		message.text = "WASD 往右走　·　躲开黄光　·　小旗处自动保存"
 	banner.visible = not message.text.is_empty()
 
 func pause_trail() -> void:
@@ -87,6 +87,6 @@ func pause_trail() -> void:
 	UI.fill(self,Rect2(0,0,1152,648),"110e28b2")
 	var panel := UI.panel(self,Rect2(310,212,532,225))
 	UI.label(panel,Rect2(16,17,500,52),"歇会儿",27,UI.GOLD,true)
-	UI.label(panel,Rect2(16,72,500,49),"回村后再去诊所，能从这一段接着走。",19,UI.PAPER,true)
+	UI.label(panel,Rect2(16,72,500,49),"下次进诊所，从这段路接着走。",19,UI.PAPER,true)
 	UI.button(panel,Rect2(40,141,218,55),"1    接着走",chosen.emit.bind(0),true)
 	UI.button(panel,Rect2(273,141,218,55),"2    先回村",chosen.emit.bind(1))

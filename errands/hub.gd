@@ -183,31 +183,38 @@ func _process(dt:float) -> void:
 	if mic_delay>=0 and not talk.box.visible and not talk.locked:
 		mic_delay-=dt
 		if mic_delay<0 and not house.room and not job.inside and hero.global_position.distance_to(places.psu.global_position)<200:
-			say([["大爷","喂！"],["罐头","咋了？"],["大爷","没喊你，试麦呢。喂喂喂。"]])
+			say([["大爷","喂！"],["罐头","咋了？"],["大爷","没叫你，试麦呢。喂，喂。"]])
 
 func visit(id:String) -> void:
 	if get_tree().paused: return
 	if id=="shop":
 		show_shop()
 	elif q.stage==q.Stage.OFFER:
-		var greeting={"cpu":"你今天不上班？","gpu":"都几点了，你还在这儿晃。","psu":"小伙子，站边上点儿，我看不见词了。"}
+		var greeting={"cpu":"昨天撤的啥","gpu":"你们公司几点打卡来着？","psu":"小伙子，往边上让让，挡着歌词了。"}
 		say([[Cast.NAMES[faces[id].who],greeting[id]]])
 	elif id=="gpu":
 		if missing(id):
-			say([["罐头","你这显卡哪来的？"],["玛茜","昨晚刚收的。咋了？"],["罐头","背面是不是贴了个 07？"],["玛茜","你咋知道？"],["罐头","我公司前天丢的。"],["玛茜","那我花的两千八谁给我？"],["罐头","你把订单翻出来，我拍了卡号。对得上就能退。"]],evidence.bind("gpu"))
-		else:say([["玛茜","早知道是你的我就不撕膜了。"]])
+			say([
+				["罐头","你新买的显卡背面，是不是贴了个 07？"],
+				["玛茜","你咋知道？我刚撕下来。"],
+				["罐头","……我公司前天丢的。"],
+				["玛茜","扯吧。卖家说他考上研了，没空打游戏。"],
+				["罐头","订单翻出来看看呗，我拍了编号。"],
+				["玛茜","你等会儿，我昨晚问了三家，得翻一下。"]
+			],evidence.bind("gpu"))
+		else:say([["玛茜","那人又上了一张。"],["罐头","又考上了？"],["玛茜","这回要结婚。"]])
 	elif id=="cpu":
 		if history.is_empty():
 			say([
-				["罐头","路边那块 U 让你捡了？"],
-				["龙师傅","嗯，兜里呢。"],
-				["罐头","我公司的。开个价？"],
-				["龙师傅","你上回群里撤的那几张，私发我一张。"]
+				["罐头","哎，你捡了块 U？"],
+				["龙师傅","嗯"],
+				["罐头","我工位上丢的。还我呗？"],
+				["龙师傅","昨晚群里撤的图，挑张好的私发我"]
 			],open_phone)
 		else:
 			open_phone()
 	elif not missing("psu"):
-		say([["大爷","站远点，别挡着我看词儿。"]])
+		say([["大爷","小伙子，刚那页飘哪儿去了？"]])
 	elif not asked:
 		asked=true
 		q.tracked="psu"
@@ -217,11 +224,11 @@ func visit(id:String) -> void:
 	elif cells[1]>=2:
 		cells[1]-=2
 		q._collect("psu")
-		say([["大爷","行，拿去吧。"],["罐头","大爷，您歌本飞了。"]],func(): mic_delay=2.4; close())
+		say([["大爷","拿走吧。哎，先帮我按住……"],["罐头","大爷，您歌本飞了。"]],func(): mic_delay=2.4; close())
 	elif cells[1]==1: say([["大爷","一节？我搁里头再塞根手指头啊？"]])
 	elif cells[2]>0: say([["大爷","我让你买几号的？"],["罐头","五号。"],["大爷","那你看看你买的几号。"]])
-	elif cells[0]+cells[3]>0: say([["大爷","南孚的啊。我特意又喊了你一句。"]])
-	else: say([["大爷","井往东北走，便利店。南孚五号，两节。"]])
+	elif cells[0]+cells[3]>0: say([["大爷","我要南孚的。你走出去老远我还喊了一嗓子呢。"]])
+	else: say([["大爷","从井那儿往右上走就有家便利店。南孚五号啊，两节。"]])
 
 func start(mode:String) -> void:
 	UI.clear(panel)
@@ -323,7 +330,7 @@ func chapter(n:int):
 	var b=UI.panel(panel,Rect2(213,159,726,330),"19374b")
 	UI.label(b,Rect2(25,19,676,50),"罐头历险记　 /　 "+("第一章" if n==1 else "第二章"),19,UI.MINT,true)
 	UI.label(b,Rect2(30,69,666,76),"良心企业" if n==1 else "点　亮",43,UI.GOLD,true)
-	var tip="先去锦鲤池边看看。按 B 选配件追踪。\n按住 M 看地图，走近按 E。" if n==1 else "齐了。回公司，去 07 号工位按 E。\n装机前先把玻璃侧板卸下来。"
+	var tip="先去锦鲤池找那台白机箱。\nB 查线索　·　按住 M 看地图　·　E 互动" if n==1 else "八件都在包里了。回公司，去 07 号工位按 E。\n先把机箱的玻璃侧板卸下来。"
 	UI.label(b,Rect2(22,152,682,76),tip,20,UI.PAPER,true)
 	UI.button(b,Rect2(245,246,236,55),"继续     E",close,true)
 
@@ -375,21 +382,21 @@ func evidence(id):
 	var b=UI.panel(panel,Rect2(152,129,848,384),"17374b")
 	var gpu=id=="gpu"
 	UI.label(b,Rect2(28,22,791,54),"同城二手　/　核对成交订单" if gpu else "器材区　/　翻找返修件",25,UI.GOLD,true)
-	UI.label(b,Rect2(22,82,805,60),"工位资产贴写着 LY-07-426。哪张卡是公司丢的？" if gpu else "返修单上写着，箱号是工位号倒过来。",20,UI.PAPER,true)
+	UI.label(b,Rect2(22,82,805,60),"工位上记的是 LY-07-426。哪笔订单对得上？" if gpu else "07 号工位。单子上说，箱号得把这俩数倒过来。",20,UI.PAPER,true)
 	for i in 3:
 		var text=["LY-70-426","LY-07-462","LY-07-426"][i] if gpu else ["07","70","17"][i]+"  号箱"
 		var key=UI.button(b,Rect2(37+i*263,164,245,102)," %d    %s"%[i+1,text],answer.bind(i))
 		key.add_theme_font_size_override("font_size",20)
-	UI.label(b,Rect2(15,298,818,40),"点击凭据或按 1 / 2 / 3   ·   Esc 返回",18,UI.MINT,true)
+	UI.label(b,Rect2(15,298,818,40),"点击选择或按 1 / 2 / 3   ·   Esc 返回",18,UI.MINT,true)
 
 func answer(i:int):
 	if (trial=="gpu" and i!=2) or (trial=="board" and i!=1):
-		say([["玛茜","你再瞅瞅，差俩数呢。"] if trial=="gpu" else ["罐头","又是一箱转接头。"]],evidence.bind(trial))
+		say([["玛茜","你把俩数看反了吧？"] if trial=="gpu" else ["罐头","又是一箱转接头。"]],evidence.bind(trial))
 		return
 	if not missing(trial):close();return
 	q._collect(trial)
-	if trial=="board":say([["罐头","在这呢。上头还压了俩鼠标。"]])
-	else:say([["玛茜","哎，秒退。"],["罐头","那我拔了啊。"],["玛茜","你倒是先关机啊！"]])
+	if trial=="board":say([["罐头","找着了。谁把俩鼠标压上头了？"]])
+	else:say([["玛茜","我刚发了句「这卡报过案」，钱就退回来了。"],["罐头","那我拔了啊。"],["玛茜","先关机啊！"]])
 
 func _input(event:InputEvent):
 	if screen=="ending":

@@ -119,14 +119,14 @@ func help() -> void:
 	UI.label(card,Rect2(35,21,472,58),"罐头历险记　/　操作",27,UI.GOLD)
 	UI.button(card,Rect2(592,27,145,47),"返回   F1",help)
 	var tips := [
-		["WASD  /  方向键","走动，滚动鼠标滚轮拉远或拉近。"],
-		["E  互动","进公司先找前台，用 E 交谈。Tab 切换目标。"],
-		["B  任务背包","选配件按 E 追踪。回剪辑工位装机。"],
-		["I  生活物品","点击食物进食。井边和营地的菜篮每天都有补给。"],
-		["按住 J  找人","看村民去向。交谈可以接小委托、送东西。"],
-		["按住 M  地图","查看镇上地标、公司工位和自家户型。"],
-		["空格  操作","躺下后睡到七点。做饭时等指针到绿格再按。"],
-		["Esc  存档","自动保存。暂停后能调音量、改窗口、回主菜单。"]
+		["WASD  /  方向键","走路。鼠标滚轮调远近。"],
+		["E  互动","走近按 E。旁边有好几样东西时，按 Tab 切换。"],
+		["B  任务背包","选中配件，按 E 追踪。找齐后回 07 号工位。"],
+		["I  生活物品","点一下就能吃。井边和营地的菜篮每天都能拿。"],
+		["按住 J  找人","看看阿橘和小栗在哪儿，今天要给谁带什么。"],
+		["按住 M  地图","看镇上的路、家里的房间和公司的工位。"],
+		["空格  操作","在床上按空格睡到早上七点。做饭时瞄准绿格。"],
+		["Esc  存档","游戏会自动存档。按 Esc 暂停、改设置或回主菜单。"]
 	]
 	for i in tips.size():
 		UI.label(card,Rect2(38,87+49*i,184,44),tips[i][0],18,UI.MINT)
@@ -180,7 +180,7 @@ func _draw_storage() -> void:
 	UI.fill(view, Rect2(0, 0, 1152, 648), "19152ac5")
 	var cold := storage == "Fridge"
 	var page := UI.panel(view, Rect2(142, 65, 868, 518))
-	UI.label(page, Rect2(36, 14, 660, 48), ("冰箱   /   食品冷藏" if cold else "收纳柜   /   " + str(get_parent().get_node("House").room.actions.zone(storage))), 25, UI.GOLD)
+	UI.label(page, Rect2(36, 14, 660, 48), ("冰箱" if cold else "收纳柜   /   " + str(get_parent().get_node("House").room.actions.zone(storage))), 25, UI.GOLD)
 	UI.button(page, Rect2(718, 18, 125, 42), "关闭   E", close)
 	for side in 2:
 		var x := 28 + side * 416
@@ -198,7 +198,7 @@ func _draw_storage() -> void:
 			n += 1
 		if n == 0:
 			UI.label(page, Rect2(x, 182, 396, 80), "空空的", 20, "82b29f", true)
-	UI.label(page, Rect2(28, 453, 806, 40), "点击移动一件    ·    按住 Shift 移动整叠    ·    " + ("冰箱只收食物和食材" if cold else "电脑配件单独保管"), 17, UI.PAPER, true)
+	UI.label(page, Rect2(28, 453, 806, 40), "点一下移一件    ·    Shift 加点击移整叠    ·    " + ("冰箱只收食物和食材" if cold else "电脑配件单独保管"), 17, UI.PAPER, true)
 
 func transfer(id: String, side: int) -> void:
 	var src: Dictionary = stores.bag if side == 0 else stores[storage]
@@ -207,7 +207,7 @@ func transfer(id: String, side: int) -> void:
 		return
 	if storage == "Fridge" and side == 0 and Goods.LIST[id][1] in ["用品", "礼物"]:
 		var hint: Label = view.get_child(1).get_child(-1)
-		hint.text = "冰箱里只放吃的，试试卧室的柜子吧。"
+		hint.text = "这东西放卧室的柜子里，冰箱留给吃的。"
 		return
 	var count := int(src[id]) if Input.is_key_pressed(KEY_SHIFT) else 1
 	count = mini(count, 9999 - int(dst.get(id, 0)))
@@ -226,7 +226,7 @@ func open_bag() -> void:
 	view.show()
 	_draw_bag()
 
-func _draw_bag(message := "井边有米和牛奶，西边营地有蛋和番茄。每天都能领。") -> void:
+func _draw_bag(message := "井边拿米、牛奶和葱。西边营地有鸡蛋、番茄和苹果。") -> void:
 	UI.clear(view)
 	UI.fill(view, Rect2(0,0,1152,648),"16162bcc")
 	var page := UI.panel(view, Rect2(114,59,924,530))
@@ -255,18 +255,27 @@ func consume(id: String) -> void:
 	if not stores.bag.has(id):
 		return
 	var info: Array = Goods.LIST[id]
-	var msg := "这份食材可以拿去厨房。"
+	var msg := "去厨房开火，背包和冰箱里的食材都能用。"
 	if info[2] > 0:
 		needs.adjust(info[2], info[3], 0)
 		Goods.change(stores.bag,id,-1)
-		msg = "吃了%s。肚子舒服多了。" % info[0]
+		# 固体和饮料各用自己的吃法，数值依旧由物品表控制。
+		msg = {
+			"apple":"这苹果有点酸。",
+			"tomato":"咬了一口番茄。工牌上也溅了一点。",
+			"milk":"一口气把牛奶喝完了。",
+			"fried":"锅底那点焦脆的最好吃。",
+			"soup":"汤喝完了，碗底还剩一块番茄。",
+			"porridge":"这碗粥刚好凉到能入口。",
+			"juice":"杯底还剩点儿苹果碎。"
+		}.get(id,info[0]+"吃完了。")
 	elif id == "towel":
 		needs.adjust(0,0,8)
 		Goods.change(stores.bag,id,-1)
-		msg = "用毛巾擦了擦汗。"
+		msg = "擦了把汗。"
 	elif id == "flower":
-		msg = "一朵带着露水的小雏菊。"
+		msg = "小栗捡了个玻璃瓶，正缺一朵花。"
 	elif id == "soap":
-		msg = "带着香皂去洗手台，洗得更干净。"
+		msg = "去洗手台洗手时会用掉一块。"
 	changed.emit()
 	_draw_bag(msg)

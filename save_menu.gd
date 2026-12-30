@@ -117,10 +117,10 @@ func _on_right_pressed() -> void:
 	settings_key.hide()
 	home_key.hide()
 	page.get_node("Title").text = "重置存档？"
-	page.get_node("Status").text = "重置前会备份旧存档"
+	page.get_node("Status").text = "当前进度会先备份"
 	page.get_node("Icon").texture = WARNING_ICON
 	page.get_node("Quest").text = "回到入职前夜"
-	page.get_node("Detail").text = "背包、位置和任务进度都会重置。"
+	page.get_node("Detail").text = "背包会清空，任务也要从头做。"
 	_set_button(left_button, "确认重置", Style.RED)
 	_set_button(right_button, "取消", Style.GREEN)
 	right_button.grab_focus()

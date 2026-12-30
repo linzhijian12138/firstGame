@@ -227,7 +227,7 @@ func _drop() -> void:
 	var missing := board.build.missing_support(id)
 	var success := board.build.install(id, slot) if practice else quest.install_part(id, slot)
 	if not success:
-		var reason := "位置不对，再试试。"
+		var reason := "没对上槽位。"
 		if missing != "":
 			reason = "先装上" + Inventory.CATALOG[missing].name + "。"
 		_return_piece(reason, TIPS[id])
@@ -237,10 +237,10 @@ func _drop() -> void:
 	if id in ["board","cpu","cooler","ssd","ram"]:service.show_view(id)
 	elif board.build.complete():service.show_view("wire")
 	if board.build.complete():
-		_feedback("装好啦，去接电源和前面板。", "")
+		_feedback("七件都装上了，接下来接线。", "")
 	else:
 		focus = _next_part()
-		_feedback(Inventory.CATALOG[id].name + "已装好", "还差 %d 件。可以接着装%s。" % [7 - board.build.installed.size(), Inventory.CATALOG[Build.PARTS[focus]].name])
+		_feedback(Inventory.CATALOG[id].name + "已装好", "还差 %d 件。下一件建议装%s。" % [7 - board.build.installed.size(), Inventory.CATALOG[Build.PARTS[focus]].name])
 
 
 func _return_piece(reason: String, tip: String) -> void:
@@ -282,15 +282,15 @@ func _toggle_hint() -> void:
 
 func _describe() -> void:
 	if focus == 7:
-		_feedback("安装提示", "按 H 查看一个可用的安装位。")
+		_feedback("安装提示", "按 H 在机箱里标出位置。")
 		return
 	var id: String = Build.PARTS[focus]
 	var name_text: String = Inventory.CATALOG[id].name
 	var missing := board.build.missing_support(id)
 	if id in board.build.installed:
-		_feedback(name_text + "已装好", "从配件盘再选一件吧。")
+		_feedback(name_text + "已装好", "再从右边挑一件。")
 	elif missing != "":
-		_feedback(name_text, "先装好" + Inventory.CATALOG[missing].name + "，再来装这件。")
+		_feedback(name_text, "先装好" + Inventory.CATALOG[missing].name + "，才有地方装这件。")
 	else:
 		_feedback(name_text, TIPS[id])
 
@@ -325,7 +325,7 @@ func _draw() -> void:
 	_text("%d / 7" % count, Rect2(239, 6, 30, 20), 23, Color("ffe08c"))
 	_text("Esc", Rect2(315, 8, 33, 14), 21, Color("502b2b"))
 	_text("配件盘", Rect2(202, 33, 44, 14), 24, Color("4a2d31"), HORIZONTAL_ALIGNMENT_LEFT)
-	var instruction := "拖进机箱，松手安装" if not board.build.complete() else "七件配件安装完毕"
+	var instruction := "拖进机箱，松手安装" if not board.build.complete() else "七件都装好了"
 	_text(instruction, Rect2(240, 33, 109, 14), 19, Color("835332"), HORIZONTAL_ALIGNMENT_RIGHT)
 	for i in 8:
 		_draw_tile(i)

@@ -286,18 +286,28 @@ func use(id):
 		"out":travel(false)
 		"hr":
 			if shift<2:hub.say(SIGN_IN,hub.badge)
-			elif shift==2:hub.say([["小乔","右手边，靠窗那个。东西放过去吧。"]])
+			elif shift==2:hub.say([["小乔","右边靠窗，七号。你包先放那儿。"]])
 			elif q.stage==q.Stage.DONE:hub.say([["小乔","能用了？那我把采购申请撤了啊。"]])
-			else:hub.say([["小乔","对了，主板昨天刚修好寄回来。单子在器材架上。"],["小乔","显卡好像挂二手了。你拍一下桌上那个号，我去联系平台。"]])
+			else:
+				var tips := []
+				if hub.missing("board"):
+					tips.append(["小乔","主板昨儿才修好寄回来。你翻翻器材架上的单子。"])
+				if hub.missing("gpu"):
+					tips.append(["小乔","显卡我在二手平台刷到了。桌上有编号，你去对一下，我找客服。"])
+				if tips.is_empty():
+					tips.append(["小乔","主管刚问你去哪儿了。"])
+					tips.append(["罐头","领电脑啊。"])
+					tips.append(["小乔","我也这么说的。他问怎么还没领完。"])
+				hub.say(tips)
 		"file":
-			if q.stage!=q.Stage.SEARCH:hub.say([["罐头","一摞设备维修单。"]])
+			if q.stage!=q.Stage.SEARCH or not hub.missing("board"):hub.say([["罐头","这一摞全是修鼠标的？"]])
 			else:
 				hub.box_seen=true
 				q.progress_changed.emit()
-				hub.say([["器材登记","剪辑 07　/　主板返修，昨天已签收。\n退件放在旁边的纸箱，箱号是工位号倒过来。"],["罐头","哦，偷的时候还没寄回来。"]])
+				hub.say([["器材登记","剪辑部 07 号主板，昨天签收。\n放在架子旁。箱号照老规矩，工位号倒着写。"],["罐头","合着这块板子是送修才没丢。"]])
 		"box":
-			if not hub.missing("board"):hub.say([["罐头","这鼠标线怎么还打了个死结。"]])
-			elif not hub.box_seen:hub.say([["罐头","没写名字啊。左边架子上那张是快递单吧？"]])
+			if not hub.missing("board"):hub.say([["罐头","这俩鼠标线谁给编了个辫子？"]])
+			elif not hub.box_seen:hub.say([["罐头","仨箱子都没写名。左边架子上有张单子，先看看。"]])
 			else:hub.evidence("board")
 		"desk":
 			if shift<2:hub.say([["小乔","哎，先过来拿工牌！"]])
@@ -307,7 +317,7 @@ func use(id):
 			else:
 				receipt=true
 				q.progress_changed.emit()
-				hub.say([["资产标签","07 号工位　/　显卡 LY-07-426\n拍下编号了，按 B 随时能查。"],["罐头","这根线我倒是能给他剪一截。"]])
+				hub.say([["资产标签","07 号工位　/　显卡 LY-07-426\n编号拍下来了。按 B 翻看。"],["罐头","这儿倒是有根网线。剪这个他要吗？"]])
 
 
 func _home():

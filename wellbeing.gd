@@ -79,7 +79,7 @@ func apply(action: String) -> void:
 			if life.stores.bag.has("soap"):
 				life.Goods.change(life.stores.bag,"soap",-1)
 				adjust(0,0,42)
-				life.say("用了香皂，手上还有柠檬味。")
+				life.say("这块肥皂是柠檬味的。")
 			else:
 				adjust(0,0,18)
 		"如厕": adjust(0,5,-4)
@@ -94,7 +94,7 @@ func apply(action: String) -> void:
 
 func pick(id: String) -> void:
 	if harvested.get(id,-1) == life.clock.day:
-		life.say("今天已经拿过了，明早再来吧。")
+		life.say("今天这份拿过了，明天再来。")
 		return
 	harvested[id] = life.clock.day
 	var items: Dictionary = {PRODUCE[id]:2}

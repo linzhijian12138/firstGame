@@ -19,7 +19,15 @@ const PLAN := [
 ]
 const WHERE := {"吃饭":"蓝顶屋 · 餐厅","起居室":"蓝顶屋 · 客厅","电脑":"蓝顶屋 · 主卧","睡觉":"蓝顶屋 · 主卧","巡林":"村口东边","水井":"南边的水井","河边":"锦鲤池边","路口":"蓝顶屋前","营地":"西边的篝火旁","帐篷":"西边的帐篷","蜂箱":"北边的蜂箱","松林":"松林路口"}
 const FAVORS := [["soup","fried","juice"],["apple","flower","porridge"]]
-const ASKS := {"soup":"冰箱还有俩番茄吧？我想喝碗番茄蛋汤。","fried":"我闻见葱花味了。多炒一碗蛋炒饭呗？","juice":"今天想喝苹果奶昔，别放冰，牙疼。","apple":"我这一路光闻见苹果香了。能分我一个吗？","flower":"我捡了个小瓶子，想插朵雏菊。你家阳台有吗？","porridge":"今早赶着出门，锅都没刷。有牛奶粥吗？"}
+# 同一件差事从开口、催问到送完都有后文，不把六种物品硬塞进同一句对白。
+const FAVOR_LINES := {
+	"soup":["我煮了一锅饭，忘了做菜。\n帮我煮碗番茄蛋汤呗，我泡饭吃。","番茄蛋汤有了没？饭都焖出锅巴了。","还真有汤啊。来，牛奶给你。","锅里还有锅巴，你吃不吃？"],
+	"fried":["冰箱里昨儿那碗饭别扔啊。\n给我炒个葱花蛋炒饭呗。","蛋炒饭里给我多搁点葱。","闻着就知道是你炒的。牛奶，接着。","下次还用隔夜饭炒，粒粒都能分开。"],
+	"juice":["想喝苹果奶昔。你会打吧？\n上回我没盖盖子，擦了半天墙。","苹果奶昔，别加冰啊，我牙疼。","这杯归我。喏，还你一盒牛奶。","上回溅到天花板那块我还没擦掉。"],
+	"apple":["兜里有苹果没？\n我那个刚滚下坡了。","还惦记着你那苹果呢。","拿盒牛奶跟你换。这个我可揣好了。","刚才下坡，找着我那个苹果了。"],
+	"flower":["捡了个小玻璃瓶，正好当花瓶。\n你家阳台的雏菊能剪一朵给我吗？","一朵雏菊就够了，瓶口就这么点儿。","哎，正好插得下。牛奶你拿着。","那朵雏菊我搁帐篷门口了。"],
+	"porridge":["早上烤的面包硬得能钉钉子。\n有牛奶粥没？我想泡着吃。","面包还在兜里呢，就等你那碗牛奶粥了。","总算咬得动了。给，你的牛奶。","那半块面包泡粥里，全吃完了。"]
+}
 const BLANK := {"bond":0,"chat":-1,"favor":-1,"done":-1}
 var friends := [BLANK.duplicate(),BLANK.duplicate()]
 var people: Array = []
@@ -235,30 +243,46 @@ func _prepare(i: int) -> void:
 		if quest.stage == quest.Stage.OFFER:
 			words.append("你去流影啊？往右上那条路走。\n楼顶有块场记板。")
 		elif quest.stage == quest.Stage.SEARCH:
-			words.append("海景房就给你配了根线啊？\n昨晚那条我截了，撤回也没用。")
+			words.append("你昨晚那句“真给我配了个海景房”，\n我截了啊。")
 		elif quest.stage == quest.Stage.READY:
-			words.append("你拿去公司装啊，我还得用这桌吃饭呢。")
+			words.append("都找回来了？拿公司装去啊。\n上回你占着饭桌，我端着碗站着吃的。")
 		else:
-			words.append({"电脑":"嘘……就差最后一关。\n这次我真记得存档了。","起居室":"遥控器呢？……哦，我坐着了。","睡觉":"……几点了？有事明早说行不行。","吃饭":"给你留了把椅子。汤还热着呢。","河边":"左边这条锦鲤，是不是比昨天胖了？","水井":"打桶水歇会儿。真重，快赶上那台主机了。"}.get(goal, "早啊。昨晚光顾着看风扇转了。" if life.clock.minute<720 else "刚去池边绕了一圈，鞋都湿了。"))
+			words.append({
+				"电脑":"别拔插头啊，导出到百分之九十九了。\n从你出门就九十九了。",
+				"起居室":"找遥控器呢？我刚才还……哦，坐着了。",
+				"睡觉":"你把手机亮度调低点儿……",
+				"吃饭":"筷子自己拿。你那份我拿碗扣着呢。",
+				"河边":"就这条胖的。刚把另外那条的也吃了。",
+				"水井":"帮我拎一下。我袖子掉水里了。"
+			}.get(goal,"你今天还得自己带电脑去上班吗？" if life.clock.minute<720 else "楼下那快递是不是你的？写的罐老师。"))
 	else:
-		if quest.stage == quest.Stage.SEARCH and "gpu" not in quest.inventory.items:
-			words.append("显卡？去西边营地找玛茜，他刚把卡插上。")
-		words.append({"蜂箱":"别往前凑，我上回鼻尖挨了一下。","河边":"这俩都叫泡泡！省得我喊两声。","营地":"刚烤的苹果。烫，先放会儿。","帐篷":"呼……帮我把帐篷拉链带上。","松林":"闻见没？下过雨，松针都是香的。"}.get(goal, "早。第一天上班，记得打卡。" if life.clock.minute < 720 else "换班啦，待会儿去营地吃饭。"))
+		if goal!="帐篷" and quest.stage==quest.Stage.SEARCH and "gpu" not in quest.inventory.items:
+			words.append("去西边营地问玛茜。他昨晚装显卡，\n借了我把螺丝刀，还没还。")
+		words.append({
+			"蜂箱":"往后退点。上次我在这儿弯腰系鞋带，\n起来的时候一只眼都睁不开。",
+			"河边":"这俩都叫泡泡。你喊一声试试，\n两条都回头。",
+			"营地":"那苹果先别碰。我刚把它从火里扒出来。",
+			"帐篷":"拉链帮我拉上……蚊子进来了。",
+			"松林":"你头发上有根松针。左边。\n哎，你的左边。"
+		}.get(goal,"早啊。你从东边走，路好走点。" if life.clock.minute<720 else "我再转一圈就回营地，饭在火上热着呢。"))
 	if goal not in ["睡觉","帐篷"] and (i==1 or quest.stage==quest.Stage.DONE):
 		var day: int = life.clock.day
 		var id := want(i)
+		# 当天再来送东西，直接接着上回的话说。
+		if friends[i].favor == day:
+			words.clear()
 		if friends[i].done == day:
-			words.append("谢啦。明儿见！" if friends[i].bond<15 else "老地方见，明天我给你留一份。")
+			words.append(FAVOR_LINES[id][3])
 		elif friends[i].favor != day:
-			words.append(ASKS[id])
-			npc.last_action = "我去找"
+			words.append(FAVOR_LINES[id][0])
+			npc.last_action = "我去拿"
 			task = "accept"
 		elif life.stores.bag.has(id):
-			words.append("给我的？那我可收下啦。\n带的这瓶牛奶给你。")
-			npc.last_action = "给一份"
+			words.append(FAVOR_LINES[id][2])
+			npc.last_action = "递过去"
 			task = "give"
 		else:
-			words.append("不着急，今天带份"+Goods.LIST[id][0]+"过来就好。")
+			words.append(FAVOR_LINES[id][1])
 	npc.lines = words
 
 func _complete(i: int) -> void:
@@ -271,7 +295,7 @@ func _complete(i: int) -> void:
 		task = ""
 	if task == "accept":
 		f.favor = day
-		life.say("今天带一份"+Goods.LIST[want(i)][0]+"来。按住 J 看朋友在哪。",3)
+		life.say("今天给%s带%s　·　按住 J 找人" % [people[i].speaker_name.get_slice(" · ",1),Goods.LIST[want(i)][0]],3)
 	if task == "give" and f.favor==day and f.done!=day and life.stores.bag.has(want(i)):
 		f.done = day
 		f.bond = mini(100,f.bond+5)
@@ -285,7 +309,7 @@ func show_friends() -> void:
 	info.show()
 	page.queue_free()
 	page = UI.panel(info,Rect2(313,112,526,397))
-	UI.label(page,Rect2(30,16,469,54),"村里的人    /    今天周"+life.clock.WEEK[life.clock.day%7],25,UI.GOLD)
+	UI.label(page,Rect2(30,16,469,54),"街坊    /    周"+life.clock.WEEK[life.clock.day%7],25,UI.GOLD)
 	for i in 2:
 		var npc = people[i]
 		var f: Dictionary = friends[i]
@@ -296,12 +320,12 @@ func show_friends() -> void:
 		UI.attach(face,row,Rect2(16,14,96,96))
 		UI.label(row,Rect2(128,6,345,37),"%s     好感 %d" % [npc.speaker_name,f.bond],19,UI.GOLD)
 		UI.label(row,Rect2(128,42,345,34),("" if agenda[i].arrived else "正走向 ") + WHERE[destination(i)],18)
-		var line := "聊聊天吧。"
+		var line := "今天还没碰上" if f.chat!=life.clock.day else "今天聊过了"
 		if i == 0 and quest.stage != quest.Stage.DONE:
 			line = "罐头的工位  ·  "+quest.objective.text
 		elif f.done==life.clock.day:
-			line = "今天的忙已经帮过了。"
+			line = "今天的东西送到了"
 		elif f.favor==life.clock.day:
-			line = "今天想要  ·  "+Goods.LIST[want(i)][0]+" × 1"
+			line = "今天要带  ·  "+Goods.LIST[want(i)][0]+" × 1"
 		UI.label(row,Rect2(128,79,345,32),line,16,UI.MINT)
 	UI.label(page,Rect2(23,347,480,35),"松开 J 关闭    ·    交谈时按 Esc 可取消",16,UI.PAPER,true)

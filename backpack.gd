@@ -198,14 +198,14 @@ func _update_detail() -> void:
 			if selected < 0:
 				var count := inventory.build.installed.size()
 				if count > 0:
-					_detail("case", "已安装 %d / 7" % count, "上次装好的配件都在。\n去 07 号工位接着装。", "继续装机")
+					_detail("case", "已安装 %d / 7" % count, "装到一半，进度还在。\n回 07 号工位接着装。", "继续装机")
 				else:
-					_detail("case", "配件已集齐", "去公司找 07 号工位，\n靠近空桌按 E 装机。", "开始装机")
+					_detail("case", "配件已集齐", "回公司，到靠窗的 07 号工位。\n走近按 E 装机。", "开始装机")
 			else:
 				var id: String = Inventory.PARTS[selected]
 				_detail(id, Inventory.CATALOG[id].name, Inventory.CATALOG[id].info, "组装电脑")
 		Quest.Stage.DONE:
-			_detail("computer", "海景房已点亮", "招聘片的素材到了。\n再练一次不会影响工位。", "装机练习")
+			_detail("computer", "海景房已点亮", "招聘片的素材到了。\n练习装机不影响这台电脑。", "装机练习")
 
 
 func work():
